@@ -1472,9 +1472,11 @@ function renderSettings(){
         <div class="mi" data-fb="test"><span class="ic">✅</span><span class="lb">Testergebnis eintragen<small>Funktion ausprobiert: klappt / teilweise / nicht</small></span><span class="cv">↗</span></div>
         <div class="mi" data-fb="list"><span class="ic">📋</span><span class="lb">Alle Meldungen ansehen<small>Fehler und Tests aller Nutzer</small></span><span class="cv">↗</span></div>
       </div>
+      ${FB_SHEET?`<div class="mgroup">Ohne Konto: Google-Liste</div>
+      <div class="menu"><div class="mi" id="fbSheet"><span class="ic">📗</span><span class="lb">In Google-Liste eintragen<small>kopiert die technischen Infos und öffnet die Liste</small></span><span class="cv">↗</span></div></div>`:""}
       <div class="card"><div class="small"><b>Gut zu wissen</b></div>
         <ul class="small muted" style="margin:6px 0 0 18px;padding:0">
-          <li>Die Liste liegt bei GitHub und ist <b>öffentlich sichtbar</b>. Lesen geht ohne Konto, zum Eintragen braucht man ein kostenloses GitHub-Konto.</li>
+          <li>Die Liste liegt bei GitHub und ist <b>öffentlich sichtbar</b>. Lesen geht ohne Konto, zum Eintragen braucht man ein kostenloses GitHub-Konto.${FB_SHEET?" Ohne Konto geht es über die Google-Liste.":""}</li>
           <li>Die App füllt nur technische Infos vor: App-Version, iOS-Version und welche Automationen schon ausgelöst haben. <b>Keine</b> Namen, Orte, Ziele oder Zeiten.</li>
           <li>Bitte selbst auch keine persönlichen Daten eintragen.</li>
         </ul>
@@ -1484,6 +1486,8 @@ function renderSettings(){
       const u=k==="list"?FB_REPO+"/issues":`${FB_REPO}/issues/new?template=${k}.yml&technik=${encodeURIComponent(techInfo())}`;
       window.open(u,"_blank")||(location.href=u)});
     $("#fbInfo").onclick=ev=>copyText(techInfo(),ev.currentTarget,"✓ Kopiert");
+    const gs=$("#fbSheet"); if(gs) gs.onclick=()=>{const go=()=>{window.open(FB_SHEET,"_blank")||(location.href=FB_SHEET)};
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(techInfo()).then(()=>{toast("Technische Infos kopiert – in der Liste einsetzen",3500);go()}).catch(go); else go();};
   }
   else if(setPage==="data"){
     box.innerHTML=subHead("Daten, Backup & Reset")+`
@@ -1570,6 +1574,7 @@ function autoWizard(id){
 }
 const APP_VER="2026-12-12";
 const FB_REPO="https://github.com/creecha1/umspannzeit";
+const FB_SHEET="https://docs.google.com/spreadsheets/d/1YBQZg-ZdyHRZgE5eCek7t4DlbhLWWFOA/edit"; // Google-Liste (ohne Konto)
 function techInfo(){
   const ua=navigator.userAgent, ios=(ua.match(/OS (\d+)[_.](\d+)/)||[]).slice(1).join(".");
   const mode=(window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)?"Web-App (falsch)":"Safari";
