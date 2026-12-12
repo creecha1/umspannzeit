@@ -4,11 +4,14 @@ Web-App (PWA). Alle Daten (Zeiten, Zuhause, Ziele) bleiben nur auf deinem Handy.
 Im Code steht keine Standortliste – Ziele legst du selbst an.
 
 ## 1. Kostenlos online stellen
-Inhalt von `docs/` (4 Dateien) z. B. bei GitHub Pages hochladen (öffentliches Repo → Settings → Pages → Branch main / root).
+Inhalt von `docs/` (inkl. Link-Ordner) z. B. bei GitHub Pages hochladen (öffentliches Repo → Settings → Pages → Branch main / root).
 Adresse: `https://DEIN-NAME.github.io/REPO/`
 
 ## 2. Aufs iPhone
-In **Safari** öffnen → Teilen → „Zum Home-Bildschirm“. Immer über dieses Symbol öffnen.
+In **Safari** öffnen → Teilen → „Zum Home-Bildschirm“ → **„Als Web-App öffnen“ ausschalten** → Hinzufügen.
+Grund: Automationen öffnen Links immer in Safari; eine Web-App hätte einen getrennten Speicher.
+Läuft die App doch als Web-App, zeigt sie eine Warnung mit Umzug per Backup.
+Safari kann Daten nach ca. 7 Tagen ohne Nutzung löschen → die App erinnert alle 3 Wochen an ein Backup.
 
 ## 3. Ersteinrichtung (jederzeit auch später unter Einstellungen)
 - **Zuhause speichern** (zuhause sein) – nur für die Automatik nötig.
@@ -20,6 +23,12 @@ Einstellungen → **Automationen** → Eintrag antippen. Der Assistent führt di
 1. **Link kopieren** (ein Tipp)
 2. **Kurzbefehle-App öffnen** (ein Tipp)
 3. Die angezeigten Schritte in Kurzbefehle durchtippen und den Link einsetzen
+
+**Oder mit Siri** (iOS 27): pro Automation „Kopieren“ → in Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen.
+Der Befehl enthält Namen, Kommentar (was sie macht), Text mit Link und „URLs öffnen“.
+
+Lesbare Links: `…/arbeitsbeginn-auto/`, `…/arbeitsbeginn-weg/`, `…/feierabend/`, `…/abfrage-morgens/`,
+`…/abfrage-nachmittags/`, `…/losfahren/`.
 
 Verfügbar: Arbeitsbeginn (Auto verbindet / Zuhause verlassen), Feierabend (Zuhause ankommen),
 Abfragen morgens/nachmittags, Widget „Losfahren“.
