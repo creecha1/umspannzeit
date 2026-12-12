@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#0A2A5E">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Umspannzeit">
 <meta name="application-name" content="Umspannzeit">
@@ -133,6 +133,126 @@ input:disabled{opacity:.4}
 .chart div{flex:1;background:var(--accent2);border-radius:4px 4px 0 0;min-height:2px;position:relative}
 .chart div.x{background:var(--warn)}
 .chartl{display:flex;gap:4px;font-size:10px;color:var(--muted)} .chartl span{flex:1;text-align:center}
+/*__FONTS__*/
+
+/* ===== Design „E“: hell, Navy + Orange, Plus Jakarta Sans – nur Handy ===== */
+:root{--font:'Plus Jakarta Sans',-apple-system,system-ui,sans-serif;--fnum:'Plus Jakarta Sans',-apple-system,sans-serif;--navy:#0A2A5E;--navy2:#0E3678;--accent:#0A2A5E;--accent2:#F08A00;
+  --r:10px;--rb:8px;--rc:6px;--rs:14px;--rsw:999px;--ls-h:-.4px}
+html,body{font-size:15px;line-height:1.4;font-family:var(--font);font-feature-settings:"tnum" 1}
+header{padding:14px 16px 4px} header h1{font-size:19px;font-weight:650;letter-spacing:var(--ls-h)}
+header .sub{font-size:12px}
+main{padding:2px 12px 16px}
+.card{padding:14px;margin:10px 0;border-radius:var(--r)}
+.card h2{font-size:11px;letter-spacing:1px;margin-bottom:8px}
+.big{font-size:38px;font-weight:600;letter-spacing:-1px}
+.mid{font-size:17px;font-weight:600}
+.small{font-size:12.5px}
+button,.btn{padding:11px 14px;font-size:15px;font-weight:600;border-radius:var(--rb)}
+button:active{transform:none;filter:brightness(1.15)}
+.primary{background:var(--accent2)}
+.okb{background:#1f9466}
+.huge{font-size:16px;padding:13px}
+.chip{border-radius:var(--rc);font-size:11px;padding:2px 7px;font-weight:600}
+input,select,textarea{padding:10px 11px;border-radius:var(--rb);font-size:15px}
+label{font-size:12px}
+nav{padding-top:4px} nav button{font-size:10px;letter-spacing:.2px} nav button svg{width:22px;height:22px;stroke-width:1.8}
+.sheet{border-radius:var(--rs) var(--rs) 0 0;padding-left:12px;padding-right:12px}
+.sheet h3{font-size:17px;font-weight:650}
+.site{padding:11px 12px;border-radius:var(--rb);margin:5px 0}
+.day{padding:10px 4px}
+.day .dt b{font-size:19px}
+.sum div{border-radius:var(--rb);padding:8px 10px} .sum b{font-size:17px}
+.sum span{font-size:10px}
+.mgroup{font-size:11px;margin:16px 4px 6px;letter-spacing:1px}
+.menu{border-radius:var(--r)}
+.mi{padding:10px 12px;min-height:44px;gap:10px}
+.mi .ic{width:26px;height:26px;border-radius:var(--rc);font-size:14px}
+.mi .lb{font-size:15px} .mi .lb small{font-size:11.5px}
+.mi .vl{font-size:13px} .mi .cv{font-size:18px}
+.back{font-size:15px;padding:8px 12px 8px 8px}
+.ptitle{font-size:22px;font-weight:650;letter-spacing:var(--ls-h);margin:2px 2px 8px}
+.seg{border-radius:var(--rb)} .seg button{border-radius:calc(var(--rb) - 2px);font-size:13px;padding:7px}
+.siri,.okbox,code{border-radius:var(--rb)}
+button.sm{padding:6px 12px;font-size:13px;border-radius:var(--rb)}
+.stepper .v{font-size:19px} .stepper button{width:44px;padding:8px 0}
+.presets button{padding:8px 6px;font-size:13px}
+.toast{border-radius:var(--rb);font-size:14px;padding:8px 14px}
+.sw{width:44px;height:26px} .sw span{border-radius:var(--rsw)} .sw span:before{width:20px;height:20px;border-radius:var(--rsw)} .sw input:checked+span:before{transform:translateX(18px)}
+.step .n{width:24px;height:24px;font-size:13px;border-radius:var(--rsw)}
+.wsteps{font-size:14px}
+.sheet .xbtn{width:30px;height:30px;border-radius:var(--rc);line-height:30px;font-size:14px}
+.chart div{border-radius:var(--rc) var(--rc) 0 0}
+.big,.day .tot,.sum b,.stepper .v,.day .dt b{font-family:var(--fnum)}
+
+:root{--bg:#F2F4F7;--panel:#FFFFFF;--panel2:#EEF1F5;--line:#E2E7ED;--text:#0C1B2E;--muted:#66768A;--ok:#14895A;--warn:#B86E00;--bad:#C8382B}
+html,body{background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:16px 16px 18px;margin-bottom:6px}
+header .sub{color:rgba(255,255,255,.72)}
+header .chip{background:rgba(255,255,255,.14);color:#fff}
+.card,.menu{border:0;box-shadow:0 1px 2px rgba(12,27,46,.06),0 0 0 1px rgba(12,27,46,.04)}
+.card h2,.mgroup,.sec{color:#7A8899}
+button,.btn{color:#fff;background:#E7EBF0;color:var(--text)}
+.primary{background:var(--accent2);color:#fff}
+.okb{background:#14895A;color:#fff}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.warnb{background:#FFF1DC;color:#9A5B00}
+.danger{background:#FDECEA;color:#B3261E}
+.chip{background:#EEF1F5;color:#5B6B7E} .chip.ok{background:#E2F4EB;color:#11744C} .chip.warn{background:#FFF0D9;color:#9A5B00}
+input,select,textarea{background:#F8FAFC;border-color:#DCE2E9;color:var(--text)}
+nav{background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
+nav button{color:#8593A3;background:none} nav button.on{color:var(--navy)}
+.site{background:#F4F6F9} .site:active{background:#E8EDF3}
+.sheet{background:#fff} .sheet .grab{background:#D5DBE3} .sheet .xbtn{background:#EEF1F5;color:var(--text)}
+.toast{background:var(--navy);color:#fff;border:0}
+.okbox{background:#E2F4EB;color:#11744C}
+.sw span{background:#D3DAE2} .sw input:checked+span{background:var(--accent2)}
+.mi .ic{background:#F0F3F7} .mi:active{background:#F4F6F9}
+.step .n,.seg button.on,.presets button.on{background:var(--navy);color:#fff}
+.seg{background:#EEF1F5}
+.chart div{background:var(--navy)} .chart div.x{background:var(--accent2)}
+.sum div{background:#F4F6F9}
+.back{color:var(--navy)} a{color:var(--navy)}
+.siricard{background:linear-gradient(135deg,rgba(124,92,255,.08),rgba(59,167,255,.06));border:1px solid rgba(124,92,255,.25)}
+.siri{background:#F5F3FF;border-color:#DDD6FE;color:var(--text)}
+code{background:#EEF1F5}
+.day{border-color:var(--line)}
+
+header .chip.warn{color:#FFC266} header .chip.ok{color:#7BE0B0}
+header{margin-bottom:0;padding-bottom:10px}
+.danger-t{color:var(--bad)!important}
+/* Startseite */
+#v-today{margin:-2px -12px 0}
+.hero{background:var(--navy);color:#fff;padding:4px 20px 22px;border-radius:0 0 18px 18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(240,138,0,.22),rgba(240,138,0,0) 70%);pointer-events:none}
+.hero .st{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.hero .st i{width:8px;height:8px;border-radius:50%;background:#FFB547;display:inline-block} .hero .st i.on,.hero .st i.ok{background:#7BE0B0}
+.hero .st i.on{box-shadow:0 0 0 0 rgba(123,224,176,.7);animation:p 1.6s infinite}
+.hero .tm{font-size:76px;font-weight:800;letter-spacing:-3.5px;line-height:.95;margin:12px 0 8px;font-variant-numeric:tabular-nums}
+.hero .tm small{font-size:22px;font-weight:600;letter-spacing:0;opacity:.55;margin-left:6px}
+.hero .hs{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.hero .hs.open{color:#FFC266}
+.hero .hm{font-size:13px;color:rgba(255,255,255,.7);margin-top:2px}
+.hero .acts{display:flex;gap:8px;margin-top:18px;position:relative;z-index:1}
+.hero .acts button{background:rgba(255,255,255,.11);color:#fff;font-size:13px;font-weight:600;padding:10px 6px;border-radius:var(--rb);flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.hero .acts button b{font-size:17px;line-height:1}
+.hero .acts button.hot{background:var(--accent2);color:#fff}
+.tbody{padding:12px 12px 0}
+.trow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(12,27,46,.06),0 0 0 1px rgba(12,27,46,.04);cursor:pointer}
+.trow .ti{width:32px;height:32px;border-radius:8px;background:#F0F3F7;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.trow .tl{flex:1;font-weight:600;font-size:14.5px} .trow .tl small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.trow.warnrow{background:#FFF6E8;box-shadow:0 0 0 1px #FBD9A6} .trow.warnrow .ti{background:#FFE7C2}
+.trow.donerow{background:#ECF8F2;box-shadow:0 0 0 1px #BFE8D3} .trow.donerow .ti{background:#D3F0E2}
+.trow .go{color:var(--muted);font-size:18px}
+.cta{position:fixed;left:12px;right:12px;bottom:calc(66px + var(--safe-b));z-index:4;max-width:696px;margin:0 auto}
+.cta button{font-size:17px;font-weight:700;padding:16px;border-radius:12px;letter-spacing:-.2px}
+.cta .go-start{background:var(--accent2);color:#fff;box-shadow:0 8px 22px rgba(240,138,0,.38)}
+.cta .go-end{background:var(--navy);color:#fff;box-shadow:0 8px 22px rgba(10,42,94,.35)}
+body.has-cta main{padding-bottom:84px}
+.wk{background:#fff;border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(12,27,46,.06),0 0 0 1px rgba(12,27,46,.04);margin:4px 0 12px}
+.wk .wh{display:flex;justify-content:space-between;align-items:baseline}
+.wk .wh b{font-size:22px;font-weight:800;letter-spacing:-.6px} .wk .wh span{font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7A8899}
+.wk .ws{font-size:12.5px;color:var(--muted);margin-top:2px}
+.wk .chart{height:58px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -144,13 +264,14 @@ input:disabled{opacity:.4}
 <main>
 <!-- ===== HEUTE ===== -->
 <section class="view on" id="v-today">
-  <div id="todayBox"></div>
-  <div class="card">
-    <h2>Diese Woche</h2>
-    <div class="sum" id="weekSum"></div>
-    <div class="chart" id="weekChart"></div>
-    <div class="chartl" id="weekChartL"></div>
+  <div id="todayHero" class="hero"></div>
+  <div class="tbody">
+    <div id="todayBox"></div>
+    <div class="wk"><div class="wh"><span>Diese Woche</span><b id="wkTot"></b></div><div class="ws" id="wkSub"></div>
+      <div class="sum" id="weekSum" style="display:none"></div>
+      <div class="chart" id="weekChart"></div><div class="chartl" id="weekChartL"></div></div>
   </div>
+  <div class="cta" id="todayCta"></div>
 </section>
 
 <!-- ===== VERLAUF ===== -->
@@ -784,41 +905,60 @@ function render(){
   renderToday(); renderWeek(); renderHist(); renderExportSum(); renderSettings();
 }
 function renderToday(){
-  const open=openEntry(); const box=$("#todayBox");
-  const done=todayEntries().filter(e=>e.end);
+  const open=openEntry(); const box=$("#todayBox"), hero=$("#todayHero"), cta=$("#todayCta");
+  const done=todayEntries().filter(e=>e.end); const now=new Date();
+  let rows="";
   if(open){
     const m=(Date.now()-new Date(open.start))/60000;
     const st=S.sites.find(s=>s.n===open.site);
-    box.innerHTML=`<div class="card">
-      <h2><span class="pulse"></span>Arbeitstag läuft</h2>
-      <div class="big" id="liveClock">${fmtMin(m)}</div>
-      <div class="mid">${open.site?esc(open.site):`<span style="color:var(--warn)">Ziel offen</span>`}</div>
-      <div class="muted small">Beginn ${hm(open.start)} Uhr${open.date!==ymd(new Date())?" ("+fmtD(open.date)+")":""}</div>
-      ${st&&!hasPos(st)?`<div style="margin-top:12px"><button class="ghost" id="bHere">📍 Bin vor Ort – Position für „${esc(st.n)}“ merken</button></div>`:""}
-      ${+S.remindAbm?`<div style="margin-top:10px">${open.abgemeldet?`<span class="chip ok">✓ Im Meldesystem abgemeldet ${hm(open.abgemeldet)}</span>`:`<button class="warnb" id="bAbm">Im Meldesystem abgemeldet ✓</button>`}</div>`:""}
-      <div style="margin-top:16px"><button class="okb huge" id="bEnd">Feierabend – zuhause angekommen</button></div>
-      ${+S.nav&&st?`<div style="margin-top:8px"><button class="ghost" id="bNav">🧭 Navigation zu ${esc(st.n)}</button></div>`:""}
-      <div style="margin-top:8px" class="grid2"><button class="ghost" id="bChgSite">${open.site?"Ziel ändern":"Ziel wählen"}</button><button class="ghost" id="bEditOpen">Zeit korrigieren</button></div>
-    </div>`;
-    $("#bEnd").onclick=()=>endWork(false);
-    if($("#bAbm")) $("#bAbm").onclick=()=>{open.abgemeldet=new Date().toISOString();save();render();toast("Abmeldung bestätigt")};
-    $("#bChgSite").onclick=()=>askDestination(open.id);
-    if($("#bNav")) $("#bNav").onclick=()=>{ if(!S.navApp) chooseNavApp(()=>startNav(st)); else startNav(st); };
-    $("#bEditOpen").onclick=()=>editEntry(open.id);
-    if($("#bHere")) $("#bHere").onclick=()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{if(S.home&&dist(p,S.home)<1000){toast("Du bist noch zuhause – bitte vor Ort speichern",3500);return}Object.assign(st,p);save();render();toast("Position gemerkt – ab jetzt automatisch erkannt")}).catch(()=>toast("Standort nicht verfügbar"))};
+    hero.innerHTML=`<div class="st"><i class="on"></i>Arbeitstag läuft</div>
+      <div class="tm"><span id="liveClock">${fmtMin(m)}</span><small>h</small></div>
+      <div class="hs ${open.site?"":"open"}">${open.site?esc(open.site):"Ziel noch offen"}</div>
+      <div class="hm">seit ${hm(open.start)} Uhr${open.date!==ymd(now)?" ("+fmtD(open.date)+")":""}</div>
+      <div class="acts">
+        ${+S.nav&&st?`<button class="hot" id="bNav"><b>🧭</b>Navigation</button>`:""}
+        <button id="bChgSite" class="${open.site?"":"hot"}"><b>📍</b>${open.site?"Ziel ändern":"Ziel wählen"}</button>
+        <button id="bEditOpen"><b>✎</b>Zeit ändern</button>
+      </div>`;
+    if(+S.remindAbm) rows+=open.abgemeldet
+      ?`<div class="trow donerow"><span class="ti">✓</span><span class="tl">Im Meldesystem abgemeldet<small>bestätigt um ${hm(open.abgemeldet)} Uhr</small></span></div>`
+      :`<div class="trow warnrow" id="bAbm"><span class="ti">📟</span><span class="tl">Im Meldesystem abgemeldet?<small>Tippen zum Bestätigen</small></span><span class="go">›</span></div>`;
+    if(st&&!hasPos(st)) rows+=`<div class="trow" id="bHere"><span class="ti">📍</span><span class="tl">Bin vor Ort – Position merken<small>dann erkennt die App „${esc(st.n)}“ automatisch</small></span><span class="go">›</span></div>`;
+    cta.innerHTML=`<button class="go-end" id="bEnd">🏠 Feierabend – zuhause</button>`;
   } else {
-    let last=done[done.length-1];
-    box.innerHTML=`<div class="card">
-      <h2>${last?"Heute erledigt":"Bereit"}</h2>
-      ${last?`<div class="big">${fmtMin(totalMin(last))} h</div>
-        <div class="mid">${esc(siteName(last))}</div>
-        <div class="muted small">${hm(last.start)}–${hm(last.end)} Uhr${last.extra?` · <span style="color:var(--warn)">+${fmtMin(last.extra)} h on top</span>`:""}</div>
-        ${!last.extraDone?`<div style="margin-top:12px"><button class="warnb" id="bPlus">+ Zeit on top hinzufügen</button></div>`:""}`
-      :`<div class="muted">Noch kein Arbeitsbeginn erfasst.</div>`}
-      <div style="margin-top:16px"><button class="primary huge" id="bStart">🚗 Losfahren – Arbeitsbeginn</button></div>
-    </div>`;
-    $("#bStart").onclick=()=>beginDay(new Date(),"manuell");
-    if(last&&!last.extraDone) $("#bPlus").onclick=()=>offerPlus(last.id);
+    const last=done[done.length-1];
+    if(last){
+      hero.innerHTML=`<div class="st"><i class="ok"></i>Heute erledigt</div>
+        <div class="tm">${fmtMin(totalMin(last))}<small>h</small></div>
+        <div class="hs">${esc(siteName(last))}</div>
+        <div class="hm">${hm(last.start)}–${hm(last.end)} Uhr${last.extra?` · +${fmtMin(last.extra)} h on top`:""}</div>
+        <div class="acts">${!last.extraDone?`<button class="hot" id="bPlus"><b>＋</b>Zeit on top</button>`:""}<button id="bEditLast"><b>✎</b>Bearbeiten</button></div>`;
+      cta.innerHTML="";
+      rows+=`<div class="trow" id="bStart"><span class="ti">🚗</span><span class="tl">Noch mal los?<small>neuen Arbeitsbeginn erfassen</small></span><span class="go">›</span></div>`;
+    } else {
+      const prev=E.filter(e=>e.end&&e.date<ymd(now)).slice(-1)[0];
+      hero.innerHTML=`<div class="st"><i></i>Bereit</div>
+        <div class="tm"><span id="idleClock">${hm(now.toISOString())}</span><small>Uhr</small></div>
+        <div class="hs">Noch nicht losgefahren</div>
+        <div class="hm">${prev?`Zuletzt ${fmtD(prev.date)} · ${esc(siteName(prev))} · ${fmtMin(totalMin(prev))} h`:"Tippe unten auf „Losfahren“ – oder fahr einfach los, wenn die Automation eingerichtet ist."}</div>`;
+      cta.innerHTML=`<button class="go-start" id="bStart">🚗 Losfahren – Arbeitsbeginn</button>`;
+    }
+  }
+  box.innerHTML=rows;
+  document.body.classList.toggle("has-cta",!!cta.innerHTML);
+  const on=(id,f)=>{const el=$("#"+id); if(el) el.onclick=f};
+  if(open){
+    const st=S.sites.find(s=>s.n===open.site);
+    on("bEnd",()=>endWork(false));
+    on("bAbm",()=>{open.abgemeldet=new Date().toISOString();save();render();toast("Abmeldung bestätigt")});
+    on("bChgSite",()=>askDestination(open.id));
+    on("bNav",()=>{ if(!S.navApp) chooseNavApp(()=>startNav(st)); else startNav(st); });
+    on("bEditOpen",()=>editEntry(open.id));
+    on("bHere",()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{if(S.home&&dist(p,S.home)<1000){toast("Du bist noch zuhause – bitte vor Ort speichern",3500);return}Object.assign(st,p);save();render();toast("Position gemerkt – ab jetzt automatisch erkannt")}).catch(()=>toast("Standort nicht verfügbar"))});
+  } else {
+    const last=done[done.length-1];
+    on("bStart",()=>beginDay(new Date(),"manuell"));
+    if(last){ on("bPlus",()=>offerPlus(last.id)); on("bEditLast",()=>editEntry(last.id)); }
   }
   const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
   if(standalone && !S.hideSafariHint){
@@ -853,7 +993,7 @@ function renderToday(){
     $("#bSkip").onclick=()=>{S.firstRun=false;save();render()};
   }
 }
-setInterval(()=>{const el=$("#liveClock");const o=openEntry();if(el&&o)el.textContent=fmtMin((Date.now()-new Date(o.start))/60000)},15000);
+setInterval(()=>{const el=$("#liveClock");const o=openEntry();if(el&&o)el.textContent=fmtMin((Date.now()-new Date(o.start))/60000);const ic=$("#idleClock");if(ic)ic.textContent=hm(new Date().toISOString())},15000);
 
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
@@ -863,10 +1003,11 @@ function sumHtml(s){return `<div><span>Tage</span><b>${s.days}</b></div><div><sp
 function renderWeek(){
   const ws=weekStart(new Date());const days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
   const from=ymd(days[0]),to=ymd(days[6]);
-  $("#weekSum").innerHTML=sumHtml(sums(inRange(from,to)));
+  const wsum=sums(inRange(from,to)); $("#weekSum").innerHTML=sumHtml(wsum);
+  if($("#wkTot")){ $("#wkTot").textContent=fmtMin(wsum.t)+" h"; $("#wkSub").innerHTML=`${wsum.days} ${wsum.days===1?"Tag":"Tage"} · KW ${isoWeek(new Date())}${wsum.x?` · davon <b style="color:var(--accent2)">${fmtMin(wsum.x)} h</b> on top`:""}`; }
   const vals=days.map(d=>{const l=E.filter(e=>e.date===ymd(d)&&e.end);return{w:l.reduce((a,e)=>a+workMin(e),0),x:l.reduce((a,e)=>a+(e.extra||0),0)}});
   const mx=Math.max(600,...vals.map(v=>v.w+v.x));
-  $("#weekChart").innerHTML=vals.map(v=>`<div style="height:${(v.w+v.x)/mx*100}%;background:linear-gradient(to top,var(--accent2) ${(v.w/(v.w+v.x||1))*100}%,var(--warn) 0)" title="${fmtMin(v.w+v.x)}"></div>`).join("");
+  $("#weekChart").innerHTML=vals.map(v=>`<div style="height:${(v.w+v.x)/mx*100}%;background:${v.w+v.x?`linear-gradient(to top,var(--navy,var(--accent2)) ${(v.w/(v.w+v.x))*100}%,var(--accent2) 0)`:"var(--line)"}" title="${fmtMin(v.w+v.x)}"></div>`).join("");
   $("#weekChartL").innerHTML=days.map(d=>`<span>${WD[d.getDay()]}</span>`).join("");
 }
 function renderHist(){
@@ -876,7 +1017,7 @@ function renderHist(){
   for(const e of list){
     const d=parseYmd(e.date);const mk=`${MON[d.getMonth()]} ${d.getFullYear()}`;
     if(mk!==curM){curM=mk;curW="";const ms=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;const s=sums(E.filter(x=>x.date.startsWith(ms)));
-      html+=`<div class="sec" style="display:flex;justify-content:space-between;margin-top:16px"><span>${mk}</span><span>${s.days} Tage · ${fmtMin(s.t)} h</span></div>`}
+      html+=`<div class="sec" style="display:flex;justify-content:space-between;margin-top:16px"><span>${mk}</span><span>${s.days} ${s.days===1?"Tag":"Tage"} · ${fmtMin(s.t)} h</span></div>`}
     const wk="KW "+isoWeek(d);
     if(wk!==curW){curW=wk;const ws=weekStart(d),we=new Date(ws);we.setDate(we.getDate()+6);const s=sums(inRange(ymd(ws),ymd(we)));html+=`<div class="small muted" style="margin:8px 4px 0">${wk} · ${fmtMin(s.t)} h</div>`}
     html+=`<div class="day" data-id="${e.id}"><div class="dt"><b>${pad(d.getDate())}</b><span>${WD[d.getDay()]}</span></div>
@@ -1092,8 +1233,8 @@ function renderSettings(){
       <div class="mgroup">Zurücksetzen</div>
       <div class="menu">
         <div class="mi" id="dAuto"><span class="ic">🔄</span><span class="lb">Automationen neu prüfen<small>Status auf „einrichten“ – jede zeigt erst wieder ✓, wenn sie auslöst</small></span><span class="cv">›</span></div>
-        <div class="mi" id="dWipe"><span class="ic">🗑️</span><span class="lb" style="color:#ff8a8a">Alle Zeiten löschen<small>Ziele & Einstellungen bleiben</small></span><span class="cv">›</span></div>
-        <div class="mi" id="dReset"><span class="ic">⚠️</span><span class="lb" style="color:#ff8a8a">App komplett zurücksetzen<small>alle Daten löschen, Neustart mit Ersteinrichtung</small></span><span class="cv">›</span></div>
+        <div class="mi" id="dWipe"><span class="ic">🗑️</span><span class="lb" class="danger-t">Alle Zeiten löschen<small>Ziele & Einstellungen bleiben</small></span><span class="cv">›</span></div>
+        <div class="mi" id="dReset"><span class="ic">⚠️</span><span class="lb" class="danger-t">App komplett zurücksetzen<small>alle Daten löschen, Neustart mit Ersteinrichtung</small></span><span class="cv">›</span></div>
       </div>`;
     $("#dBackup").onclick=doBackup; $("#dRestore").onclick=()=>$("#fileRestore").click();
     $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render();toast("Zeiten gelöscht")}};
@@ -1241,7 +1382,7 @@ function makePdf(){
   const {jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:"mm",format:"a4"});
   const W=doc.internal.pageSize.getWidth();
-  const BLUE=[31,127,209],DARK=[23,33,44],GREY=[110,125,140],AMBER=[200,135,20];
+  const BLUE=[10,42,94],DARK=[10,42,94],GREY=[110,125,140],AMBER=[224,128,0];
   // Kopf
   doc.setFillColor(...DARK);doc.rect(0,0,W,32,"F");
   doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("Arbeitszeitnachweis",14,14);
@@ -1261,7 +1402,7 @@ function makePdf(){
   const body=list.map(e=>{const d=parseYmd(e.date);return[`${fmtD(e.date)}`,WD[d.getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),e.extra?"+"+fmtMin(e.extra):"",fmtMin(totalMin(e))]});
   doc.autoTable({
     startY:62,head:[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer","On top","Gesamt"]],body,
-    foot:[["Summe","","",`${s.days} Tage`,"",fmtMin(s.w),fmtMin(s.x),fmtMin(s.t)]],
+    foot:[["Summe","","",`${s.days} ${s.days===1?"Tag":"Tage"}`,"",fmtMin(s.w),fmtMin(s.x),fmtMin(s.t)]],
     theme:"striped",styles:{fontSize:9,cellPadding:2.2,textColor:DARK},
     headStyles:{fillColor:BLUE,textColor:255,fontStyle:"bold"},
     footStyles:{fillColor:DARK,textColor:255,fontStyle:"bold"},
@@ -1302,7 +1443,7 @@ $("#btnCsv").onclick=()=>{
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
 
 /* ================= Navigation & Start ================= */
-function show(v){if(v!=="today")ensureHist();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
+function show(v){if(v!=="today")ensureHist();document.body.classList.toggle("has-cta",v==="today"&&!!($("#todayCta")||{}).innerHTML);document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="set"){setPage="root";renderSettings()}show(b.dataset.v)});
 
 function handleAction(){
