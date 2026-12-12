@@ -1129,7 +1129,7 @@ function renderSettings(){
     let html=subHead("Automationen")+`
       <div class="card siricard">
         <div class="mid">✨ Mit Siri einrichten</div>
-        <div class="small muted" style="margin:4px 0 6px">Pro Automatik: <b>① Siri</b> kopieren → in Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen → senden. Zurück, <b>② Link</b> kopieren → in der Automation bei „URL öffnen“ ins Feld URL einsetzen → Fertig.</div>
+        <div class="small muted" style="margin:4px 0 6px">Pro Automatik: <b>① Siri</b> kopieren → in Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen → senden. Prüfen, ob die Adresse drinsteht. Falls nicht: <b>② Link</b> kopieren und einsetzen.</div>
         ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb">${a.ic} ${val(a.t)}${id==="weg"?" <small>(nur ohne Auto-Bluetooth)</small>":""}${id==="widget"?" <small>(optional)</small>":""}</span>${autoDone(id)&&autoOn(id)?`<span class="chip ok">✓</span>`:""}<button class="primary sm" data-scopy="${id}">① Siri</button><button class="ghost sm" data-lcopy="${id}" style="margin-left:6px">② Link</button></div>`}).join("")}
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
         <div class="small muted" style="margin-top:8px">Klappt ein Befehl nicht? Eintrag unten antippen → Reiter „Manuell“.</div>
@@ -1240,12 +1240,14 @@ function siriPrompt(id){
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.eveningAt} Uhr`}[id];
   if(id==="widget") return `Erstelle einen Kurzbefehl mit dem Namen „Losfahren“.
 Aktion 1: Kommentar „${AUTOWHAT[id]}“
-Aktion 2: URL öffnen. Das Feld URL bitte leer lassen, die Adresse füge ich selbst ein.`;
+Aktion 2: Text mit dem Inhalt ${u}
+Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
   return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
 Auslöser: ${trig}.
 Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
 Aktion 1: Kommentar „${AUTOWHAT[id]}“
-Aktion 2: URL öffnen. Das Feld URL bitte leer lassen, die Adresse füge ich selbst ein.`;
+Aktion 2: Text mit dem Inhalt ${u}
+Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
 }
 function copyText(txt,btn,label){
   const ok=()=>{btn.textContent=label||"✓ Kopiert";btn.classList.remove("primary");btn.classList.add("okb")};
@@ -1265,7 +1267,7 @@ function autoWizard(id){
       <div class="siri">${esc(sp)}</div>
       <div class="step"><span class="n">1</span><button class="primary" id="wSiri">📋 Siri-Befehl kopieren</button></div>
       <div class="step"><span class="n">2</span><button class="ghost" id="wOpen1">Kurzbefehle-App öffnen ↗</button></div>
-      <div class="step top"><span class="n">3</span><div class="small">Bei <b>„Beschreibe einen Kurzbefehl“</b> einsetzen → senden. Siri legt Auslöser, Name und Kommentar an. Die Adresse fügt Siri nicht ein – das machst du:</div></div>
+      <div class="step top"><span class="n">3</span><div class="small">Bei <b>„Beschreibe einen Kurzbefehl“</b> einsetzen → senden. Siri legt Auslöser, Name, Kommentar und Link an. Prüfen: In der Aktion „Text“ muss die Adresse stehen. Fehlt sie:</div></div>
       <div class="step"><span class="n">4</span><button class="primary" id="wLink">🔗 Link kopieren</button></div>
       <div class="step top"><span class="n">5</span><div class="small">Zurück in Kurzbefehle: in der Aktion <b>„URL öffnen“</b> ins blaue Feld <b>URL</b> tippen → <b>Einsetzen</b> → <b>Fertig</b>.<br><span class="muted">Steht dort statt eines leeren Feldes ein blauer Baustein (z. B. „Kurzbefehleingabe“): Baustein antippen → <b>Löschen</b> bzw. ⌫, dann einsetzen. Geht das nicht: Aktion nach links wischen → <b>Löschen</b>, unten im Suchfeld <b>„URL öffnen“</b> neu hinzufügen und dort einsetzen.</span><br><span class="muted">Prüfen: Im Feld muss die Adresse stehen, z. B. …/${esc(a.url)}</span></div></div>
       <div class="small muted" style="margin:6px 2px">Benötigt iOS 27 mit Apple Intelligence. Klappt es nicht oder fehlt der Auslöser, nutze „Manuell“.</div>

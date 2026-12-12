@@ -25,8 +25,8 @@ Einstellungen → **Automationen** → Eintrag antippen. Der Assistent führt di
 3. Die angezeigten Schritte in Kurzbefehle durchtippen und den Link einsetzen
 
 **Oder mit Siri** (iOS 27): „① Siri“ kopieren → in Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen.
-Siri legt Name, Auslöser, Kommentar (was sie macht) und „URL öffnen“ an – die Adresse fügt Siri nicht ein.
-Danach „② Link“ kopieren → in „URL öffnen“ ins Feld URL einsetzen → Fertig.
+Siri legt Name, Auslöser, Kommentar (was sie macht), Text mit Link und „URLs öffnen“ an.
+Fehlt der Link: „② Link“ kopieren und einsetzen.
 
 Lesbare Links: `…/arbeitsbeginn-auto/`, `…/arbeitsbeginn-weg/`, `…/feierabend/`, `…/abfrage-morgens/`,
 `…/abfrage-nachmittags/`, `…/losfahren/`.
