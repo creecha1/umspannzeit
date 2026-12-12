@@ -956,7 +956,7 @@ function renderSettings(){
       <div class="mgroup">Orte</div>
       <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
       <div class="mgroup">Allgemein</div>
-      <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten & Backup","")}</div>
+      <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
@@ -969,7 +969,7 @@ function renderSettings(){
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
         <div class="small muted" style="margin-top:8px">Klappt ein Befehl nicht? Eintrag unten antippen → Reiter „Manuell“.</div>
       </div>
-      <p class="small muted">Status: Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>.</p>`;
+      <p class="small muted">Status: Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></p>`;
     let g="";
     AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
       html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
@@ -986,6 +986,7 @@ function renderSettings(){
     box.querySelectorAll("[data-scopy]").forEach(btn=>btn.onclick=()=>{box.querySelectorAll("[data-scopy]").forEach(x=>{if(x!==btn&&x.classList.contains("okb")){x.textContent="① Siri";x.classList.remove("okb");x.classList.add("primary")}});copyText(siriPrompt(btn.dataset.scopy),btn,"✓ Kopiert")});
     box.querySelectorAll("[data-lcopy]").forEach(btn=>btn.onclick=()=>copyText(BASE()+AUTOS.find(x=>x.id===btn.dataset.lcopy).url,btn,"✓ Link"));
     $("#sOpen").onclick=()=>{location.href="shortcuts://"};
+    $("#sReAuto").onclick=e=>{e.preventDefault();resetAutos()};
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
@@ -1055,15 +1056,21 @@ function renderSettings(){
     $("#sPnr").onchange=e=>{S.pnr=e.target.value.trim();save();toast("Gespeichert")};
   }
   else if(setPage==="data"){
-    box.innerHTML=subHead("Daten & Backup")+`
+    box.innerHTML=subHead("Daten, Backup & Reset")+`
       <div class="menu">
         <div class="mi" id="dBackup"><span class="ic">⬇️</span><span class="lb">Backup speichern<small>alle Zeiten & Einstellungen als Datei</small></span><span class="cv">›</span></div>
         <div class="mi" id="dRestore"><span class="ic">⬆️</span><span class="lb">Backup wiederherstellen</span><span class="cv">›</span></div>
       </div>
-      <div class="menu"><div class="mi" id="dWipe"><span class="ic">🗑️</span><span class="lb" style="color:#ff8a8a">Alle Zeiten löschen</span></div></div>
-      <p class="small muted">${E.length} Einträge gespeichert. Tipp: einmal im Monat ein Backup in „Dateien“ oder iCloud sichern.</p>`;
+      <p class="small muted">${E.length} Einträge gespeichert. Tipp: einmal im Monat ein Backup in „Dateien“ oder iCloud sichern.</p>
+      <div class="mgroup">Zurücksetzen</div>
+      <div class="menu">
+        <div class="mi" id="dAuto"><span class="ic">🔄</span><span class="lb">Automationen neu prüfen<small>Status auf „einrichten“ – jede zeigt erst wieder ✓, wenn sie auslöst</small></span><span class="cv">›</span></div>
+        <div class="mi" id="dWipe"><span class="ic">🗑️</span><span class="lb" style="color:#ff8a8a">Alle Zeiten löschen<small>Ziele & Einstellungen bleiben</small></span><span class="cv">›</span></div>
+        <div class="mi" id="dReset"><span class="ic">⚠️</span><span class="lb" style="color:#ff8a8a">App komplett zurücksetzen<small>alle Daten löschen, Neustart mit Ersteinrichtung</small></span><span class="cv">›</span></div>
+      </div>`;
     $("#dBackup").onclick=doBackup; $("#dRestore").onclick=()=>$("#fileRestore").click();
-    $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render()}};
+    $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render();toast("Zeiten gelöscht")}};
+    $("#dAuto").onclick=resetAutos; $("#dReset").onclick=resetAll;
   }
   box.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>openSet(el.dataset.go));
   const bk=$("#setBack"); if(bk) bk.onclick=()=>openSet("root");
@@ -1129,6 +1136,37 @@ function autoWizard(id){
     b.querySelector("#wOpen1").onclick=b.querySelector("#wOpen2").onclick=()=>{location.href="shortcuts://"};
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
+  });
+}
+function resetAutos(){
+  openSheet(`<div class="list"><h3>🔄 Automationen neu prüfen</h3>
+    <div class="small" style="margin:-4px 2px 10px">Alle Automationen stehen danach wieder auf <span class="chip warn">einrichten</span>. Sobald eine auf dem iPhone auslöst, zeigt sie wieder <span class="chip ok">✓ aktiv</span>. So siehst du, welche wirklich funktionieren.</div>
+    <div class="small muted" style="margin:0 2px 10px">Ausgeschaltete Automationen werden wieder eingeschaltet. Deine Zeiten und Ziele bleiben erhalten. Die Automationen in der Kurzbefehle-App bleiben bestehen.</div>
+    <label style="display:flex;gap:10px;align-items:center;margin:6px 2px"><input type="checkbox" id="raSc" style="width:auto"> Ich richte sie neu ein (öffnet danach die Einrichtung)</label>
+    <div class="grid2" style="margin-top:12px"><button class="ghost" id="raNo">Abbrechen</button><button class="primary" id="raYes">Zurücksetzen</button></div></div>`,b=>{
+    b.querySelector("#raNo").onclick=closeSheet;
+    b.querySelector("#raYes").onclick=()=>{const again=b.querySelector("#raSc").checked;S.trig={};S.autoMarked={};S.autoOff={};save();closeSheet();
+      setPage="auto";renderSettings();show("set");window.scrollTo(0,0);toast(again?"Zurückgesetzt – jetzt pro Automatik ① Siri bzw. „Manuell“":"Zurückgesetzt – Status erscheint beim nächsten Auslösen",4000)};
+  });
+}
+function resetAll(){
+  openSheet(`<div class="list"><h3>⚠️ App komplett zurücksetzen</h3>
+    <div class="small" style="margin:-4px 2px 10px">Löscht <b>alle</b> Daten auf diesem Gerät: Zeiten (${E.length} Einträge), Ziele (${S.sites.length}), Zuhause, Einstellungen, Logo und den Automations-Status. Danach startet die Ersteinrichtung.</div>
+    <div class="step"><span class="n">1</span><button class="ghost" id="rBk">⬇️ Vorher Backup speichern</button></div>
+    <div class="small muted" style="margin:4px 2px 10px">Die Automationen in der <b>Kurzbefehle-App</b> kann die App nicht löschen. Wenn du sie nicht mehr brauchst: Kurzbefehle → Automation → nach links wischen → Löschen.</div>
+    <label>Zum Bestätigen <b>LÖSCHEN</b> eintippen</label><input id="rTxt" autocomplete="off" autocapitalize="characters">
+    <div class="grid2" style="margin-top:12px"><button class="ghost" id="rNo">Abbrechen</button><button class="danger" id="rYes" disabled>Alles löschen</button></div></div>`,b=>{
+    const t=b.querySelector("#rTxt"),y=b.querySelector("#rYes");
+    t.oninput=()=>{y.disabled=t.value.trim().toUpperCase()!=="LÖSCHEN"};
+    b.querySelector("#rBk").onclick=ev=>{doBackup();ev.currentTarget.textContent="✓ Backup gespeichert"};
+    b.querySelector("#rNo").onclick=closeSheet;
+    y.onclick=()=>{
+      try{watchId!=null&&navigator.geolocation.clearWatch(watchId)}catch(e){}
+      save=()=>{};
+      Object.keys(localStorage).filter(k=>k.startsWith("azuw.")).forEach(k=>localStorage.removeItem(k));
+      try{sessionStorage.clear()}catch(e){}
+      window.onbeforeunload=null; location.replace(location.pathname);
+    };
   });
 }
 function doBackup(){S.lastBackup=new Date().toISOString();save();setTimeout(render,300);download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
