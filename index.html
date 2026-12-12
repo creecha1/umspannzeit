@@ -1615,7 +1615,7 @@ function renderSettings(){
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("extra","🧩","Zusatzfunktionen",[+S.multi&&"Standorte",+S.stats&&"Statistik"].filter(Boolean).join(" · ")||"aus")}</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
-      <div class="menu">${mi("fb","🐞","Feedback & Tests","")}</div>
+      <div class="menu">${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
@@ -1650,6 +1650,21 @@ function renderSettings(){
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
+  }
+  else if(setPage==="imp"){
+    box.innerHTML=subHead("Impressum")+`
+      <div class="card imp">
+        <div class="sec" style="margin:0 0 4px">Ersteller</div>
+        <b>Florian Nachtigal</b>
+        <div class="small muted" style="margin-top:2px">Privates, nicht-kommerzielles Projekt</div>
+        <div class="sec" style="margin:14px 0 4px">Kontakt</div>
+        <div class="small">Über <a href="${FB_REPO}/issues" target="_blank" rel="noopener">GitHub</a> oder unter Einstellungen → Feedback &amp; Tests.</div>
+        <div class="sec" style="margin:14px 0 4px">Datenschutz</div>
+        <div class="small">Alle Zeiten, Ziele und Standorte bleiben <b>nur auf diesem Gerät</b> (im Speicher von Safari). Es gibt keinen Server, kein Konto, kein Tracking und keine Weitergabe an Dritte. Die App wird über GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch bedingt Verbindungsdaten wie die IP-Adresse. Navigation öffnet Apple Karten bzw. Google Maps – dort gelten deren Datenschutzbestimmungen.</div>
+        <div class="sec" style="margin:14px 0 4px">Hinweis</div>
+        <div class="small">Umspannzeit ist kein Angebot eines Arbeitgebers oder Netzbetreibers und steht mit keinem Unternehmen in Verbindung. Nutzung auf eigene Verantwortung, ohne Gewähr für Richtigkeit der erfassten Zeiten – maßgeblich bleibt die betriebliche Zeiterfassung.</div>
+        <div class="small muted" style="margin-top:14px">Version ${APP_VER}</div>
+      </div>`;
   }
   else if(setPage==="extra"){
     box.innerHTML=subHead("Zusatzfunktionen")+`

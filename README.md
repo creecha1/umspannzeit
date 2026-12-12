@@ -7,3 +7,9 @@ Alle Daten bleiben lokal auf dem Gerät (localStorage) – dieses Repository ent
 
 - App: `index.html` (wird über GitHub Pages ausgeliefert)
 - Anleitung: `quellcode/ANLEITUNG.md`
+
+## Impressum
+
+Ersteller: Florian Nachtigal · privates, nicht-kommerzielles Projekt  
+Kontakt: über die [Issues](https://github.com/creecha1/umspannzeit/issues) dieses Projekts.  
+Umspannzeit steht mit keinem Arbeitgeber oder Netzbetreiber in Verbindung. Alle Daten bleiben auf dem Gerät der Nutzer.
