@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1720">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Arbeitszeit">
 <link rel="manifest" href="manifest.webmanifest">
@@ -110,7 +108,7 @@ ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
 .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;margin:4px 0 12px}
 .seg button{background:none;padding:9px;font-size:14px;color:var(--muted);border-radius:10px}
 .seg button.on{background:var(--accent2);color:#fff}
-.siri{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(59,167,255,.14));border:1px solid rgba(124,92,255,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:6px;word-break:break-word}
+.siri{white-space:pre-line;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(59,167,255,.14));border:1px solid rgba(124,92,255,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:6px;word-break:break-word}
 .srow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
 .srow .n{width:24px;height:24px;border-radius:50%;background:#7c5cff;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
 .srow .lb{flex:1;font-weight:500;font-size:15px}
@@ -987,6 +985,22 @@ function renderToday(){
     $("#bStart").onclick=()=>beginDay(new Date(),"manuell");
     if(last&&!last.extraDone) $("#bPlus").onclick=()=>offerPlus(last.id);
   }
+  const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  if(standalone && !S.hideSafariHint){
+    box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--warn)">
+      <h2 style="color:var(--warn)">Wichtig: App bitte in Safari nutzen</h2>
+      <div class="small">Automationen öffnen die App in <b>Safari</b>. Safari und diese Homescreen-Web-App speichern <b>getrennt</b> – Zeiten aus Automationen landen sonst nicht hier.</div>
+      <ol class="howto small"><li>Hier: Einstellungen → Daten & Backup → <b>Backup speichern</b> (falls schon Daten da sind).</li>
+      <li>Dieses Symbol löschen. Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“ → <b>„Als Web-App öffnen“ ausschalten</b> → Hinzufügen.</li>
+      <li>Im neuen Symbol: Backup wiederherstellen.</li></ol>
+      <div class="grid2" style="margin-top:8px"><button class="ghost" id="bHintBk">Backup speichern</button><button class="ghost" id="bHintX">Ausblenden</button></div></div>`);
+    $("#bHintBk").onclick=doBackup; $("#bHintX").onclick=()=>{S.hideSafariHint=true;save();render()};
+  }
+  const lastBk=S.lastBackup?new Date(S.lastBackup):null;
+  if(E.length>=5 && (!lastBk || Date.now()-lastBk>21*864e5)){
+    box.insertAdjacentHTML("beforeend",`<div class="card"><h2>💾 Backup fällig</h2><div class="small muted">${lastBk?"Letztes Backup vor "+Math.floor((Date.now()-lastBk)/864e5)+" Tagen.":"Noch kein Backup gemacht."} Deine Daten liegen nur auf diesem Gerät.</div><div style="margin-top:10px"><button class="ghost" id="bBk">Backup jetzt speichern</button></div></div>`);
+    $("#bBk").onclick=doBackup;
+  }
   if(S.firstRun){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
       <h2>Ersteinrichtung</h2>
@@ -1067,17 +1081,17 @@ $("#btnAddManual").onclick=()=>{
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
 const AUTOS=[
-  {id:"bt",  grp:"Arbeitsbeginn", ic:"🚗", t:"Auto verbindet",  d:"Empfohlen – startet beim Einsteigen (Bluetooth/CarPlay)", url:"?a=start&src=bt", kind:"auto",
+  {id:"bt",  grp:"Arbeitsbeginn", ic:"🚗", t:"Auto verbindet",  d:"Empfohlen – startet beim Einsteigen (Bluetooth/CarPlay)", url:"arbeitsbeginn-auto/", kind:"auto",
    steps:["Tab <b>Automation</b> → <b>＋</b> (oben rechts)","<b>Bluetooth</b> wählen → dein <b>Auto</b> auswählen → <b>Verbindet</b>","<b>Sofort ausführen</b> wählen → <b>Weiter</b>","<b>Neue leere Automation</b> → Aktion <b>„URL öffnen“</b> suchen","Feld <b>URL</b> antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
-  {id:"weg", grp:"Arbeitsbeginn", ic:"🏃", t:"Zuhause verlassen", d:"Alternative, falls das Auto kein Bluetooth hat", url:"?a=start&src=weg", kind:"auto",
+  {id:"weg", grp:"Arbeitsbeginn", ic:"🏃", t:"Zuhause verlassen", d:"Alternative, falls das Auto kein Bluetooth hat", url:"arbeitsbeginn-weg/", kind:"auto",
    steps:["Tab <b>Automation</b> → <b>＋</b>","<b>Verlassen</b> → Ort: <b>Zuhause</b> wählen","Zeitbereich: <b>04:00 – 10:00</b> einstellen","<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
-  {id:"heim",grp:"Feierabend",    ic:"🏠", t:"Zuhause ankommen", d:"Feierabend wird bei Ankunft gebucht", url:"?a=ende&src=heim", kind:"auto",
+  {id:"heim",grp:"Feierabend",    ic:"🏠", t:"Zuhause ankommen", d:"Feierabend wird bei Ankunft gebucht", url:"feierabend/", kind:"auto",
    steps:["Tab <b>Automation</b> → <b>＋</b>","<b>Ankommen</b> → Ort: <b>Zuhause</b> wählen","<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
-  {id:"z1",  grp:"Abfragen",      ic:"🌅", t:()=>"Abfrage "+S.morningAt, d:"„Moin! Schon losgefahren?“", url:"?a=check&src=z1", kind:"auto",
+  {id:"z1",  grp:"Abfragen",      ic:"🌅", t:()=>"Abfrage "+S.morningAt, d:"„Moin! Schon losgefahren?“", url:"abfrage-morgens/", kind:"auto",
    steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.morningAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
-  {id:"z2",  grp:"Abfragen",      ic:"🌇", t:()=>"Abfrage "+S.eveningAt, d:"„Schon zuhause?“ + Meldesystem", url:"?a=check&src=z2", kind:"auto",
+  {id:"z2",  grp:"Abfragen",      ic:"🌇", t:()=>"Abfrage "+S.eveningAt, d:"„Schon zuhause?“ + Meldesystem", url:"abfrage-nachmittags/", kind:"auto",
    steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.eveningAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
-  {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget „Losfahren“", d:"Ein Tipp auf dem Homescreen = Arbeitsbeginn", url:"?a=start&src=widget", kind:"widget",
+  {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget „Losfahren“", d:"Ein Tipp auf dem Homescreen = Arbeitsbeginn", url:"losfahren/", kind:"widget",
    steps:["Tab <b>Kurzbefehle</b> → <b>＋</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b>","Oben Namen tippen: <b>Losfahren</b> → <b>Fertig</b>","Homescreen lange drücken → <b>Bearbeiten</b> → <b>Widget hinzufügen</b>","<b>Kurzbefehle</b> wählen → Widget „Losfahren“ platzieren"]}
 ];
 const val=x=>typeof x==="function"?x():x;
@@ -1218,17 +1232,21 @@ function renderSettings(){
 }
 
 // Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
+const AUTONAME={bt:"Arbeitszeit – Arbeitsbeginn (Auto verbindet)",weg:"Arbeitszeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Arbeitszeit – Feierabend (Zuhause angekommen)",z1:"Arbeitszeit – Abfrage morgens",z2:"Arbeitszeit – Abfrage nachmittags",widget:"Losfahren"};
+const AUTOWHAT={bt:"Startet in der Arbeitszeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Arbeitszeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Arbeitszeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Arbeitszeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Arbeitszeit-App mit der Frage: Schon zuhause? und erinnert an das Meldesystem.",widget:"Startet in der Arbeitszeit-App den Arbeitstag."};
 function siriPrompt(id){
   const u=BASE()+AUTOS.find(x=>x.id===id).url;
-  const tail=` sofort ausführen, ohne Bestätigung: URL öffnen ${u}`;
-  return {
-    bt:  `Neue Automation: Wenn sich mein iPhone per Bluetooth mit meinem Auto verbindet,${tail}`,
-    weg: `Neue Automation: Wenn ich zwischen 4 und 10 Uhr mein Zuhause verlasse,${tail}`,
-    heim:`Neue Automation: Wenn ich zuhause ankomme,${tail}`,
-    z1:  `Neue Automation: Montag bis Freitag um ${S.morningAt} Uhr,${tail}`,
-    z2:  `Neue Automation: Montag bis Freitag um ${S.eveningAt} Uhr,${tail}`,
-    widget:`Neuer Kurzbefehl „Losfahren“: URL öffnen ${u}`
-  }[id];
+  const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.eveningAt} Uhr`}[id];
+  if(id==="widget") return `Erstelle einen Kurzbefehl mit dem Namen „Losfahren“.
+Aktion 1: Kommentar „${AUTOWHAT[id]}“
+Aktion 2: Text mit dem Inhalt ${u}
+Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
+  return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
+Auslöser: ${trig}.
+Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
+Aktion 1: Kommentar „${AUTOWHAT[id]}“
+Aktion 2: Text mit dem Inhalt ${u}
+Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
 }
 function copyText(txt,btn,label){
   const ok=()=>{btn.textContent=label||"✓ Kopiert";btn.classList.remove("primary");btn.classList.add("okb")};
@@ -1242,6 +1260,7 @@ function autoWizard(id){
     <h3>${a.ic} ${val(a.t)}</h3>
     <div class="small muted" style="margin:-6px 2px 12px">${a.d}</div>
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
+    <div class="okbox" style="background:rgba(59,167,255,.1);border-color:rgba(59,167,255,.35);color:inherit"><b>${esc(AUTONAME[id])}</b><br><span class="small muted">${esc(AUTOWHAT[id])}</span><br><code class="small">…/${esc(a.url)}</code></div>
     <div class="seg"><button class="on" data-m="siri">✨ Mit Siri</button><button data-m="man">Manuell</button></div>
     <div id="mSiri">
       <div class="siri">${esc(sp)}</div>
@@ -1253,7 +1272,7 @@ function autoWizard(id){
     <div id="mMan" style="display:none">
       <div class="step"><span class="n">1</span><button class="primary" id="wCopy">📋 Link kopieren</button></div>
       <div class="step"><span class="n">2</span><button class="ghost" id="wOpen2">Kurzbefehle-App öffnen ↗</button></div>
-      <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+      <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}<li>Optional, damit man es später erkennt: Aktion <b>„Kommentar“</b> davor setzen mit: <i>${esc(AUTONAME[id])} – ${esc(AUTOWHAT[id])}</i></li></ol></div>
     </div>
     <div class="small muted" style="margin:8px 2px">Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div>
     <div class="menu" style="margin-top:10px">
@@ -1271,7 +1290,7 @@ function autoWizard(id){
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
   });
 }
-function doBackup(){download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
+function doBackup(){S.lastBackup=new Date().toISOString();save();setTimeout(render,300);download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
 function setHome(){
   if(!navigator.geolocation){toast("Standort nicht verfügbar");return}
   toast("Standort wird ermittelt…",4000);
@@ -1397,6 +1416,7 @@ render();
 if(S.home||S.sites.some(hasPos)) startGps();
 if(!handleAction()) setTimeout(()=>checkPrompts(false),600);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();setTimeout(()=>checkPrompts(false),600)}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
