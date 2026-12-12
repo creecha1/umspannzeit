@@ -17,6 +17,13 @@ Zum nahtlosen Weitermachen (auch in einem neuen Chat: „Lies PROJEKTSTAND.md im
 - `quellcode/tests/` – Playwright-Tests, siehe README dort
 - `.github/ISSUE_TEMPLATE/` – Feedback-/Testformulare; zusätzlich Google-Tabelle (Link in der App)
 
+## App neu bauen (aus diesem Repo)
+    mkdir -p build/src && cp -r quellcode/app.html quellcode/fonts.css quellcode/jspdf*.js quellcode/links manifest.webmanifest sw.js icon-512.png build/src/
+    cp quellcode/build.sh build/ && bash build/build.sh
+    cp build/docs/index.html . && cp -r build/docs/{arbeitsbeginn-auto,arbeitsbeginn-weg,feierabend,abfrage-morgens,abfrage-nachmittags,losfahren} . && rm -rf build
+    # quellcode/app.html mitpflegen, dann committen + pushen → GitHub Pages aktualisiert sich
+jsPDF 2.5.2 und jspdf-autotable 3.8.4 (MIT-Lizenz) liegen in `quellcode/`.
+
 ## PDFs erzeugen
 Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 
