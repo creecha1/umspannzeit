@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+@page{size:A4;margin:18mm 17mm 20mm}
+@page:first{margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#1c2833;font-size:10.3pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cover{height:297mm;background:linear-gradient(150deg,#0f1720 0%,#17324d 100%);color:#fff;padding:40mm 22mm 0;position:relative;page-break-after:always}
+.cover .k{font-size:10pt;letter-spacing:2.5px;text-transform:uppercase;color:#7cc4ff;font-weight:700}
+.cover h1{font-size:40pt;line-height:1.05;margin:5mm 0 6mm;letter-spacing:-.5px}
+.cover p{font-size:13pt;color:#c9d6e3;max-width:140mm;line-height:1.5}
+.cover .phones{position:absolute;bottom:0;left:22mm;right:22mm;display:flex;gap:6mm;justify-content:center}
+.cover .ph{width:48mm;border:1.8mm solid #000;border-bottom:0;border-radius:6mm 6mm 0 0;overflow:hidden;height:95mm}
+.cover .ph img{width:100%;display:block}
+.cover .meta{margin-top:10mm;font-size:10pt;color:#8fa6bb}
+h2{font-size:19pt;margin:0 0 4mm;color:#0f1720;letter-spacing:-.2px;page-break-after:avoid}
+h2 .no{color:#1f7fd1;margin-right:3mm}
+h3{font-size:12.5pt;margin:6mm 0 2mm;color:#17324d;page-break-after:avoid}
+.chap{page-break-before:always}
+p{margin:0 0 3mm}
+ol,ul{margin:0 0 3mm;padding-left:6mm}
+li{margin:1mm 0}
+.toc{columns:2;column-gap:10mm;font-size:11pt}
+.toc div{break-inside:avoid;padding:1.6mm 0;border-bottom:1px solid #e3e9ef}
+.toc b{color:#1f7fd1;display:inline-block;width:8mm}
+.box{border-radius:3mm;padding:3.5mm 4.5mm;margin:3mm 0 4mm;break-inside:avoid}
+.tip{background:#eaf4fd;border-left:1.3mm solid #1f7fd1}
+.warn{background:#fdf4e3;border-left:1.3mm solid #e0a020}
+.ok{background:#e8f7f0;border-left:1.3mm solid #2bb27c}
+.box > b:first-child{display:block;margin-bottom:1mm}
+.row{display:flex;gap:7mm;align-items:flex-start;margin:3mm 0 4mm;break-inside:avoid}
+.row .txt{flex:1}
+.ph{width:46mm;flex:none;border:1.4mm solid #0f1720;border-radius:5mm;overflow:hidden;box-shadow:0 1.5mm 4mm rgba(0,0,0,.15)}
+.ph img{width:100%;display:block}
+.ph.s{width:40mm}
+.cap{font-size:8pt;color:#6a7b8c;text-align:center;margin-top:1.5mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.5pt;break-inside:avoid}
+th{background:#17324d;color:#fff;text-align:left;padding:2mm 2.5mm;font-weight:600}
+td{padding:2mm 2.5mm;border-bottom:1px solid #e3e9ef;vertical-align:top}
+tr:nth-child(even) td{background:#f6f8fa}
+code{background:#eef2f6;border-radius:1mm;padding:.3mm 1.2mm;font-size:8.8pt;word-break:break-all}
+.kbd{display:inline-block;background:#17324d;color:#fff;border-radius:1.2mm;padding:0 1.6mm;font-size:9pt;font-weight:600}
+.faq{break-inside:avoid;margin:0 0 3.5mm;padding-bottom:3mm;border-bottom:1px solid #e3e9ef}
+.faq .q{font-weight:700;color:#17324d;margin-bottom:1mm}
+.faq .q:before{content:"F ";color:#1f7fd1}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:9mm;margin:2.2mm 0}
+.steps li:before{content:counter(s);position:absolute;left:0;top:.2mm;width:6mm;height:6mm;border-radius:50%;background:#1f7fd1;color:#fff;font-weight:700;font-size:8.5pt;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.qr{display:flex;gap:6mm;align-items:center;background:#f3f6f9;border-radius:3mm;padding:4mm}
+.qr img{width:28mm}
+</style></head><body>
+
+<!-- ========== COVER ========== -->
+<div class="cover">
+  <div class="k">Handbuch · How-tos · FAQ</div>
+  <h1>Umspannzeit</h1>
+  <div style="font-size:16pt;font-weight:600;opacity:.85;margin:-2mm 0 4mm">Die Arbeitszeit-App für Umspannwerk-Fahrten</div>
+  <p>Alles, was du wissen musst: Installation, Einrichtung, die automatische Erkennung, der Arbeitstag Schritt für Schritt, der PDF-Nachweis und Antworten auf die häufigsten Fragen.</p>
+  <div class="meta">Stand: Dezember 2026 · App-Adresse: creecha1.github.io/umspannzeit</div>
+  <div class="phones">
+    <div class="ph"><img src="img/moin.png"></div>
+    <div class="ph"><img src="img/laeuft.png"></div>
+    <div class="ph"><img src="img/verlauf.png"></div>
+  </div>
+</div>
+
+<!-- ========== INHALT ========== -->
+<h2>Inhalt</h2>
+<div class="toc">
+  <div><b>1</b>Überblick: Was die App macht</div>
+  <div><b>2</b>Installation</div>
+  <div><b>3</b>Ersteinrichtung</div>
+  <div><b>4</b>Der Arbeitstag Schritt für Schritt</div>
+  <div><b>5</b>Automationen einrichten</div>
+  <div><b>6</b>Erinnerungen &amp; Meldesystem</div>
+  <div><b>7</b>Navigation</div>
+  <div><b>8</b>Verlauf &amp; Korrekturen</div>
+  <div><b>9</b>PDF-Nachweis &amp; CSV</div>
+  <div><b>10</b>Datensicherung &amp; Handywechsel</div>
+  <div><b>11</b>Schutzregeln der Automatik</div>
+  <div><b>12</b>FAQ</div>
+  <div><b>13</b>Fehlerbehebung</div>
+  <div><b>14</b>Datenschutz</div>
+</div>
+
+<h3 style="margin-top:10mm">Das Wichtigste in 30 Sekunden</h3>
+<ul>
+  <li><b>Morgens</b> ins Auto steigen: Die App startet den Arbeitstag und fragt, zu welchem Umspannwerk es geht.</li>
+  <li><b>Abends</b> zuhause ankommen: Die App bucht den Feierabend und fragt einmal nach Zeit on top.</li>
+  <li><b>Am Monatsende</b> unter Export → „PDF erstellen“ tippen und den Nachweis weiterleiten.</li>
+  <li><b>Alle Daten</b> (Zeiten, Zuhause, Einsatzorte) bleiben auf deinem Handy. Es gibt kein Konto und keine Cloud, und es werden keine Nutzer- oder Standortdaten an Server übertragen.</li>
+</ul>
+<div class="box warn"><b>Hinweis</b>Die App ist ein privat entwickeltes Hilfsmittel und kein offizielles Werkzeug des Arbeitgebers. Ob der PDF-Nachweis als Zeitnachweis anerkannt wird, klärst du bitte mit deiner Führungskraft.</div>
+
+<!-- ========== 1 ========== -->
+<section class="chap">
+<h2><span class="no">1</span>Überblick: Was die App macht</h2>
+<p>Die App erfasst deinen Arbeitstag als Fahrt: von der <b>Abfahrt zuhause</b> (Arbeitsbeginn) über den <b>Einsatzort</b> (Umspannwerk) bis zur <b>Ankunft zuhause</b> (Feierabend). Dazu kommt optional einmal pro Tag <b>Zeit on top</b>.</p>
+<table>
+  <tr><th style="width:32%">Funktion</th><th>Was passiert</th></tr>
+  <tr><td>Arbeitsbeginn</td><td>Per Auto-Bluetooth, beim Verlassen von zuhause, per Widget, per Morgen-Abfrage oder per Knopf. Die Uhrzeit wird sofort gespeichert.</td></tr>
+  <tr><td>Zielauswahl</td><td>Liste deiner Umspannwerke mit Vorschlag (häufigstes Ziel am Wochentag). Mit gespeicherter Position wird das Ziel vor Ort auch automatisch erkannt.</td></tr>
+  <tr><td>Navigation</td><td>Nach der Zielwahl optional Route mit Apple Karten oder Google Maps.</td></tr>
+  <tr><td>Meldesystem</td><td>Erinnerung „Im Meldesystem abgemeldet?“ nachmittags, beim Verlassen des Ziels und vor dem Feierabend.</td></tr>
+  <tr><td>Feierabend</td><td>Automatisch bei Ankunft zuhause, per Abfrage „Schon zuhause?“ oder per Knopf.</td></tr>
+  <tr><td>Zeit on top</td><td>Einmal pro Tag: +15 / 30 / 45 min, +1 / 1,5 / 2 h oder eigene Zeit.</td></tr>
+  <tr><td>Auswertung</td><td>Wochenübersicht, Verlauf nach Monat und KW, PDF-Nachweis, CSV für Excel.</td></tr>
+</table>
+<h3>Die vier Bereiche der App</h3>
+<table>
+  <tr><th style="width:22%">Tab</th><th>Inhalt</th></tr>
+  <tr><td><b>Heute</b></td><td>Laufender Arbeitstag mit Uhr, Ziel, Knöpfen für Feierabend, Navigation und Korrektur. Darunter die Wochenübersicht.</td></tr>
+  <tr><td><b>Verlauf</b></td><td>Alle Tage nach Monat und Kalenderwoche mit Summen. Antippen zum Bearbeiten.</td></tr>
+  <tr><td><b>Export</b></td><td>Zeitraum wählen, PDF erstellen oder CSV exportieren.</td></tr>
+  <tr><td><b>Einstellungen</b></td><td>Menü mit Automationen, Erinnerungen, Zuhause, Zielen, Navigation, Profil und Datensicherung.</td></tr>
+</table>
+</section>
+
+<!-- ========== 2 ========== -->
+<section class="chap">
+<h2><span class="no">2</span>Installation</h2>
+<p>Die App kommt nicht aus dem App Store. Es ist eine Web-Seite, die du als Symbol auf den Homescreen legst. Sie läuft in <b>Safari</b> und funktioniert nach dem ersten Laden auch offline.</p>
+<div class="qr"><img src="img/qr.png"><div><b>App-Adresse</b><br><code>https://creecha1.github.io/umspannzeit/</code><br><span style="font-size:9pt;color:#5b6b7b">QR-Code mit der iPhone-Kamera scannen.</span></div></div>
+<h3>iPhone</h3>
+<ol class="steps">
+  <li>Die Adresse in <b>Safari</b> öffnen.</li>
+  <li>Unten auf <b>Teilen</b> (Quadrat mit Pfeil) tippen.</li>
+  <li><b>„Zum Home-Bildschirm“</b> wählen.</li>
+  <li>Den Schalter <b>„Als Web-App öffnen“ ausschalten</b> (ab iOS 26) → <b>Hinzufügen</b>.</li>
+</ol>
+<div class="box warn"><b>Wichtig: warum Safari?</b>Automationen öffnen ihre Links immer in Safari. Eine „Web-App“ vom Homescreen hat einen <b>eigenen, getrennten Speicher</b>. Die Zeiten aus den Automationen würden dort nicht ankommen. Deshalb läuft die App in Safari. Merkt die App, dass sie doch als Web-App geöffnet wurde, zeigt sie eine Warnung mit Umzug per Backup.</div>
+<h3>Android</h3>
+<ol class="steps">
+  <li>Die Adresse in <b>Chrome</b> öffnen.</li>
+  <li>Menü (⋮) → <b>„Zum Startbildschirm hinzufügen“</b> bzw. <b>„App installieren“</b>.</li>
+  <li>Automationen laufen statt über Kurzbefehle über Apps wie <b>MacroDroid</b> (Auslöser Bluetooth/Geofence → Aktion „URL öffnen“). Die Links findest du in der App unter Automationen.</li>
+</ol>
+<h3>Updates</h3>
+<p>Neue Versionen lädt die App beim Öffnen automatisch. Deine Daten bleiben dabei erhalten.</p>
+</section>
+
+<!-- ========== 3 ========== -->
+<section class="chap">
+<h2><span class="no">3</span>Ersteinrichtung</h2>
+<p>Beim ersten Start zeigt die App die Karte <b>„Ersteinrichtung“</b> mit drei Schritten. Du kannst alles auch später in den Einstellungen erledigen.</p>
+<div class="row"><div class="txt">
+<h3 style="margin-top:0">Schritt 1: Zuhause speichern</h3>
+<p>Sei dafür <b>zuhause</b>, tippe auf <b>„Zuhause speichern“</b> und erlaube den Standortzugriff. Die App merkt sich die Position und einen Umkreis (Standard 250 m). Beides brauchst du für „Zuhause verlassen/ankommen“ und die Erkennung in der App.</p>
+<p>Später ändern: Einstellungen → <b>Zuhause</b>. Dort lässt sich auch der Umkreis anpassen (100–1000 m).</p>
+<h3>Schritt 2: Ziele anlegen</h3>
+<p>Ziele sind deine Umspannwerke. Für ein Ziel brauchst du nur den <b>Namen</b>. Optional kommen dazu:</p>
+<ul>
+  <li><b>Ort/Notiz</b>, zum Beispiel die Gemeinde,</li>
+  <li><b>Adresse</b> für die Navigation,</li>
+  <li><b>Position</b>: Wenn du vor Ort bist, tippst du auf „📍 Ich bin gerade hier“. Danach erkennt die App das Ziel automatisch.</li>
+</ul>
+<p>Neue Ziele kannst du auch direkt beim Losfahren mit „+ Neues Ziel anlegen“ erstellen.</p>
+</div><div><div class="ph"><img src="img/zieldialog.png"></div><div class="cap">Ziel bearbeiten</div></div></div>
+<div class="box tip"><b>📥 Viele Ziele auf einmal importieren</b>Einstellungen → Meine Ziele → <b>Importieren</b>. Möglich sind:
+<ul style="margin:1mm 0"><li>eingefügter Text, zum Beispiel aus Excel, Word, einem PDF oder einer E-Mail,</li>
+<li>eine Datei (Excel .xlsx, Word .docx, CSV oder Text),</li>
+<li>ein Link, zum Beispiel auf eine freigegebene Google-Tabelle.</li></ul>
+Die App sucht Name, Straße, PLZ und Ort heraus und <b>prüft jede Adresse</b>: ✓ vollständig, ⚠ ohne Hausnummer oder PLZ nicht in Schleswig-Holstein, „fehlt: …“. Fehlendes ergänzt du direkt in der Liste. Ziele, die es schon gibt, werden erkannt. PDFs kann die App nicht direkt lesen: Text im PDF markieren, kopieren, einfügen.</div>
+<h3>Schritt 3: Automationen – das Herzstück</h3>
+<p>Beim allerersten Öffnen zeigt die App, wie sie von allein arbeitet: <b>Einsteigen = Arbeitsbeginn, Ankommen = Feierabend</b>, dazu die Erinnerung ans Meldesystem und die Abfragen morgens und nachmittags als Sicherheitsnetz. Mit <b>„⚡ Automationen jetzt einrichten“</b> geht es direkt zum Assistenten (Kapitel 5).</p>
+<p>Solange „Auto verbindet“ (oder „Zuhause verlassen“) und „Zuhause ankommen“ nicht eingerichtet sind, erinnert eine orange Zeile auf <b>Heute</b> daran. Mit ✕ ist sie für eine Woche ausgeblendet.</p>
+<h3>Profil &amp; Logo</h3>
+<p>Unter Einstellungen → <b>Profil</b> trägst du Name und Personalnummer ein, beides erscheint im PDF. Optional kannst du ein <b>Logo</b> wählen. Es erscheint oben in der App und im PDF und wird nur auf deinem Gerät gespeichert.</p>
+</section>
+
+<!-- ========== 4 ========== -->
+<section class="chap">
+<h2><span class="no">4</span>Der Arbeitstag Schritt für Schritt</h2>
+<div class="row"><div class="txt">
+<h3 style="margin-top:0">① Morgens: Losfahren</h3>
+<p>Der Arbeitstag startet auf eine dieser Arten:</p>
+<ul>
+  <li><b>Automatisch</b>, sobald sich dein iPhone mit dem Auto verbindet oder du das Zuhause verlässt (Kapitel 5).</li>
+  <li>Über die <b>Abfrage „Moin! Schon losgefahren?“</b> ab 06:00 Uhr. Dort kannst du auch eine frühere Uhrzeit eintragen.</li>
+  <li>Per <b>Widget</b> „Losfahren“ oder über den großen orangefarbenen Knopf <span class="kbd">🚗 Losfahren – Arbeitsbeginn</span> unten auf <b>Heute</b>.</li>
+</ul>
+<p>Die <b>Startzeit wird sofort gespeichert</b>, auch wenn du das Ziel erst später wählst.</p>
+<p>Vor dem Start zeigt <b>Heute</b> oben groß die Uhrzeit, darunter deinen letzten Arbeitstag. Darunter steht die Karte <b>Diese Woche</b> mit Stunden je Tag (blau = Arbeit, orange = on top).</p>
+</div><div><div class="ph"><img src="img/moin.png"></div><div class="cap">Morgen-Abfrage</div></div></div>
+
+<div class="row"><div><div class="ph"><img src="img/ziel.png"></div><div class="cap">Zielauswahl</div></div><div class="txt">
+<h3 style="margin-top:0">② Ziel wählen</h3>
+<p>Die App fragt <b>„Wohin fährst du heute?“</b>. Ganz oben steht ein <b>Vorschlag</b>: dein häufigstes Ziel an diesem Wochentag und die zuletzt genutzten.</p>
+<ul>
+  <li><b>Später / wird vor Ort erkannt:</b> Das Ziel bleibt offen. Sobald du die App am Ziel öffnest, wird es eingetragen, sonst fragt die App beim Feierabend.</li>
+  <li><b>Keine Arbeitsfahrt – verwerfen:</b> Der Eintrag wird gelöscht, etwa bei einer Privatfahrt.</li>
+</ul>
+<p>Danach bietet die App auf Wunsch die <b>Navigation</b> an (Kapitel 7).</p>
+</div></div>
+
+<div class="row"><div class="txt">
+<h3 style="margin-top:0">③ Unterwegs</h3>
+<p>Auf <b>Heute</b> läuft die Arbeitszeit oben groß mit, darunter Ziel und Startzeit.</p>
+<ul>
+  <li><b>Drei Kacheln</b> im blauen Kopfbereich: <b>🧭 Navigation</b>, <b>📍 Ziel ändern</b> (bzw. „Ziel wählen“, solange es offen ist) und <b>✎ Zeit ändern</b>.</li>
+  <li><b>Orange Zeile „Im Meldesystem abgemeldet?“</b>: antippen, wenn du dich abgemeldet hast. Danach steht dort ein grünes ✓ mit Uhrzeit.</li>
+  <li><b>„Bin vor Ort – Position merken“</b> erscheint, wenn beim Ziel noch keine Position gespeichert ist.</li>
+  <li><b>„Weiter zum nächsten Standort?“</b> (optional): Fährst du am selben Tag ein zweites UW an, tippst du hier und wählst es aus. Die App merkt sich die Uhrzeit des Wechsels. Mit gespeicherter Position erkennt sie das zweite UW auch von selbst, sobald du am ersten warst. Die Meldesystem-Frage kommt dann für den neuen Standort erneut.</li>
+  <li>Ganz unten, immer mit dem Daumen erreichbar: der blaue Knopf <span class="kbd">🏠 Feierabend – zuhause</span>.</li>
+</ul>
+</div><div><div class="ph"><img src="img/laeuft.png"></div><div class="cap">Arbeitstag läuft</div></div></div>
+
+<div class="row"><div><div class="ph"><img src="img/ontop.png"></div><div class="cap">Feierabend + on top</div></div><div class="txt">
+<h3 style="margin-top:0">④ Feierabend</h3>
+<p>Kommst du zuhause an, bucht die Automation den Feierabend. Ohne Automation geht es über die Abfrage „Schon zuhause?“ oder den Knopf <span class="kbd">🏠 Feierabend – zuhause</span>.</p>
+<ol class="steps">
+  <li>Falls noch offen, kommt zuerst die Frage <b>„Im Meldesystem abgemeldet?“</b></li>
+  <li>Falls noch kein Ziel gewählt ist: <b>„Wo warst du heute?“</b></li>
+  <li><b>Zeit on top?</b> Einmal tippen (+15 min … +2 h), eigene Zeit wählen oder „Nein, danke“.</li>
+</ol>
+<p>Danach zeigt <b>Heute</b> „Heute erledigt“ mit deiner Tageszeit. Die Kacheln <b>＋ Zeit on top</b> (solange noch nicht vergeben) und <b>✎ Bearbeiten</b> bleiben erreichbar. Musst du abends noch einmal raus, tippst du auf <b>„Noch mal los?“</b>.</p>
+<div class="box tip"><b>Einmalig</b>Zeit on top lässt sich pro Tag nur einmal per Klick vergeben. Eine Korrektur geht über den Verlauf (Kapitel 8).</div>
+</div></div>
+</section>
+
+<!-- ========== 5 ========== -->
+<section class="chap">
+<h2><span class="no">5</span>Automationen einrichten</h2>
+<p>Automationen laufen in der iPhone-App <b>Kurzbefehle</b> im Hintergrund und öffnen die App im richtigen Moment. Eine Web-App kann sie nicht selbst anlegen. Der Assistent führt dich aber so, dass es pro Automation etwa eine Minute dauert. Jede Automation hat einen kurzen, lesbaren Link, zum Beispiel <code>…/arbeitsbeginn-auto/</code>, <code>…/feierabend/</code>, <code>…/abfrage-morgens/</code>. So siehst du schon am Link, was er tut.</p>
+<div class="row"><div class="txt">
+<h3 style="margin-top:0">So funktioniert der Assistent</h3>
+<ol class="steps">
+  <li>Einstellungen → <b>Automationen</b> → gewünschten Eintrag antippen. Oben stehen Name, Zweck und Link der Automation.</li>
+  <li>Reiter <b>✨ Mit Siri</b> (Standard): <span class="kbd">📋 Siri-Befehl kopieren</span> → <span class="kbd">Kurzbefehle-App öffnen</span> → bei „Beschreibe einen Kurzbefehl“ einsetzen und senden.</li>
+  <li>In der Aktion „Text“ muss die Adresse stehen. Fehlt sie: zurück, <span class="kbd">🔗 Link kopieren</span> und in „URL öffnen“ einsetzen.</li>
+  <li>Ohne Siri: Reiter <b>Manuell</b> → <span class="kbd">📋 Link kopieren</span> → die angezeigten Schritte in Kurzbefehle durchtippen.</li>
+  <li>Beim ersten Auslösen zeigt die App automatisch <b>✓ aktiv</b>.</li>
+</ol>
+<div class="box warn"><b>Unbedingt</b>Stell in jeder Automation <b>„Sofort ausführen“</b> ein und schalte „Bei Ausführung benachrichtigen“ aus. Sonst fragt das iPhone jedes Mal nach.</div>
+</div><div><div class="ph"><img src="img/assistent.png"></div><div class="cap">Assistent</div></div></div>
+
+<div class="box tip" style="background:#f1edff;border-left-color:#7c5cff"><b>✨ Noch einfacher mit Siri (ab iOS 27, Apple Intelligence)</b>
+Einstellungen → Automationen → Karte <b>„Mit Siri einrichten“</b>. Dort steht für <b>jede Automatik ein eigener, kurzer Siri-Befehl</b>. Geh sie der Reihe nach durch:
+<ol style="margin:1.5mm 0 1.5mm">
+<li>Bei der Automatik auf <b>① Siri</b> tippen.</li>
+<li><b>Kurzbefehle-App öffnen</b>, bei <b>„Beschreibe einen Kurzbefehl“</b> einsetzen und senden.</li>
+<li>Siri legt Name, Auslöser, Kommentar, Text mit Link und „URLs öffnen“ an. Kurz prüfen, ob die Adresse im Text steht.</li>
+<li>Fehlt sie: zurück zur App → <b>② Link</b> tippen → in Kurzbefehle ins Feld einsetzen → <b>Fertig</b>.</li>
+<li>Dann die nächste Automatik.</li>
+</ol>
+Jeder Befehl nennt den <b>Namen</b> der Automation, den Auslöser und drei Aktionen. Beispiel:<br><i>Erstelle eine Automation mit dem Namen „Umspannzeit – Feierabend (Zuhause angekommen)“. Auslöser: Ort – wenn ich zuhause ankomme. Ausführung: sofort, ohne Bestätigung. Aktion 1: Kommentar „Bucht den Feierabend …“. Aktion 2: Text mit dem Inhalt …/feierabend/. Aktion 3: URLs öffnen mit dem Text aus Aktion 2.</i><br>Der <b>Kommentar</b> und der lesbare Link (z. B. <code>…/feierabend/</code>) zeigen dir später in Kurzbefehle, was die Automation macht.<br>
+Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du den Eintrag an und nutzt den Reiter <b>„Manuell“</b>.</div>
+<h3>Übersicht der Automationen</h3>
+<table>
+  <tr><th style="width:24%">Automation</th><th style="width:30%">Auslöser in Kurzbefehle</th><th>Wirkung</th></tr>
+  <tr><td>🚗 <b>Auto verbindet</b><br><small>empfohlen</small></td><td>Bluetooth → dein Auto → „Verbindet“ (oder CarPlay)</td><td>Arbeitsbeginn beim Einsteigen, danach Zielauswahl</td></tr>
+  <tr><td>🏃 Zuhause verlassen</td><td>Verlassen → Zuhause, Zeitbereich 04–10 Uhr</td><td>Alternative zum Auto-Bluetooth</td></tr>
+  <tr><td>🏠 Zuhause ankommen</td><td>Ankommen → Zuhause</td><td>Feierabend wird gebucht</td></tr>
+  <tr><td>🌅 Abfrage morgens</td><td>Tageszeit 06:00, wöchentlich Mo–Fr</td><td>„Moin! Schon losgefahren?“</td></tr>
+  <tr><td>🌇 Abfrage nachmittags</td><td>Tageszeit 16:00, wöchentlich Mo–Fr</td><td>„Schon zuhause?“ und Meldesystem</td></tr>
+  <tr><td>🔘 Widget „Losfahren“</td><td>Kurzbefehl (keine Automation) + Homescreen-Widget</td><td>Arbeitsbeginn mit einem Tipp</td></tr>
+</table>
+
+<div class="box tip"><b>🗓️ Am Wochenende nicht öffnen</b>Bluetooth- und Orts-Automationen kennen in iOS keine Wochentage, Safari würde also auch Sa/So aufgehen (gebucht wird dann nichts). Die Siri-Befehle für „Auto verbindet“, „Zuhause verlassen“ und „Zuhause ankommen“ enthalten deshalb eine Prüfung: <i>Datum formatieren (Format EEEE) → Wenn beginnt mit „S“ → Kurzbefehl stoppen</i>. Samstag und Sonntag beginnen als einzige Tage mit S. Ältere Automationen lassen sich nachrüsten: Anleitung unter Einstellungen → Automationen → „App geht am Wochenende auf?“. Wer auch am Wochenende arbeitet, schaltet dort „Auch am Wochenende“ ein; die Befehle kommen dann ohne Prüfung.</div>
+<h3>Beispiel: „Auto verbindet“ im Detail</h3>
+<ol class="steps">
+  <li>In der App: Einstellungen → Automationen → <b>Auto verbindet</b> → Reiter <b>Manuell</b> → <b>Link kopieren</b>.</li>
+  <li><b>Kurzbefehle-App öffnen</b> → unten Tab <b>Automation</b> → oben rechts <b>＋</b>.</li>
+  <li><b>Bluetooth</b> wählen → bei „Gerät“ dein <b>Auto</b> auswählen → <b>Verbindet</b> ist angehakt.</li>
+  <li><b>Sofort ausführen</b> wählen → <b>Weiter</b>.</li>
+  <li><b>Neue leere Automation</b> → optional zuerst Aktion <b>„Kommentar“</b> mit „Umspannzeit – Arbeitsbeginn (Auto verbindet)“ → dann Aktion <b>„URL öffnen“</b>.</li>
+  <li>In das blaue Feld <b>URL</b> tippen → <b>Einsetzen</b> → oben rechts <b>Fertig</b>.</li>
+</ol>
+<div class="box tip"><b>Tipp: exakte Startzeit</b>Für Profis: Vor „URL öffnen“ die Aktion „Datum formatieren“ (Aktuelles Datum, ISO 8601) einfügen und an den Link <code>&amp;t=</code> plus das formatierte Datum anhängen. Dann zählt der Moment des Auslösens, auch wenn sich die App verzögert öffnet.</div>
+
+<h3>Automation vorübergehend abschalten</h3>
+<p>Im Assistenten gibt es den Schalter <b>„In der App beachten“</b>. Ist er aus, ignoriert die App den Auslöser, etwa im Urlaub. Die Automation auf dem iPhone musst du dafür nicht löschen.</p>
+<h3>Einstellungen „In der App“</h3>
+<ul>
+  <li><b>Standort nutzen, wenn App offen:</b> Erkennt Ankunft am Ziel, das Verlassen des Ziels und die Ankunft zuhause, solange die App geöffnet ist.</li>
+  <li><b>Automatischer Start nur von … bis …</b> (Standard 04:00–11:00): Abends oder nachts startet kein Arbeitstag.</li>
+  <li><b>Auch am Wochenende:</b> Standardmäßig aus. Automatik und Morgen-Abfrage gelten dann nur Mo–Fr.</li>
+</ul>
+</section>
+
+<!-- ========== 6 ========== -->
+<section class="chap">
+<h2><span class="no">6</span>Erinnerungen &amp; Meldesystem</h2>
+<div class="row"><div class="txt">
+<p>Unter Einstellungen → <b>Erinnerungen</b> hat jede Erinnerung einen eigenen Schalter und eine eigene Uhrzeit.</p>
+<table>
+  <tr><th>Erinnerung</th><th>Ab</th><th>Antworten</th></tr>
+  <tr><td>„Moin! Schon losgefahren?“</td><td>06:00<br><small>bis 12 Uhr</small></td><td>Ja, gerade eben · Ja, um [Uhrzeit] · Noch nicht (fragt in 30 min erneut) · Heute kein Arbeitstag</td></tr>
+  <tr><td>„Schon zuhause?“</td><td>16:00</td><td>Ja, gerade eben · Ja, seit [Uhrzeit] · Noch nicht</td></tr>
+  <tr><td>„Im Meldesystem abgemeldet?“</td><td>16:00</td><td>Ja ✓ · Noch nicht (erinnert in 20 min)</td></tr>
+</table>
+</div><div><div class="ph s"><img src="img/erinnerungen.png"></div><div class="cap">Erinnerungen</div></div></div>
+<h3>Wann erscheint die Meldesystem-Frage?</h3>
+<ul>
+  <li>Nachmittags ab der eingestellten Uhrzeit, solange der Arbeitstag läuft.</li>
+  <li>Wenn du ein Ziel mit gespeicherter Position <b>verlässt</b> und die App offen ist.</li>
+  <li><b>Vor dem Feierabend-Abschluss</b>, falls noch nicht bestätigt.</li>
+</ul>
+<p>Die Bestätigung wird mit Uhrzeit gespeichert. Im Verlauf steht dann „✓ abgemeldet“.</p>
+<div class="box tip"><b>Pünktlich auch bei geschlossener App</b>Erinnerungen erscheinen, sobald die App geöffnet ist. Damit sie zur Uhrzeit von selbst kommen, richtest du die Automationen „Abfrage morgens“ und „Abfrage nachmittags“ ein (Kapitel 5). Ist eine Erinnerung ausgeschaltet oder schon erledigt, zeigt die App nur „Alles erledigt ✓“.</div>
+</section>
+
+<!-- ========== 7 ========== -->
+<section class="chap">
+<h2><span class="no">7</span>Navigation</h2>
+<div class="row"><div class="txt">
+<p>Nach der Zielwahl fragt die App <b>„Navigation zu …?“</b>. Ein Tipp auf <span class="kbd">Route starten</span> öffnet die Karten-App mit fertiger Route.</p>
+<ul>
+  <li><b>Einmalige Auswahl:</b> Beim ersten Mal wählst du Apple Karten oder Google Maps.</li>
+  <li><b>Ziel der Route:</b> zuerst die gespeicherte Position, dann die Adresse, zuletzt der Name.</li>
+  <li><b>Schon vor Ort</b> (näher als 1,5 km)? Dann fragt die App nicht.</li>
+  <li>Während des Tages gibt es zusätzlich den Knopf <b>„🧭 Navigation zu …“</b> auf der Startseite.</li>
+</ul>
+<p><b>Abschalten oder Karten-App wechseln:</b> Einstellungen → <b>Navigation</b>.</p>
+<div class="box tip"><b>Genaue Route</b>Ohne Position oder Adresse sucht die Karten-App nur nach dem Namen. Trag für eine exakte Route die Adresse ein oder speichere die Position einmal vor Ort.</div>
+</div><div><div class="ph"><img src="img/navi.png"></div><div class="cap">Navigation anbieten</div></div></div>
+</section>
+
+<!-- ========== 8 ========== -->
+<section class="chap">
+<h2><span class="no">8</span>Verlauf &amp; Korrekturen</h2>
+<div class="row"><div class="txt">
+<p>Der Tab <b>Verlauf</b> zeigt alle Tage nach Monat und Kalenderwoche mit Summen. Ein Tipp auf einen Tag öffnet die Bearbeitung.</p>
+<h3>Einen Tag korrigieren</h3>
+<ol class="steps">
+  <li>Verlauf → Tag antippen.</li>
+  <li>Ziel, Arbeitsbeginn, Feierabend und On-top-Minuten anpassen. Mit <b>„+ Weiteren Standort an diesem Tag“</b> lassen sich nachträglich mehrere Standorte mit Uhrzeit eintragen.</li>
+  <li><b>Speichern</b>, oder den Tag mit <b>Löschen</b> entfernen.</li>
+</ol>
+<h3>Vergessenen Tag nachtragen</h3>
+<p>Verlauf → <b>„+ Tag manuell nachtragen“</b>. Die App legt einen Eintrag an und öffnet ihn direkt zur Bearbeitung.</p>
+<h3>Feierabend vergessen</h3>
+<p>Ist ein Tag noch offen, wenn der nächste startet (oder länger als 16 Stunden), fragt die App <b>„Wann warst du zuhause?“</b>. Als Vorschlag nimmt sie deine übliche Arbeitsdauer. Ein offener Tag bekommt nie automatisch eine falsche Uhrzeit.</p>
+</div><div><div class="ph"><img src="img/verlauf.png"></div><div class="cap">Verlauf</div></div></div>
+
+<div class="row"><div><div class="ph"><img src="img/standorte.png"></div><div class="cap">Reiter „Standorte“</div></div><div class="txt">
+<h3 style="margin-top:0">Wo bin ich am häufigsten? (optional)</h3>
+<p>Oben im Verlauf schaltest du zwischen <b>Tage</b> und <b>📍 Standorte</b> um. Die Standort-Ansicht zeigt für diesen Monat, dieses Jahr oder alles:</p>
+<ul>
+  <li>den <b>häufigsten Standort</b> mit Anzahl der Tage und Stunden,</li>
+  <li>eine <b>Rangliste</b> aller Standorte mit Balken, Gesamtzeit und letztem Besuch.</li>
+</ul>
+<p>Bei Tagen mit mehreren Standorten wird die Zeit <b>anteilig ab dem jeweiligen Wechsel</b> zugeordnet. Im PDF stehen dann alle Standorte des Tages („UW A → UW B“), die Auswertung nach Einsatzort rechnet ebenfalls anteilig. Die CSV hat eine Spalte „Standortwechsel“ mit Uhrzeiten.</p>
+<div class="box tip"><b>Kein Muss</b>Beides lässt sich unter Einstellungen → <b>Zusatzfunktionen</b> abschalten. Dann sieht die App aus wie vorher und erfasst nur die Arbeitszeit.</div>
+</div></div>
+</section>
+
+<!-- ========== 9 ========== -->
+<section class="chap">
+<h2><span class="no">9</span>PDF-Nachweis &amp; CSV</h2>
+<div class="row"><div class="txt">
+<ol class="steps">
+  <li>Tab <b>Export</b> öffnen.</li>
+  <li>Zeitraum wählen: Diese/Letzte Woche, Dieser/Letzter Monat, Dieses Jahr, Alles, oder frei mit <b>Von/Bis</b>.</li>
+  <li>Die Vorschau zeigt Tage, Arbeitszeit, Zeit on top und Gesamt.</li>
+  <li><span class="kbd">PDF erstellen</span> antippen. Auf dem iPhone öffnet sich das Teilen-Menü für Mail, Dateien, Teams und mehr.</li>
+</ol>
+<h3>Inhalt des PDFs</h3>
+<ul>
+  <li>Kopf mit Name, Personalnummer, Zeitraum und optional Logo</li>
+  <li>Kennzahlen: Arbeitstage, Arbeitszeit, Zeit on top, Gesamt</li>
+  <li>Tabelle: Datum, Tag, Einsatzort, Beginn, Ende, Dauer, On top, Gesamt</li>
+  <li>Auswertung nach Einsatzort</li>
+  <li>Unterschriftsfelder für Mitarbeiter und Vorgesetzten</li>
+</ul>
+<p><b>CSV:</b> „Als CSV (Excel) exportieren“ erzeugt eine Tabelle für Excel oder Numbers mit denselben Spalten.</p>
+</div><div><div class="ph s"><img src="img/export.png"></div><div class="cap">Export</div></div></div>
+<div style="text-align:center;margin-top:2mm"><img src="img/pdfseite-1.png" style="width:110mm;border:1px solid #dde3e9;box-shadow:0 1.5mm 4mm rgba(0,0,0,.12)"><div class="cap">Beispiel-Nachweis (Testdaten)</div></div>
+</section>
+
+<!-- ========== 10 ========== -->
+<section class="chap">
+<h2><span class="no">10</span>Datensicherung &amp; Handywechsel</h2>
+<p>Alle Daten liegen <b>nur auf deinem Gerät</b>. Ein regelmäßiges Backup schützt vor Datenverlust.</p>
+<h3>Backup erstellen</h3>
+<ol class="steps">
+  <li>Einstellungen → <b>Daten &amp; Backup</b> → <b>Backup speichern</b>.</li>
+  <li>Die Datei in <b>Dateien / iCloud Drive</b> sichern oder dir selbst mailen.</li>
+</ol>
+<h3>Auf neues Handy umziehen</h3>
+<ol class="steps">
+  <li>Auf dem alten Handy ein Backup erstellen.</li>
+  <li>Auf dem neuen Handy die App installieren (Kapitel 2).</li>
+  <li>Einstellungen → Daten &amp; Backup → <b>Backup wiederherstellen</b> → Datei wählen.</li>
+  <li>Zuhause neu speichern und die Automationen neu einrichten. Automationen gehören zum iPhone, nicht zur App.</li>
+</ol>
+<h3>Zurücksetzen</h3>
+<p>Einstellungen → <b>Daten, Backup &amp; Reset</b> → Bereich „Zurücksetzen“:</p>
+<ul>
+  <li><b>🔄 Automationen neu prüfen:</b> Alle Automationen stehen wieder auf „einrichten“. Jede zeigt erst wieder „✓ aktiv“, wenn sie wirklich auslöst. So findest du heraus, welche funktionieren. Zeiten und Ziele bleiben erhalten. Das geht auch direkt auf der Seite Automationen über „Alle neu prüfen“.</li>
+  <li><b>🗑️ Alle Zeiten löschen:</b> Löscht nur die erfassten Zeiten. Ziele und Einstellungen bleiben.</li>
+  <li><b>⚠️ App komplett zurücksetzen:</b> Löscht alle Daten auf dem Gerät, danach startet die Ersteinrichtung. Vorher bietet die App ein Backup an. Zum Bestätigen tippst du „LÖSCHEN“ ein. Die Automationen in der Kurzbefehle-App bleiben bestehen und müssen dort von Hand gelöscht werden.</li>
+</ul>
+<div class="box warn"><b>Achtung: Datenverlust</b>Daten gehen verloren, wenn du die App vom Homescreen löschst oder in den iPhone-Einstellungen unter Safari „Verlauf und Websitedaten löschen“ wählst. Safari kann außerdem Daten von Seiten löschen, die du länger als etwa 7 Tage nicht geöffnet hast. Bei täglicher Nutzung passiert das nicht. Die App bittet um dauerhaften Speicher und erinnert dich an ein Backup, wenn das letzte älter als 3 Wochen ist.</div>
+</section>
+
+<!-- ========== 11 ========== -->
+<section class="chap">
+<h2><span class="no">11</span>Schutzregeln der Automatik</h2>
+<p>Damit keine falschen Zeiten entstehen, prüft die App jeden Auslöser:</p>
+<table>
+  <tr><th style="width:42%">Situation</th><th>Verhalten der App</th></tr>
+  <tr><td>Auto verbindet abends oder nachts</td><td>Kein Arbeitsbeginn (außerhalb des Startfensters, Standard 04–11 Uhr)</td></tr>
+  <tr><td>Auto verbindet am Wochenende</td><td>Kein Arbeitsbeginn, außer „Auch am Wochenende“ ist an</td></tr>
+  <tr><td>Auto verbindet während der Arbeit erneut (Fahrt zwischen Anlagen)</td><td>Wird ignoriert, der Arbeitstag läuft weiter</td></tr>
+  <tr><td>Heute ist schon ein Arbeitstag abgeschlossen</td><td>Kein zweiter automatischer Start</td></tr>
+  <tr><td>Kurze Fahrt ohne Ziel (&lt; 30 min, z. B. Bäcker)</td><td>Wird bei Rückkehr verworfen</td></tr>
+  <tr><td>Feierabend vergessen</td><td>Nachfrage mit Vorschlag statt falscher Buchung</td></tr>
+  <tr><td>Zuhause-Erkennung direkt nach dem Start</td><td>Feierabend per GPS frühestens 60 min nach Start und nur, wenn du vorher weg warst</td></tr>
+  <tr><td>Automation in der App ausgeschaltet</td><td>Auslöser wird ignoriert</td></tr>
+</table>
+<p>Auf Wunsch kannst du einen Eintrag jederzeit selbst verwerfen: In der Zielauswahl „Keine Arbeitsfahrt – verwerfen“ wählen oder den Tag im Verlauf löschen.</p>
+</section>
+
+<!-- ========== 12 FAQ ========== -->
+<section class="chap">
+<h2><span class="no">12</span>FAQ: Häufige Fragen</h2>
+<div class="two"><div>
+<div class="faq"><div class="q">Was kostet die App?</div>Nichts. Kein Abo, keine Werbung, kein Konto.</div>
+<div class="faq"><div class="q">Wo werden meine Daten gespeichert?</div>Nur lokal auf deinem Handy. Von GitHub Pages lädt die App nur ihre Programmdateien. Deine Zeiten, Orte und Einstellungen werden nie hochgeladen. Kein Konto, keine Cloud.</div>
+<div class="faq"><div class="q">Kann mein Arbeitgeber meine Zeiten oder meinen Standort sehen?</div>Nein. Nur wer von dir ein PDF oder CSV bekommt, sieht diese Daten. Den Standort nutzt die App nur auf dem Gerät.</div>
+<div class="faq"><div class="q">Ist das ein offizielles Tool?</div>Nein, es ist ein privat entwickeltes Hilfsmittel. Ob der PDF-Nachweis anerkannt wird, klärst du mit deiner Führungskraft.</div>
+<div class="faq"><div class="q">Wie wird die Arbeitszeit berechnet?</div>Abfahrt zuhause bis Ankunft zuhause, plus Zeit on top. <b>Pausen werden nicht automatisch abgezogen.</b> Ob Fahrzeit und Pausen so gelten, regelt dein Arbeitsvertrag bzw. Tarif.</div>
+<div class="faq"><div class="q">Funktioniert die App ohne Internet?</div>Ja. Nach dem ersten Laden funktionieren Erfassung, Verlauf und PDF offline. Nur Navigation und Updates brauchen Internet.</div>
+<div class="faq"><div class="q">Warum öffnet sich die App bei einer Automation?</div>iOS erlaubt Web-Apps nicht, unsichtbar im Hintergrund zu arbeiten. Die Automation öffnet die App kurz, und die App speichert die Zeit.</div>
+<div class="faq"><div class="q">Kann Siri die Automationen für mich anlegen?</div>Ab iOS 27 mit Apple Intelligence meist ja: Für jede Automatik gibt es in der App einen eigenen Siri-Befehl zum Kopieren (Kapitel 5). Siri legt Name, Auslöser, Kommentar und Link an. Fehlt der Link, setzt du ihn mit ② Link selbst ein. Sonst gibt es die manuelle Anleitung.</div>
+<div class="faq"><div class="q">Das iPhone fragt jedes Mal „Ausführen?“</div>In der Automation „Sofort ausführen“ wählen und „Bei Ausführung benachrichtigen“ ausschalten.</div>
+<div class="faq"><div class="q">Ich fahre zu mehreren Anlagen am Tag. Geht das?</div>Ein Arbeitstag hat einen Haupt-Einsatzort. Mit „Ziel ändern“ wechselst du ihn. Erneutes Verbinden mit dem Auto unterbricht den Tag nicht.</div>
+</div><div>
+<div class="faq"><div class="q">Ich habe eine falsche Zeit gebucht.</div>Verlauf → Tag antippen → Zeiten ändern → Speichern. Beim laufenden Tag: Heute → „Zeit korrigieren“.</div>
+<div class="faq"><div class="q">Kann ich „Zeit on top“ ändern?</div>Per Klick nur einmal pro Tag. Korrigieren kannst du die Minuten im Verlauf.</div>
+<div class="faq"><div class="q">Ich war privat unterwegs und die App hat gestartet.</div>In der Zielauswahl „Keine Arbeitsfahrt – verwerfen“ wählen. Kurze Fahrten ohne Ziel verwirft die App ohnehin.</div>
+<div class="faq"><div class="q">Ich bin im Urlaub oder krank.</div>Morgens „Heute kein Arbeitstag“ antippen, oder die Automationen im Assistenten mit „In der App beachten“ ausschalten.</div>
+<div class="faq"><div class="q">Funktioniert die App auf Android?</div>Ja, in Chrome. Automationen gehen dort über Apps wie MacroDroid. Getestet und optimiert ist sie vor allem für das iPhone.</div>
+<div class="faq"><div class="q">Verbraucht die App viel Akku?</div>Nein. Bei geschlossener App überwacht iOS die Orte selbst und stromsparend. Das GPS der App läuft nur, solange sie geöffnet ist.</div>
+<div class="faq"><div class="q">Neues Handy, was tun?</div>Backup auf dem alten Gerät speichern und auf dem neuen wiederherstellen (Kapitel 10).</div>
+<div class="faq"><div class="q">Kann ich das Firmenlogo verwenden?</div>Du kannst in Profil → Logo ein eigenes Bild hinterlegen, es bleibt nur auf deinem Gerät. Ob ein Firmenlogo erlaubt ist, klärst du mit dem Arbeitgeber.</div>
+<div class="faq"><div class="q">Kommt eine Benachrichtigung auf den Sperrbildschirm?</div>Nein. Die Erinnerungen erscheinen in der App. Pünktlich zur Uhrzeit öffnet die Kurzbefehl-Automation die App.</div>
+</div></div>
+</section>
+
+<!-- ========== 13 ========== -->
+<section class="chap">
+<h2><span class="no">13</span>Fehlerbehebung</h2>
+<table>
+  <tr><th style="width:34%">Problem</th><th style="width:33%">Mögliche Ursache</th><th>Lösung</th></tr>
+  <tr><td>Automation bucht, App zeigt nichts</td><td>Symbol wurde als „Web-App“ angelegt (getrennter Speicher)</td><td>Backup speichern, Symbol löschen, neu anlegen mit „Als Web-App öffnen“ aus, Backup wiederherstellen</td></tr>
+  <tr><td>Automation löst aus, App öffnet sich nicht („keine URL“)</td><td>Feld URL in „URL öffnen“ ist leer oder enthält einen blauen Baustein wie „Kurzbefehleingabe“</td><td>Baustein löschen bzw. Aktion „URL öffnen“ löschen und neu hinzufügen, dann ② Link einsetzen. Im Feld muss die Adresse stehen.</td></tr>
+  <tr><td>„Standort verweigert“</td><td>Kein Zugriff erlaubt</td><td>iPhone-Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden“</td></tr>
+  <tr><td>Automation zeigt nie „✓ aktiv“</td><td>Link nicht eingesetzt, oder „Sofort ausführen“ fehlt</td><td>Assistent erneut öffnen, Link kopieren, Automation prüfen</td></tr>
+  <tr><td>Bluetooth-Start klappt nicht</td><td>Falsches Gerät gewählt</td><td>In der Automation das Bluetooth-Gerät des Autos prüfen, sonst „Zuhause verlassen“ nutzen</td></tr>
+  <tr><td>„Kein automatischer Start“</td><td>Außerhalb des Startfensters oder Wochenende</td><td>Automationen → Startfenster bzw. „Auch am Wochenende“ anpassen, oder manuell starten</td></tr>
+  <tr><td>Feierabend wird nicht automatisch gebucht</td><td>Automation „Zuhause ankommen“ fehlt oder ist ausgeschaltet</td><td>Einrichten oder einschalten, alternativ die Abfrage um 16 Uhr nutzen</td></tr>
+  <tr><td>Ziel wird vor Ort nicht erkannt</td><td>Keine Position gespeichert, oder App nicht geöffnet</td><td>Vor Ort „Position merken“ tippen, App kurz öffnen</td></tr>
+  <tr><td>Navigation führt ungenau</td><td>Ziel nur mit Namen</td><td>Adresse oder Position beim Ziel ergänzen</td></tr>
+  <tr><td>Uhrzeit-Felder zeigen AM/PM</td><td>Spracheinstellung des Geräts</td><td>iPhone-Einstellungen → Allgemein → Datum &amp; Uhrzeit → 24-Stunden-Format</td></tr>
+  <tr><td>PDF lässt sich nicht teilen</td><td>Teilen-Menü abgebrochen</td><td>Erneut „PDF erstellen“ tippen und z. B. „In Dateien sichern“ wählen</td></tr>
+</table>
+</section>
+
+<!-- ========== 14 ========== -->
+<section class="chap">
+<h2><span class="no">14</span>Datenschutz</h2>
+<ul>
+  <li><b>Keine Übertragung:</b> Zeiten, Zuhause, Ziele, Logo und Einstellungen werden nur im Speicher deines Geräts abgelegt.</li>
+  <li><b>Keine Nutzer- oder Standortdaten auf Servern:</b> Es gibt keine Datenbank und kein Benutzerkonto. Niemand außer dir kann deine Zeiten, dein Zuhause oder deine Einsatzorte einsehen.</li>
+  <li><b>App-Hosting:</b> Die Programmdateien liegen bei GitHub Pages. Beim Laden sieht GitHub technisch die IP-Adresse des Geräts, wie bei jeder Website. Inhalte aus der App werden dabei nicht übertragen.</li>
+  <li><b>Ziel-Import:</b> Dateien und eingefügter Text werden nur auf dem Gerät gelesen. Beim Import per Link ruft das iPhone nur diesen einen Link ab. Dabei werden keine Daten aus der App mitgeschickt.</li>
+  <li><b>Automationen:</b> Sie laufen in der Kurzbefehle-App auf deinem iPhone. Die Orte für „Verlassen/Ankommen“ verwaltet iOS auf dem Gerät.</li>
+  <li><b>Kein Konto, kein Tracking:</b> Es gibt keine Anmeldung, keine Analyse-Tools und keine Werbung.</li>
+  <li><b>Standort:</b> Wird nur verwendet, solange die App geöffnet ist, und nur auf dem Gerät mit deinen gespeicherten Orten verglichen.</li>
+  <li><b>Navigation:</b> Beim Starten einer Route wird das Ziel an Apple Karten bzw. Google Maps übergeben, wie bei jeder normalen Routenplanung.</li>
+  <li><b>Weitergabe:</b> Nur was du selbst als PDF, CSV oder Backup teilst, verlässt dein Gerät.</li>
+  <li><b>Quellcode:</b> Der Code ist öffentlich einsehbar. Er enthält keine persönlichen Daten und keine Standortlisten.</li>
+</ul>
+<div class="box ok" style="margin-top:8mm"><b>Viel Erfolg!</b>Fragen oder Ideen für neue Funktionen? Sprich den Kollegen an, der dir die App empfohlen hat.</div>
+<h3>Impressum</h3>
+<p><b>Ersteller:</b> Florian Nachtigal · privates, nicht-kommerzielles Projekt. Kontakt über GitHub oder in der App unter Einstellungen → Feedback &amp; Tests. Umspannzeit steht mit keinem Arbeitgeber oder Netzbetreiber in Verbindung; maßgeblich bleibt die betriebliche Zeiterfassung. In der App: Einstellungen → <b>Impressum &amp; Datenschutz</b>.</p>
+</section>
+</body></html>

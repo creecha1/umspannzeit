@@ -1,0 +1,45 @@
+# Umspannzeit – Projektstand
+
+Zum nahtlosen Weitermachen (auch in einem neuen Chat: „Lies PROJEKTSTAND.md im Repo creecha1/umspannzeit“).
+
+## Überblick
+- App: https://creecha1.github.io/umspannzeit/ (GitHub Pages aus dem Repo-Root)
+- Ersteller: Florian Nachtigal, privat, nicht-kommerziell
+- Einzeldatei-Web-App (Vanilla JS), läuft **in Safari** (nicht als Homescreen-Web-App, sonst getrennter Speicher)
+- Daten nur lokal: `localStorage` `azuw.settings`, `azuw.entries`, `azuw.logo`
+- Design „E“: hell, Navy `#0A2A5E` + Orange `#F08A00`, Schrift Plus Jakarta Sans (eingebettet)
+
+## Aufbau
+- `quellcode/app.html` – gesamter Quelltext
+- `quellcode/build.sh` – baut `docs/index.html` (bettet jsPDF, autotable, Schrift ein) und die Link-Ordner; danach `index.html` + Ordner ins Repo-Root kopieren
+- `quellcode/links/` – lesbare Automations-Links: `arbeitsbeginn-auto/`, `arbeitsbeginn-weg/`, `feierabend/`, `abfrage-morgens/`, `abfrage-nachmittags/`, `losfahren/` → `../?a=start|ende|check&src=…`
+- `quellcode/handbuch/` – `handbuch.html` (22 S.), `pitch.html` (Kurzvorstellung), `img/`
+- `quellcode/tests/` – Playwright-Tests, siehe README dort
+- `.github/ISSUE_TEMPLATE/` – Feedback-/Testformulare; zusätzlich Google-Tabelle (Link in der App)
+
+## PDFs erzeugen
+Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
+
+    node tests/pdf.js '[["…/handbuch.html","cover.pdf",{"pageRanges":"1"}],["…/handbuch.html","body.pdf",{"pageRanges":"2-","displayHeaderFooter":true,"headerTemplate":"<div></div>","footerTemplate":"<div style=\"font-size:8px;color:#8a97a5;width:100%;text-align:center\">Umspannzeit · Handbuch · Seite <span class=\"pageNumber\"></span></div>"}],["…/pitch.html","Umspannzeit_Kurzvorstellung.pdf",{}]]'
+    pdfunite cover.pdf body.pdf Umspannzeit_Handbuch.pdf
+
+## Funktionen (Stand 12/2026)
+- Arbeitsbeginn per Automation (Auto-Bluetooth / Zuhause verlassen), Widget, Knopf oder Abfrage „Moin! Schon losgefahren?“
+- Zielauswahl, Navigation (Apple/Google), Meldesystem-Erinnerung, Feierabend per Automation/„Schon zuhause?“, Zeit on top (1× pro Tag)
+- Schutzregeln: Startfenster 04–11 Uhr, Wochenende aus, kurze Fahrten ohne Ziel verworfen, vergessener Feierabend wird nachgefragt
+- Automations-Assistent mit Siri-Befehl (Text + „URLs öffnen“), Link, Manuell; Wochenend-Sperre im Befehl (Datum formatieren EEEE → beginnt mit S → stoppen)
+- Willkommensseite stellt Automationen vor; Hinweis auf „Heute“, bis Start- und Feierabend-Automation laufen
+- Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t}]`), Reiter „Standorte“ im Verlauf
+- Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
+- PDF-Nachweis, CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
+
+## Tests
+Langzeit-Simulation (2 × 126 Tage) und Stresstest (769 Tage) ohne Fehler. Nicht auf echtem iPhone geprüft: Auslösen der Kurzbefehle, Siri-Umsetzung (v. a. Wenn-Bedingung), Verhalten bei gesperrtem iPhone.
+
+## Offene Punkte / Ideen
+- Gesperrtes iPhone: falls Startzeit zu spät → Automationen schicken Auslösezeit mit (`&t=`, App versteht das bereits)
+- Feiertage Schleswig-Holstein (Automatik dort aussetzen)
+- Impressum ggf. um Anschrift + E-Mail ergänzen (§ 5 DDG)
+- Eigene Domain über ipv64 (CNAME auf GitHub Pages)
+- Dateiname des PDF-Exports noch `Arbeitszeit_…`
+- Firmen-Adressliste der UWs bewusst **nicht** im Repo

@@ -1,0 +1,16 @@
+# Tests (Playwright)
+
+Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash build.sh` → `docs/`) und lokal ausliefern:
+
+    cd docs && python3 -m http.server 8766      # shots.js erwartet Port 8765
+
+| Datei | Zweck |
+|---|---|
+| `sim.js <seed>` | Langzeit-Simulation: 126 Tage (Dez–Apr, Jahreswechsel, Zeitumstellung) mit Zufallsszenarien, Invarianten-Prüfung, PDF/CSV, Backup-Rundreise. Ergebnis `sim_result_<seed>.json`, Log `sim_log_<seed>.txt` |
+| `multi.js` | Mehrere Standorte pro Tag (Knopf + GPS), Bearbeiten, Statistik, PDF/CSV |
+| `stress.js` | ~3 Jahre Daten: Speicher, Renderzeit, PDF |
+| `t21.js` | Kompletter Arbeitstag |
+| `import.js` | Ziel-Import aus Text/CSV/Office |
+| `intro.js`, `we.js`, `imp.js` | Willkommensseite, Wochenend-Sperre, Impressum |
+| `shots.js` | Screenshots fürs Handbuch (`../handbuch/img/`) |
+| `pdf.js` | HTML → PDF (Handbuch/Kurzvorstellung), siehe PROJEKTSTAND.md |
