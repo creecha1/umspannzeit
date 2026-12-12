@@ -15,34 +15,24 @@ In **Safari** öffnen → Teilen → „Zum Home-Bildschirm“. Immer über dies
 - **Ziele anlegen** – Name genügt. Die Position kannst du später **vor Ort** mit einem Tipp merken
   („📍 Bin vor Ort – Position merken“). Neue Ziele gehen auch direkt beim Losfahren.
 
-## 4. Automatische Erkennung – so funktioniert sie
-| Ereignis | Auslöser (iOS-Kurzbefehle, läuft im Hintergrund) | Link |
-|---|---|---|
-| Arbeitsbeginn | **Auto-Bluetooth/CarPlay verbindet** (4–10 Uhr) – oder: Zuhause *verlassen* | `…/?a=start&src=auto` |
-| Feierabend | Zuhause *ankommen* | `…/?a=ende&src=auto` |
-| Einsatzort | automatisch, wenn du die App am Ziel öffnest (Ziel mit Position, 500 m) | – |
+## 4. Automationen – per Assistent
+Einstellungen → **Automationen** → Eintrag antippen. Der Assistent führt dich durch:
+1. **Link kopieren** (ein Tipp)
+2. **Kurzbefehle-App öffnen** (ein Tipp)
+3. Die angezeigten Schritte in Kurzbefehle durchtippen und den Link einsetzen
 
-Einrichten: Kurzbefehle → Automation → „+“ → Bluetooth (bzw. CarPlay / Verlassen / Ankommen)
-→ **Sofort ausführen** → Aktion **„URL öffnen“** mit dem Link.
+Verfügbar: Arbeitsbeginn (Auto verbindet / Zuhause verlassen), Feierabend (Zuhause ankommen),
+Abfragen morgens/nachmittags, Widget „Losfahren“.
+Sobald eine Automation das erste Mal auslöst, zeigt die App **✓ aktiv**. Jede Automation lässt sich
+in der App ausschalten (der Auslöser wird dann ignoriert).
 
-Tipp – exakte Uhrzeit mitgeben: In der Automation zuerst „Datum formatieren“ (Aktuelles Datum, ISO 8601),
-dann URL `…/?a=start&src=auto&t=[Formatiertes Datum]`. Dann zählt der Moment des Auslösens, auch wenn die App später öffnet.
+Schutzregeln: Automatischer Start nur im Startfenster (Standard 04:00–11:00) und nur, wenn heute noch
+kein Arbeitstag erfasst ist; erneutes Verbinden mit dem Auto während der Arbeit wird ignoriert;
+Fahrten unter 30 min ohne Ziel zählen nicht; vergessener Feierabend wird nachgefragt.
 
-Schutzregeln der App:
-- Fahrt **unter 30 min ohne Ziel** (Bäcker, Tanken) → wird verworfen.
-- Nur ein Arbeitstag gleichzeitig; doppelte Auslöser werden ignoriert.
-- **Feierabend vergessen?** Beim nächsten Start fragt die App nach der Uhrzeit (Vorschlag = deine übliche Dauer).
-- Ziel nicht gewählt? Wird am Ziel automatisch erkannt oder beim Feierabend abgefragt.
-- Nach dem Feierabend: einmalig **+15 min … +2 h / eigene Zeit**.
-
-## 5. Abfragen & Erinnerungen (Einstellungen → einzeln ein/aus, Uhrzeit wählbar)
-- **Ab 06:00 „Schon losgefahren?“** – Ja jetzt / Ja um [Uhrzeit] / Noch nicht (fragt in 30 min wieder) / Heute frei.
-- **Ab 16:00 „Schon zuhause?“** – Ja jetzt / Ja seit [Uhrzeit] / Noch nicht.
-- **Ab 16:00 „Im Meldesystem abgemeldet?“** – außerdem beim Verlassen des Ziels (wenn App offen) und vor dem Feierabend-Abschluss. Bestätigung wird am Tag gespeichert (Verlauf: „✓ abgemeldet“).
-
-Die Fragen erscheinen, sobald die App geöffnet ist. Damit sie pünktlich von selbst kommen:
-Kurzbefehle → Automation → **Tageszeit** 06:00 (Mo–Fr) → Sofort ausführen → URL öffnen `…/?a=check`
-und dasselbe für 16:00. Ist eine Frage abgeschaltet oder schon erledigt, zeigt die App nur „Alles erledigt ✓“.
+## 5. Erinnerungen
+Einstellungen → **Erinnerungen**: „Moin! Schon losgefahren?“, „Schon zuhause?“ und
+„Im Meldesystem abgemeldet?“ – je ein Schalter + Uhrzeit.
 
 ## 6. Ohne Automatik
 Einstellungen → Automatik „Aus“. Dann Widget „Losfahren“ (`…/?a=start`) und Knopf „Feierabend“.

@@ -86,6 +86,28 @@ nav button.on{color:var(--accent)}
 .presets button.on{background:var(--accent2)}
 code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
 ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
+.mgroup{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:20px 6px 6px}
+.menu{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.mi{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+.mi:last-child{border-bottom:0}
+.mi:active{background:var(--panel2)}
+.mi.tight{gap:10px;padding:8px 14px;cursor:default}
+.mi .ic{width:30px;height:30px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.mi .lb{flex:1;font-weight:500}
+.mi .lb small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:1px}
+.mi .vl{color:var(--muted);font-size:14px;text-align:right}
+.mi .cv{color:var(--muted);font-size:22px;line-height:1}
+.back{color:var(--accent);font-weight:600;padding:6px 2px;cursor:pointer;display:inline-block}
+.ptitle{font-size:26px;margin:4px 2px 10px}
+.center{text-align:center}
+.step{display:flex;gap:12px;align-items:center;margin:10px 0}
+.step.top{align-items:flex-start}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--accent2);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.wsteps{margin:0;padding-left:18px;font-size:15px;line-height:1.5}
+.wsteps li{margin:4px 0}
+.okbox{background:#173a2c;color:var(--ok);border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:8px}
+details summary{cursor:pointer;margin:6px 0}
+a{color:var(--accent)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .sw{position:relative;width:52px;height:32px;flex:none;margin:0}
 .sw input{opacity:0;width:0;height:0}
@@ -143,75 +165,12 @@ input:disabled{opacity:.4}
     <div class="sum" id="exSum" style="margin-top:12px"></div>
     <div style="margin-top:14px"><button class="primary huge" id="btnPdf">PDF erstellen</button></div>
   </div>
-  <div class="card">
-    <h2>Datensicherung</h2>
-    <div class="grid2">
-      <button class="ghost" id="btnCsv">CSV-Export</button>
-      <button class="ghost" id="btnBackup">Backup (JSON)</button>
-    </div>
-    <div style="margin-top:10px"><button class="ghost" id="btnRestore">Backup wiederherstellen</button></div>
-    <input type="file" id="fileRestore" accept="application/json" hidden>
-  </div>
+  <div style="margin-top:4px"><button class="ghost" id="btnCsv">Als CSV (Excel) exportieren</button></div>
+  <input type="file" id="fileRestore" accept="application/json" hidden>
 </section>
 
 <!-- ===== EINSTELLUNGEN ===== -->
-<section class="view" id="v-set">
-  <div class="card">
-    <h2>Person</h2>
-    <label>Name (erscheint im PDF)</label><input id="sName" placeholder="Vor- und Nachname">
-    <label>Personal-Nr. (optional)</label><input id="sPnr">
-  </div>
-  <div class="card">
-    <h2>Abfragen & Erinnerungen</h2>
-    <div class="tg"><div><b>Morgens: „Schon losgefahren?“</b><div class="small muted">mit Uhrzeit-Eintrag, bis 12 Uhr</div></div><label class="sw"><input type="checkbox" id="sAskM"><span></span></label></div>
-    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAskMt" style="width:120px"></div>
-    <div class="tg"><div><b>Nachmittags: „Schon zuhause?“</b><div class="small muted">mit Uhrzeit-Eintrag</div></div><label class="sw"><input type="checkbox" id="sAskE"><span></span></label></div>
-    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAskEt" style="width:120px"></div>
-    <div class="tg"><div><b>Hinweis: Im Meldesystem abgemeldet?</b><div class="small muted">nachmittags, beim Verlassen des Ziels und bei Feierabend</div></div><label class="sw"><input type="checkbox" id="sAbm"><span></span></label></div>
-    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAbmt" style="width:120px"></div>
-    <p class="small muted">Die Fragen erscheinen, sobald die App offen ist bzw. geöffnet wird. Damit sie auch zur Uhrzeit von selbst kommen: Kurzbefehle → Automation → <i>Tageszeit</i> (z.&nbsp;B. 06:00 und 16:00, täglich oder Mo–Fr) → Sofort ausführen → „URL öffnen“: <code id="lnkCheck"></code></p>
-  </div>
-  <div class="card">
-    <h2>Zuhause & Standort-Trigger</h2>
-    <div id="homeInfo" class="small muted"></div>
-    <div style="margin-top:10px"><button class="primary" id="btnSetHome">Aktuellen Standort als Zuhause speichern</button></div>
-    <label>Radius um Zuhause (Meter)</label><input type="number" id="sRadius" min="50" max="2000" step="50">
-    <label>Automatik</label>
-    <select id="sAuto">
-      <option value="1">An – beim Verlassen nach Ziel fragen, bei Ankunft Feierabend</option>
-      <option value="0">Aus – nur per Widget/Knopf</option>
-    </select>
-    <label>Frühester automatischer Start (Uhrzeit)</label><input type="time" id="sEarly">
-    <label>Spätester automatischer Start (Uhrzeit)</label><input type="time" id="sLate">
-  </div>
-  <div class="card">
-    <h2>Automatische Erkennung (iPhone)</h2>
-    <div class="small">
-      <p>iOS überwacht im Hintergrund und öffnet die App mit diesen Links:</p>
-      <p>Arbeitsbeginn: <code id="lnkStart"></code></p>
-      <p>Feierabend: <code id="lnkEnd"></code></p>
-      <ol class="howto">
-        <li><b>Arbeitsbeginn = Auto verbinden</b> (am zuverlässigsten): Kurzbefehle → Automation → <i>Bluetooth</i> (oder <i>CarPlay</i>) → dein Auto → „Verbindet“ → <i>Sofort ausführen</i> → Aktion „URL öffnen“ (Arbeitsbeginn-Link). Am besten mit Bedingung Uhrzeit, z.&nbsp;B. 4–10 Uhr (Aktion „Wenn“ + „Aktuelles Datum“).</li>
-        <li><b>Alternativ: Zuhause verlassen</b> – Automation → <i>Verlassen</i> → Ort Zuhause → 4–10 Uhr → Sofort ausführen → URL öffnen.</li>
-        <li><b>Feierabend = Zuhause ankommen</b> – Automation → <i>Ankommen</i> → Ort Zuhause → Sofort ausführen → URL öffnen (Feierabend-Link).</li>
-        <li><b>Widget</b> als Rückfall: Kurzbefehl mit „URL öffnen“ anlegen und als Kurzbefehle-Widget auf den Homescreen.</li>
-      </ol>
-      <p>Die App prüft selbst: kurze Fahrten (&lt; 30 min, ohne Ziel) zählen nicht, nur ein Arbeitstag pro Tag, vergessener Feierabend wird beim nächsten Start nachgefragt. Am Ziel (mit gespeicherter Position) wird der Einsatzort automatisch eingetragen, sobald du die App dort öffnest.</p>
-      Android: Geofence/Bluetooth-Trigger z.&nbsp;B. mit „MacroDroid“ → URL öffnen.
-    </div>
-  </div>
-  <div class="card">
-    <h2>Meine Ziele</h2>
-    <div id="siteAdmin"></div>
-    <p class="small muted">Antippen zum Bearbeiten. Mit gespeicherter Position wird das Ziel bei Ankunft automatisch eingetragen.</p>
-    <div style="margin-top:6px"><button class="ghost" id="btnAddSite">+ Ziel hinzufügen</button></div>
-  </div>
-  <div class="card">
-    <h2>Daten</h2>
-    <button class="danger" id="btnWipe">Alle Zeiten löschen</button>
-    <p class="small muted">Alle Daten bleiben ausschließlich auf diesem Gerät gespeichert.</p>
-  </div>
-</section>
+<section class="view" id="v-set"><div id="setRoot"></div></section>
 </main>
 
 <nav>
@@ -566,9 +525,12 @@ function renderToday(){
       <div style="margin-top:8px"><button class="${S.home?"ghost":"primary"}" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ziel anlegen (${S.sites.length} vorhanden)</button></div>
+      <div class="small" style="margin-top:12px"><b>3. Automationen</b> – optional, per Assistent in 2 Minuten.</div>
+      <div style="margin-top:8px"><button class="ghost" id="bFirstAuto">⚡ Automationen einrichten</button></div>
       <div style="margin-top:12px"><button class="primary" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
     $("#bFirstHome").onclick=setHome;
     $("#bFirstSite").onclick=()=>siteDialog(null);
+    $("#bFirstAuto").onclick=()=>{setPage="auto";renderSettings();show("set")};
     $("#bSkip").onclick=()=>{S.firstRun=false;save();render()};
   }
 }
@@ -633,33 +595,171 @@ $("#btnAddManual").onclick=()=>{
 };
 
 /* ================= Einstellungen ================= */
+/* ================= Einstellungen (Menü + Unterseiten) ================= */
+const BASE=()=>location.href.split(/[?#]/)[0];
+const AUTOS=[
+  {id:"bt",  grp:"Arbeitsbeginn", ic:"🚗", t:"Auto verbindet",  d:"Empfohlen – startet beim Einsteigen (Bluetooth/CarPlay)", url:"?a=start&src=bt", kind:"auto",
+   steps:["Tab <b>Automation</b> → <b>＋</b> (oben rechts)","<b>Bluetooth</b> wählen → dein <b>Auto</b> auswählen → <b>Verbindet</b>","<b>Sofort ausführen</b> wählen → <b>Weiter</b>","<b>Neue leere Automation</b> → Aktion <b>„URL öffnen“</b> suchen","Feld <b>URL</b> antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"weg", grp:"Arbeitsbeginn", ic:"🏃", t:"Zuhause verlassen", d:"Alternative, falls das Auto kein Bluetooth hat", url:"?a=start&src=weg", kind:"auto",
+   steps:["Tab <b>Automation</b> → <b>＋</b>","<b>Verlassen</b> → Ort: <b>Zuhause</b> wählen","Zeitbereich: <b>04:00 – 10:00</b> einstellen","<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"heim",grp:"Feierabend",    ic:"🏠", t:"Zuhause ankommen", d:"Feierabend wird bei Ankunft gebucht", url:"?a=ende&src=heim", kind:"auto",
+   steps:["Tab <b>Automation</b> → <b>＋</b>","<b>Ankommen</b> → Ort: <b>Zuhause</b> wählen","<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"z1",  grp:"Abfragen",      ic:"🌅", t:()=>"Abfrage "+S.morningAt, d:"„Moin! Schon losgefahren?“", url:"?a=check&src=z1", kind:"auto",
+   steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.morningAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"z2",  grp:"Abfragen",      ic:"🌇", t:()=>"Abfrage "+S.eveningAt, d:"„Schon zuhause?“ + Meldesystem", url:"?a=check&src=z2", kind:"auto",
+   steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.eveningAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget „Losfahren“", d:"Ein Tipp auf dem Homescreen = Arbeitsbeginn", url:"?a=start&src=widget", kind:"widget",
+   steps:["Tab <b>Kurzbefehle</b> → <b>＋</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b>","Oben Namen tippen: <b>Losfahren</b> → <b>Fertig</b>","Homescreen lange drücken → <b>Bearbeiten</b> → <b>Widget hinzufügen</b>","<b>Kurzbefehle</b> wählen → Widget „Losfahren“ platzieren"]}
+];
+const val=x=>typeof x==="function"?x():x;
+const autoOn=id=>!(S.autoOff||{})[id];
+const autoSeen=id=>(S.trig||{})[id];
+const autoDone=id=>autoSeen(id)||(S.autoMarked||{})[id];
+function agoTxt(iso){const d=new Date(iso),t=new Date();const sameDay=ymd(d)===ymd(t);return (sameDay?"heute":fmtD(ymd(d)))+" "+hm(iso)}
+function autoChip(a){ if(!autoOn(a.id)) return `<span class="chip">aus</span>`;
+  if(autoSeen(a.id)) return `<span class="chip ok">✓ aktiv</span>`;
+  if((S.autoMarked||{})[a.id]) return `<span class="chip ok">eingerichtet</span>`;
+  return `<span class="chip warn">einrichten</span>`; }
+
+let setPage="root";
+function openSet(p){setPage=p;renderSettings();window.scrollTo(0,0)}
+const mi=(id,ic,label,value)=>`<div class="mi" data-go="${id}"><span class="ic">${ic}</span><span class="lb">${label}</span><span class="vl">${value||""}</span><span class="cv">›</span></div>`;
+const sw=(id,on)=>`<label class="sw"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></label>`;
+function subHead(title){return `<div class="back" id="setBack">‹ Einstellungen</div><h2 class="ptitle">${title}</h2>`}
+
 function renderSettings(){
-  $("#sName").value=S.name; $("#sPnr").value=S.pnr||""; $("#sRadius").value=S.radius; $("#sAuto").value=String(S.auto); $("#sEarly").value=S.early; $("#sLate").value=S.late;
-  $("#sAskM").checked=!!+S.askMorning; $("#sAskMt").value=S.morningAt; $("#sAskE").checked=!!+S.askEvening; $("#sAskEt").value=S.eveningAt; $("#sAbm").checked=!!+S.remindAbm; $("#sAbmt").value=S.abmAt;
-  ["sAskMt","sAskEt","sAbmt"].forEach((id,i)=>$("#"+id).disabled=![S.askMorning,S.askEvening,S.remindAbm][i]);
-  $("#homeInfo").innerHTML=S.home?`Zuhause gespeichert: ${S.home.lat.toFixed(5)}, ${S.home.lon.toFixed(5)}`:`<span style="color:var(--warn)">Noch kein Zuhause gespeichert.</span>`;
-  const base=location.href.split(/[?#]/)[0];
-  $("#lnkCheck").textContent=base+"?a=check"; $("#lnkStart").textContent=base+"?a=start&src=auto"; $("#lnkEnd").textContent=base+"?a=ende&src=auto";
-  $("#siteAdmin").innerHTML=S.sites.length?S.sites.map((s,i)=>`<div class="site" data-i="${i}"><div><b>${esc(s.n)}</b><div class="small muted">${esc(s.o||"")}</div></div><span class="chip ${hasPos(s)?"ok":""}">${hasPos(s)?"📍 Position":"ohne Position"}</span></div>`).join(""):`<div class="muted small">Noch keine Ziele. Lege sie hier an oder direkt beim ersten Losfahren.</div>`;
-  $("#siteAdmin").querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>siteDialog(+el.dataset.i));
+  const box=$("#setRoot"); if(!box) return;
+  const nAuto=AUTOS.filter(a=>a.kind==="auto"&&autoDone(a.id)&&autoOn(a.id)).length, totAuto=AUTOS.filter(a=>a.kind==="auto").length;
+  const nRem=[S.askMorning,S.askEvening,S.remindAbm].filter(x=>+x).length;
+  if(setPage==="root"){
+    box.innerHTML=`
+      <div class="mgroup">Automatik</div>
+      <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","🔔","Erinnerungen",nRem?nRem+" an":"aus")}</div>
+      <div class="mgroup">Orte</div>
+      <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}</div>
+      <div class="mgroup">Allgemein</div>
+      <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten & Backup","")}</div>
+      <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
+  }
+  else if(setPage==="auto"){
+    let html=subHead("Automationen")+`<p class="small muted">Tippe auf einen Eintrag – du wirst Schritt für Schritt durch die Einrichtung in der Kurzbefehle-App geführt. Sobald eine Automation das erste Mal auslöst, zeigt die App <span class="chip ok">✓ aktiv</span>.</p>`;
+    let g="";
+    AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
+      html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
+    html+=`</div>
+      <div class="mgroup">In der App</div>
+      <div class="menu">
+        <div class="mi"><span class="ic">🛰️</span><span class="lb">Standort nutzen, wenn App offen<small>erkennt Ziel bei Ankunft & Verlassen</small></span>${sw("sAuto",+S.auto)}</div>
+        <div class="mi"><span class="ic">⏱️</span><span class="lb">Automatischer Start nur<small>Schutz vor Fahrten am Abend/Wochenende</small></span></div>
+        <div class="mi tight"><input type="time" id="sEarly" value="${S.early}"><span class="muted">bis</span><input type="time" id="sLate" value="${S.late}"></div>
+      </div>`;
+    box.innerHTML=html;
+    box.querySelectorAll("[data-auto]").forEach(el=>el.onclick=()=>autoWizard(el.dataset.auto));
+    $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
+    $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
+    $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
+  }
+  else if(setPage==="rem"){
+    box.innerHTML=subHead("Erinnerungen")+`
+      <div class="menu">
+        <div class="mi"><span class="ic">🌅</span><span class="lb">„Moin! Schon losgefahren?“<small>mit Uhrzeit-Eintrag, bis 12 Uhr</small></span>${sw("sAskM",+S.askMorning)}</div>
+        ${+S.askMorning?`<div class="mi tight"><span class="lb muted">ab</span><input type="time" id="sAskMt" value="${S.morningAt}"></div>`:""}
+      </div>
+      <div class="menu">
+        <div class="mi"><span class="ic">🌇</span><span class="lb">„Schon zuhause?“<small>mit Uhrzeit-Eintrag</small></span>${sw("sAskE",+S.askEvening)}</div>
+        ${+S.askEvening?`<div class="mi tight"><span class="lb muted">ab</span><input type="time" id="sAskEt" value="${S.eveningAt}"></div>`:""}
+      </div>
+      <div class="menu">
+        <div class="mi"><span class="ic">⚠️</span><span class="lb">Meldesystem abgemeldet?<small>nachmittags, beim Verlassen des Ziels, vor Feierabend</small></span>${sw("sAbm",+S.remindAbm)}</div>
+        ${+S.remindAbm?`<div class="mi tight"><span class="lb muted">ab</span><input type="time" id="sAbmt" value="${S.abmAt}"></div>`:""}
+      </div>
+      <p class="small muted">Die Fragen erscheinen beim Öffnen der App. Damit sie pünktlich von selbst kommen, richte unter <a href="#" id="goAuto">Automationen</a> die Abfragen ein.</p>`;
+    const bind=(id,key,isT)=>{const el=$("#"+id);if(el)el.onchange=e=>{S[key]=isT?(e.target.value||S[key]):(e.target.checked?1:0);save();renderSettings();toast("Gespeichert")}};
+    bind("sAskM","askMorning");bind("sAskE","askEvening");bind("sAbm","remindAbm");bind("sAskMt","morningAt",1);bind("sAskEt","eveningAt",1);bind("sAbmt","abmAt",1);
+    $("#goAuto").onclick=e=>{e.preventDefault();openSet("auto")};
+  }
+  else if(setPage==="home"){
+    box.innerHTML=subHead("Zuhause")+`
+      <div class="card center">
+        <div style="font-size:44px">🏠</div>
+        <div class="mid" style="margin:6px 0">${S.home?"Zuhause ist gespeichert":"Noch kein Zuhause gespeichert"}</div>
+        <div class="small muted">${S.home?"Wird für Losfahren/Ankommen genutzt.":"Sei dafür zuhause und tippe auf den Knopf."}</div>
+        <div style="margin-top:14px"><button class="primary" id="btnSetHome">📍 ${S.home?"Neu setzen (ich bin zuhause)":"Jetzt speichern"}</button></div>
+      </div>
+      <div class="menu"><div class="mi"><span class="lb">Umkreis<small>gilt als „zuhause“</small></span><span class="vl" id="radV">${S.radius} m</span></div>
+      <div class="mi tight"><input type="range" id="sRadius" min="100" max="1000" step="50" value="${S.radius}" style="padding:0"></div></div>`;
+    $("#btnSetHome").onclick=setHome;
+    $("#sRadius").oninput=e=>$("#radV").textContent=e.target.value+" m";
+    $("#sRadius").onchange=e=>{S.radius=+e.target.value;save();toast("Gespeichert")};
+  }
+  else if(setPage==="sites"){
+    box.innerHTML=subHead("Meine Ziele")+`
+      <div class="menu">${S.sites.length?S.sites.map((s,i)=>`<div class="mi" data-i="${i}"><span class="ic">${hasPos(s)?"📍":"⚪"}</span><span class="lb">${esc(s.n)}<small>${esc(s.o||"")}${hasPos(s)?"":(s.o?" · ":"")+"ohne Position"}</small></span><span class="cv">›</span></div>`).join(""):`<div class="mi"><span class="lb muted">Noch keine Ziele.</span></div>`}</div>
+      <button class="primary" id="btnAddSite">＋ Ziel hinzufügen</button>
+      <p class="small muted">📍 = Position bekannt → wird bei Ankunft automatisch erkannt. Position speichern: vor Ort Ziel antippen → „Ich bin gerade hier“.</p>`;
+    box.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>siteDialog(+el.dataset.i));
+    $("#btnAddSite").onclick=()=>siteDialog(null);
+  }
+  else if(setPage==="prof"){
+    box.innerHTML=subHead("Profil")+`<div class="card">
+      <label>Name (erscheint im PDF)</label><input id="sName" value="${esc(S.name)}" placeholder="Vor- und Nachname">
+      <label>Personal-Nr. (optional)</label><input id="sPnr" value="${esc(S.pnr||"")}"></div>`;
+    $("#sName").onchange=e=>{S.name=e.target.value.trim();save();render();toast("Gespeichert")};
+    $("#sPnr").onchange=e=>{S.pnr=e.target.value.trim();save();toast("Gespeichert")};
+  }
+  else if(setPage==="data"){
+    box.innerHTML=subHead("Daten & Backup")+`
+      <div class="menu">
+        <div class="mi" id="dBackup"><span class="ic">⬇️</span><span class="lb">Backup speichern<small>alle Zeiten & Einstellungen als Datei</small></span><span class="cv">›</span></div>
+        <div class="mi" id="dRestore"><span class="ic">⬆️</span><span class="lb">Backup wiederherstellen</span><span class="cv">›</span></div>
+      </div>
+      <div class="menu"><div class="mi" id="dWipe"><span class="ic">🗑️</span><span class="lb" style="color:#ff8a8a">Alle Zeiten löschen</span></div></div>
+      <p class="small muted">${E.length} Einträge gespeichert. Tipp: einmal im Monat ein Backup in „Dateien“ oder iCloud sichern.</p>`;
+    $("#dBackup").onclick=doBackup; $("#dRestore").onclick=()=>$("#fileRestore").click();
+    $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render()}};
+  }
+  box.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>openSet(el.dataset.go));
+  const bk=$("#setBack"); if(bk) bk.onclick=()=>openSet("root");
 }
-["sAskM","sAskMt","sAskE","sAskEt","sAbm","sAbmt"].forEach(id=>$("#"+id).onchange=()=>{
-  S.askMorning=$("#sAskM").checked?1:0;S.morningAt=$("#sAskMt").value||"06:00";S.askEvening=$("#sAskE").checked?1:0;S.eveningAt=$("#sAskEt").value||"16:00";S.remindAbm=$("#sAbm").checked?1:0;S.abmAt=$("#sAbmt").value||"16:00";save();renderSettings();toast("Gespeichert");
-});
-["sName","sPnr","sRadius","sAuto","sEarly","sLate"].forEach(id=>$("#"+id).onchange=()=>{
-  S.name=$("#sName").value.trim();S.pnr=$("#sPnr").value.trim();S.radius=Math.max(50,+$("#sRadius").value||250);S.auto=+$("#sAuto").value;S.early=$("#sEarly").value||"04:00";S.late=$("#sLate").value||"11:00";save();render();toast("Gespeichert");
-});
+
+function autoWizard(id){
+  const a=AUTOS.find(x=>x.id===id); const url=BASE()+a.url; const steps=val(a.steps);
+  const seen=autoSeen(id);
+  openSheet(`<div class="list">
+    <h3>${a.ic} ${val(a.t)}</h3>
+    <div class="small muted" style="margin:-6px 2px 12px">${a.d}</div>
+    ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
+    <div class="step"><span class="n">1</span><button class="primary" id="wCopy">📋 Link kopieren</button></div>
+    <div class="step"><span class="n">2</span><button class="ghost" id="wOpen">Kurzbefehle-App öffnen ↗</button></div>
+    <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+    <div class="step"><span class="n">4</span><div class="small muted">Fertig! Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div></div>
+    <div class="menu" style="margin-top:14px">
+      <div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
+      ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}
+    </div>
+    <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details>
+  </div>`,
+  b=>{
+    b.querySelector("#wCopy").onclick=ev=>{
+      const btn=ev.currentTarget;
+      const ok=()=>{btn.textContent="✓ Kopiert – jetzt Schritt 2";btn.classList.remove("primary");btn.classList.add("okb")};
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok).catch(()=>{prompt("Link kopieren:",url)});
+      else prompt("Link kopieren:",url);
+    };
+    b.querySelector("#wOpen").onclick=()=>{location.href="shortcuts://"};
+    b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
+    const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
+  });
+}
+function doBackup(){download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
 function setHome(){
   if(!navigator.geolocation){toast("Standort nicht verfügbar");return}
   toast("Standort wird ermittelt…",4000);
   navigator.geolocation.getCurrentPosition(p=>{
     S.home={lat:p.coords.latitude,lon:p.coords.longitude};save();render();startGps();toast("Zuhause gespeichert ✓");
     if(!S.name){const n=prompt("Dein Name für den PDF-Nachweis:");if(n){S.name=n.trim();save();render()}}
-  },err=>toast("Standort verweigert – bitte in den Einstellungen erlauben",4000),{enableHighAccuracy:true,timeout:20000});
+  },err=>toast("Standort verweigert – bitte in den iPhone-Einstellungen erlauben",4000),{enableHighAccuracy:true,timeout:20000});
 }
-$("#btnSetHome").onclick=setHome;
-$("#btnAddSite").onclick=()=>siteDialog(null);
-$("#btnWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render()}};
 
 /* ================= Export ================= */
 function setPreset(p){
@@ -742,13 +842,11 @@ $("#btnCsv").onclick=()=>{
   inRange(from,to).filter(e=>e.end).forEach(e=>rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e))]));
   download(`Arbeitszeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
 };
-$("#btnBackup").onclick=()=>download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json");
-$("#btnRestore").onclick=()=>$("#fileRestore").click();
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
 
 /* ================= Navigation & Start ================= */
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="set"){setPage="root";renderSettings()}show(b.dataset.v)});
 
 function handleAction(){
   const q=new URLSearchParams(location.search),a=q.get("a");
@@ -758,8 +856,17 @@ function handleAction(){
   let t=new Date(); const tq=q.get("t");
   if(tq){const d=new Date(/^\d+$/.test(tq)?+tq*(tq.length<=10?1000:1):tq.replace(" ","T"));if(!isNaN(d)&&Math.abs(Date.now()-d)<12*3600e3&&d<=new Date())t=d;}
   const src=q.get("src")||"widget";
-  if(a==="start") beginDay(t,src);
-  else if(a==="ende"||a==="end") endWork(src!=="widget",t);
+  const id=src==="auto"?(a==="start"?"bt":"heim"):src;
+  if(AUTOS.some(x=>x.id===id)){ S.trig=S.trig||{}; S.trig[id]=new Date().toISOString(); save(); }
+  if(!autoOn(id)){ return true; }
+  const isAuto=["bt","weg","heim","auto"].includes(src);
+  if(a==="start"){
+    // Automatischer Start nur im Zeitfenster und wenn heute noch nichts erfasst ist
+    if(isAuto && (!timeInRange(t,S.early,S.late) || todayEntries().some(e=>e.end))){ if(!openEntry()) toast("Kein Arbeitsbeginn – außerhalb des Startfensters"); return true; }
+    if(isAuto && openEntry() && openEntry().date===ymd(t)){ return true; }  // z. B. Auto zwischendurch neu verbunden
+    beginDay(t,src);
+  }
+  else if(a==="ende"||a==="end") endWork(isAuto,t);
   else if(a==="plus"){const l=E.filter(e=>e.end&&!e.extraDone).pop();if(l)offerPlus(l.id)}
   else if(a==="check"){ if(!checkPrompts(true)) toast("Alles erledigt ✓"); }
   return true;
