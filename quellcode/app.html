@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arbeitszeit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<title>Arbeitszeit UW</title>
+<style>
+:root{
+  --bg:#0f1720; --panel:#17212c; --panel2:#1e2a37; --line:#2a3847;
+  --text:#e8eef4; --muted:#8a9bab; --accent:#3ba7ff; --accent2:#1f7fd1;
+  --ok:#35c38a; --warn:#f0b43c; --bad:#ef5a5a;
+  --r:16px; --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + var(--safe-b))}
+header{padding:18px 18px 6px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:22px;margin:0;letter-spacing:.2px}
+header .sub{color:var(--muted);font-size:13px}
+main{padding:6px 14px 20px;max-width:720px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.mid{font-size:20px;font-weight:600}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,.btn{appearance:none;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:600;color:#fff;background:var(--panel2);cursor:pointer;width:100%;text-align:center}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.okb{background:linear-gradient(180deg,#3fd39a,#22a06e)}
+.warnb{background:#4a3a14;color:var(--warn)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.danger{background:#3a1c1f;color:#ff8a8a}
+.huge{font-size:20px;padding:20px}
+button:disabled{opacity:.4}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.chip.ok{background:#173a2c;color:var(--ok)} .chip.warn{background:#3a2f14;color:var(--warn)}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,23,32,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b));z-index:5}
+nav button{background:none;color:var(--muted);font-size:11px;font-weight:600;padding:6px 0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--accent)}
+.view{display:none}.view.on{display:block}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;background:var(--panel);border-radius:22px 22px 0 0;z-index:11;display:none;flex-direction:column;padding:10px 14px calc(14px + var(--safe-b));max-width:720px;margin:0 auto}
+.sheet.on,.sheet-bg.on{display:flex}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h3{margin:4px 2px 10px;font-size:19px}
+.list{overflow:auto;-webkit-overflow-scrolling:touch}
+.site{display:flex;justify-content:space-between;align-items:center;padding:14px 12px;border-radius:12px;background:var(--panel2);margin:6px 0;cursor:pointer}
+.site:active{background:#26364a}
+.site b{font-weight:600}
+.site .d{color:var(--muted);font-size:13px;white-space:nowrap;margin-left:8px}
+.sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:12px 4px 2px}
+.day{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.day:last-child{border-bottom:0}
+.day .dt{text-align:center;line-height:1.1}
+.day .dt b{font-size:22px;display:block}
+.day .dt span{font-size:11px;color:var(--muted);text-transform:uppercase}
+.day .tot{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.day .tot small{display:block;font-weight:500;color:var(--warn);font-size:12px}
+.sum{display:flex;gap:10px}
+.sum div{flex:1;background:var(--panel2);border-radius:12px;padding:10px}
+.sum b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.sum span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#22303f;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:20;display:none;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.on{display:block}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;box-shadow:0 0 0 0 rgba(53,195,138,.7);animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 10px rgba(53,195,138,0)}100%{box-shadow:0 0 0 0 rgba(53,195,138,0)}}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;padding:10px 0}
+.stepper .v{flex:1;text-align:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.presets button{padding:10px 6px;font-size:14px}
+.presets button.on{background:var(--accent2)}
+code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.sw{position:relative;width:52px;height:32px;flex:none;margin:0}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.sw span:before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px)}
+input:disabled{opacity:.4}
+.chart{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}
+.chart div{flex:1;background:var(--accent2);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart div.x{background:var(--warn)}
+.chartl{display:flex;gap:4px;font-size:10px;color:var(--muted)} .chartl span{flex:1;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="hTitle">Arbeitszeit</h1><div class="sub" id="hSub"></div></div>
+  <div id="gpsState" class="chip">GPS aus</div>
+</header>
+
+<main>
+<!-- ===== HEUTE ===== -->
+<section class="view on" id="v-today">
+  <div id="todayBox"></div>
+  <div class="card">
+    <h2>Diese Woche</h2>
+    <div class="sum" id="weekSum"></div>
+    <div class="chart" id="weekChart"></div>
+    <div class="chartl" id="weekChartL"></div>
+  </div>
+</section>
+
+<!-- ===== VERLAUF ===== -->
+<section class="view" id="v-hist">
+  <div class="card"><h2>Verlauf</h2><div id="histList"></div></div>
+  <button class="ghost" id="btnAddManual">+ Tag manuell nachtragen</button>
+</section>
+
+<!-- ===== EXPORT ===== -->
+<section class="view" id="v-export">
+  <div class="card">
+    <h2>PDF-Export</h2>
+    <div class="grid3 presets" id="presets">
+      <button data-p="week">Diese Woche</button>
+      <button data-p="lweek">Letzte Woche</button>
+      <button data-p="month" class="on">Dieser Monat</button>
+      <button data-p="lmonth">Letzter Monat</button>
+      <button data-p="year">Dieses Jahr</button>
+      <button data-p="all">Alles</button>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div><label>Von</label><input type="date" id="exFrom"></div>
+      <div><label>Bis</label><input type="date" id="exTo"></div>
+    </div>
+    <div class="sum" id="exSum" style="margin-top:12px"></div>
+    <div style="margin-top:14px"><button class="primary huge" id="btnPdf">PDF erstellen</button></div>
+  </div>
+  <div class="card">
+    <h2>Datensicherung</h2>
+    <div class="grid2">
+      <button class="ghost" id="btnCsv">CSV-Export</button>
+      <button class="ghost" id="btnBackup">Backup (JSON)</button>
+    </div>
+    <div style="margin-top:10px"><button class="ghost" id="btnRestore">Backup wiederherstellen</button></div>
+    <input type="file" id="fileRestore" accept="application/json" hidden>
+  </div>
+</section>
+
+<!-- ===== EINSTELLUNGEN ===== -->
+<section class="view" id="v-set">
+  <div class="card">
+    <h2>Person</h2>
+    <label>Name (erscheint im PDF)</label><input id="sName" placeholder="Vor- und Nachname">
+    <label>Personal-Nr. (optional)</label><input id="sPnr">
+  </div>
+  <div class="card">
+    <h2>Abfragen & Erinnerungen</h2>
+    <div class="tg"><div><b>Morgens: „Schon losgefahren?“</b><div class="small muted">mit Uhrzeit-Eintrag, bis 12 Uhr</div></div><label class="sw"><input type="checkbox" id="sAskM"><span></span></label></div>
+    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAskMt" style="width:120px"></div>
+    <div class="tg"><div><b>Nachmittags: „Schon zuhause?“</b><div class="small muted">mit Uhrzeit-Eintrag</div></div><label class="sw"><input type="checkbox" id="sAskE"><span></span></label></div>
+    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAskEt" style="width:120px"></div>
+    <div class="tg"><div><b>Hinweis: Im Meldesystem abgemeldet?</b><div class="small muted">nachmittags, beim Verlassen des Ziels und bei Feierabend</div></div><label class="sw"><input type="checkbox" id="sAbm"><span></span></label></div>
+    <div class="row"><span class="small muted" style="flex:1">ab</span><input type="time" id="sAbmt" style="width:120px"></div>
+    <p class="small muted">Die Fragen erscheinen, sobald die App offen ist bzw. geöffnet wird. Damit sie auch zur Uhrzeit von selbst kommen: Kurzbefehle → Automation → <i>Tageszeit</i> (z.&nbsp;B. 06:00 und 16:00, täglich oder Mo–Fr) → Sofort ausführen → „URL öffnen“: <code id="lnkCheck"></code></p>
+  </div>
+  <div class="card">
+    <h2>Zuhause & Standort-Trigger</h2>
+    <div id="homeInfo" class="small muted"></div>
+    <div style="margin-top:10px"><button class="primary" id="btnSetHome">Aktuellen Standort als Zuhause speichern</button></div>
+    <label>Radius um Zuhause (Meter)</label><input type="number" id="sRadius" min="50" max="2000" step="50">
+    <label>Automatik</label>
+    <select id="sAuto">
+      <option value="1">An – beim Verlassen nach Ziel fragen, bei Ankunft Feierabend</option>
+      <option value="0">Aus – nur per Widget/Knopf</option>
+    </select>
+    <label>Frühester automatischer Start (Uhrzeit)</label><input type="time" id="sEarly">
+    <label>Spätester automatischer Start (Uhrzeit)</label><input type="time" id="sLate">
+  </div>
+  <div class="card">
+    <h2>Automatische Erkennung (iPhone)</h2>
+    <div class="small">
+      <p>iOS überwacht im Hintergrund und öffnet die App mit diesen Links:</p>
+      <p>Arbeitsbeginn: <code id="lnkStart"></code></p>
+      <p>Feierabend: <code id="lnkEnd"></code></p>
+      <ol class="howto">
+        <li><b>Arbeitsbeginn = Auto verbinden</b> (am zuverlässigsten): Kurzbefehle → Automation → <i>Bluetooth</i> (oder <i>CarPlay</i>) → dein Auto → „Verbindet“ → <i>Sofort ausführen</i> → Aktion „URL öffnen“ (Arbeitsbeginn-Link). Am besten mit Bedingung Uhrzeit, z.&nbsp;B. 4–10 Uhr (Aktion „Wenn“ + „Aktuelles Datum“).</li>
+        <li><b>Alternativ: Zuhause verlassen</b> – Automation → <i>Verlassen</i> → Ort Zuhause → 4–10 Uhr → Sofort ausführen → URL öffnen.</li>
+        <li><b>Feierabend = Zuhause ankommen</b> – Automation → <i>Ankommen</i> → Ort Zuhause → Sofort ausführen → URL öffnen (Feierabend-Link).</li>
+        <li><b>Widget</b> als Rückfall: Kurzbefehl mit „URL öffnen“ anlegen und als Kurzbefehle-Widget auf den Homescreen.</li>
+      </ol>
+      <p>Die App prüft selbst: kurze Fahrten (&lt; 30 min, ohne Ziel) zählen nicht, nur ein Arbeitstag pro Tag, vergessener Feierabend wird beim nächsten Start nachgefragt. Am Ziel (mit gespeicherter Position) wird der Einsatzort automatisch eingetragen, sobald du die App dort öffnest.</p>
+      Android: Geofence/Bluetooth-Trigger z.&nbsp;B. mit „MacroDroid“ → URL öffnen.
+    </div>
+  </div>
+  <div class="card">
+    <h2>Meine Ziele</h2>
+    <div id="siteAdmin"></div>
+    <p class="small muted">Antippen zum Bearbeiten. Mit gespeicherter Position wird das Ziel bei Ankunft automatisch eingetragen.</p>
+    <div style="margin-top:6px"><button class="ghost" id="btnAddSite">+ Ziel hinzufügen</button></div>
+  </div>
+  <div class="card">
+    <h2>Daten</h2>
+    <button class="danger" id="btnWipe">Alle Zeiten löschen</button>
+    <p class="small muted">Alle Daten bleiben ausschließlich auf diesem Gerät gespeichert.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Heute</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Verlauf</button>
+  <button data-v="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 18h6"/></svg>Export</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody" style="display:flex;flex-direction:column;min-height:0"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>/*__JSPDF__*/</script>
+<script>/*__AUTOTABLE__*/</script>
+<script>
+"use strict";
+/* ================= Daten ================= */
+// Ziele werden vom Nutzer selbst angelegt (Name, optional Ort + GPS-Position). Keine vorinstallierte Liste.
+const LS_S="azuw.settings", LS_E="azuw.entries";
+const PLUS_OPTIONS=[15,30,45,60,90,120];
+const SITE_RADIUS=500;      // m: Ankunft an einem Ziel
+const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (Bäcker, Tanken …)
+
+let S = load(LS_S, null);
+let E = load(LS_E, []);
+const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
+  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{}};
+S={...DEF,...(S||{})}; save();
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(){localStorage.setItem(LS_S,JSON.stringify(S));localStorage.setItem(LS_E,JSON.stringify(E))}
+
+/* ================= Hilfen ================= */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=iso=>{const d=new Date(iso);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const parseYmd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const d=parseYmd(s);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+function fmtMin(m){ if(m==null||isNaN(m))return "–"; const s=m<0?"-":""; m=Math.abs(Math.round(m)); return `${s}${Math.floor(m/60)}:${pad(m%60)}`; }
+function workMin(e){ if(!e.end)return null; return Math.max(0,(new Date(e.end)-new Date(e.start))/60000); }
+function totalMin(e){ const w=workMin(e); return w==null?null:w+(e.extra||0); }
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function dist(a,b){const R=6371000,t=x=>x*Math.PI/180;const dLa=t(b.lat-a.lat),dLo=t(b.lon-a.lon);const h=Math.sin(dLa/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(t,ms=2400){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),ms)}
+function buzz(){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
+function openEntry(){ return E.filter(e=>!e.end).sort((a,b)=>b.start.localeCompare(a.start))[0]||null; }
+function todayEntries(){ const t=ymd(new Date()); return E.filter(e=>e.date===t); }
+function sortE(){ E.sort((a,b)=>a.start.localeCompare(b.start)); }
+function timeInRange(now,a,b){const m=now.getHours()*60+now.getMinutes();const p=s=>{const[h,mi]=s.split(":").map(Number);return h*60+mi};return m>=p(a)&&m<=p(b)}
+const siteName=e=>e.site||"Ziel offen";
+const hasPos=s=>s&&typeof s.lat==="number";
+function nearestSite(pos){let best=null;for(const s of S.sites){if(!hasPos(s))continue;const d=dist(pos,s);if(d<=SITE_RADIUS&&(!best||d<best.d))best={s,d}}return best&&best.s}
+function getPos(){return new Promise((res,rej)=>{if(lastPos&&Date.now()-lastPosT<60000)return res({...lastPos});if(!navigator.geolocation)return rej();navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),rej,{enableHighAccuracy:true,timeout:20000,maximumAge:60000})})}
+// Typischer Feierabend (Median der letzten Tage) – für vergessene Einträge
+function typicalEnd(e){const l=E.filter(x=>x.end).slice(-20).map(x=>workMin(x)).sort((a,b)=>a-b);const med=l.length?l[Math.floor(l.length/2)]:540;return new Date(new Date(e.start).getTime()+med*60000)}
+
+/* ================= Sheet ================= */
+function openSheet(html,onMount){ $("#sheetBody").innerHTML=html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); onMount&&onMount($("#sheetBody")); }
+function closeSheet(){ $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); }
+$("#sheetBg").onclick=closeSheet;
+
+/* ================= Ziele verwalten ================= */
+function siteDialog(idx,after){
+  const s=idx!=null?S.sites[idx]:{n:"",o:""};
+  let pos=hasPos(s)?{lat:s.lat,lon:s.lon}:null;
+  openSheet(`<h3>${idx!=null?"Ziel bearbeiten":"Neues Ziel"}</h3>
+    <label>Name (z. B. UW Audorf/Süd)</label><input id="sdN" value="${esc(s.n)}" autocomplete="off">
+    <label>Ort / Notiz (optional)</label><input id="sdO" value="${esc(s.o||"")}">
+    <label>Position (für automatische Erkennung)</label>
+    <div class="small muted" id="sdP">${pos?`gespeichert ✓ (${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)})`:"noch keine – am besten vor Ort speichern"}</div>
+    <div style="margin-top:8px"><button class="ghost" id="sdHere">📍 Ich bin gerade hier – Position übernehmen</button></div>
+    <div class="grid2" style="margin-top:14px">${idx!=null?`<button class="danger" id="sdDel">Löschen</button>`:`<button class="ghost" id="sdCancel">Abbrechen</button>`}<button class="primary" id="sdSave">Speichern</button></div>`,
+  b=>{
+    b.querySelector("#sdHere").onclick=()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{pos=p;b.querySelector("#sdP").textContent=`gespeichert ✓ (${p.lat.toFixed(4)}, ${p.lon.toFixed(4)})`;toast("Position übernommen")}).catch(()=>toast("Standort nicht verfügbar"))};
+    b.querySelector("#sdSave").onclick=()=>{
+      const n=b.querySelector("#sdN").value.trim(); if(!n){toast("Name fehlt");return}
+      if(S.sites.some((x,i)=>i!==idx&&x.n.toLowerCase()===n.toLowerCase())){toast("Name existiert schon");return}
+      const ns={n,o:b.querySelector("#sdO").value.trim(),...(pos||{})};
+      if(idx!=null){const old=S.sites[idx].n;S.sites[idx]=ns;if(old!==n){E.forEach(e=>{if(e.site===old)e.site=n});S.lastSites=S.lastSites.map(x=>x===old?n:x)}}
+      else S.sites.push(ns);
+      save();closeSheet();render();toast("Ziel gespeichert");after&&after(n);
+    };
+    const del=b.querySelector("#sdDel"); if(del) del.onclick=()=>{if(confirm(`„${s.n}“ löschen? (Bestehende Einträge bleiben erhalten)`)){S.sites.splice(idx,1);save();closeSheet();render()}};
+    const c=b.querySelector("#sdCancel"); if(c) c.onclick=()=>{closeSheet();after&&after(null)};
+  });
+}
+
+/* ================= Arbeitsbeginn ================= */
+let lastPos=null,lastPosT=0;
+// Startet sofort einen Arbeitstag (Zeit ist damit gesichert) und fragt dann nach dem Ziel.
+function beginDay(startTime,source){
+  const open=openEntry();
+  if(open && open.date!==ymd(startTime)){ return fixForgottenEnd(open,()=>beginDay(startTime,source)); }
+  if(open){ toast("Arbeitstag läuft bereits seit "+hm(open.start)); show("today"); return; }
+  const e={id:uid(),date:ymd(startTime),start:startTime.toISOString(),end:null,site:null,extra:0,extraDone:false,leftHome:false,src:source||"manuell"};
+  E.push(e); sortE(); save(); buzz();
+  toast(`Arbeitsbeginn ${hm(e.start)} erfasst`);
+  render(); show("today");
+  askDestination(e.id);
+}
+function askDestination(id){
+  const e=E.find(x=>x.id===id); if(!e) return;
+  const sites=S.sites.map(x=>({...x}));
+  sites.forEach(s=>s._d=(lastPos&&hasPos(s))?dist(lastPos,s):null);
+  // Vorschlag: häufigstes Ziel an diesem Wochentag, sonst zuletzt genutzt
+  const wd=new Date(e.start).getDay(),cnt={};
+  E.filter(x=>x.site&&new Date(x.start).getDay()===wd).slice(-12).forEach(x=>cnt[x.site]=(cnt[x.site]||0)+1);
+  const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const recentN=[...new Set([...fav.slice(0,1),...S.lastSites])].slice(0,3);
+  const recent=recentN.map(n=>sites.find(s=>s.n===n)).filter(Boolean);
+  const sorted=sites.slice().sort((a,b)=>a.n.localeCompare(b.n,"de"));
+  const row=s=>`<div class="site" data-n="${esc(s.n)}"><div><b>${esc(s.n)}</b><div class="small muted">${esc(s.o||"")}${hasPos(s)?"":" · ohne Position"}</div></div><div class="d">${s._d!=null?(s._d/1000).toFixed(0)+" km":""}</div></div>`;
+  openSheet(`
+    <h3>Wohin fährst du heute?</h3>
+    <div class="small muted" style="margin:-6px 2px 8px">Arbeitsbeginn <b style="color:var(--text)">${hm(e.start)} Uhr</b> ist gespeichert.</div>
+    ${sites.length>5?`<input id="siteSearch" placeholder="Ziel suchen…" autocomplete="off">`:""}
+    <div class="list" id="siteList">
+      ${!sites.length?`<div class="muted small" style="padding:8px 4px">Noch keine Ziele angelegt.</div>`:""}
+      ${recent.length?`<div class="sec">Vorschlag</div>${recent.map(row).join("")}`:""}
+      ${sorted.length?`<div class="sec">Alle Ziele</div>${sorted.map(row).join("")}`:""}
+      <div class="site" data-n="__new"><div><b>+ Neues Ziel anlegen</b></div></div>
+      <div class="site" data-n="__later"><div><b class="muted">Später / wird vor Ort erkannt</b></div></div>
+      <div class="site" data-n="__private"><div><b class="muted">Keine Arbeitsfahrt – verwerfen</b></div></div>
+    </div>`,
+  body=>{
+    const ss=body.querySelector("#siteSearch");
+    if(ss) ss.oninput=ev=>{const q=ev.target.value.toLowerCase();body.querySelectorAll("#siteList .site").forEach(el=>{el.style.display=(!q||el.textContent.toLowerCase().includes(q))?"":"none"});body.querySelectorAll(".sec").forEach(el=>el.style.display=q?"none":"")};
+    body.querySelectorAll(".site").forEach(el=>el.onclick=()=>{
+      const n=el.dataset.n;
+      if(n==="__later"){closeSheet();return}
+      if(n==="__private"){E=E.filter(x=>x.id!==id);save();closeSheet();render();toast("Verworfen");return}
+      if(n==="__new"){siteDialog(null,nn=>{if(nn)setSite(id,nn);else askDestination(id)});return}
+      setSite(id,n);
+    });
+  });
+}
+function setSite(id,n,auto){
+  const e=E.find(x=>x.id===id); if(!e)return;
+  e.site=n; S.lastSites=[n,...S.lastSites.filter(x=>x!==n)].slice(0,5);
+  save(); closeSheet(); render();
+  toast(auto?`Angekommen: ${n}`:`Ziel: ${n}`);
+}
+// Feierabend vom Vortag vergessen?
+function fixForgottenEnd(e,cont){
+  const sug=typicalEnd(e);
+  openSheet(`<h3>Feierabend fehlt</h3>
+    <div class="small muted" style="margin:-6px 2px 10px">${WDL[new Date(e.start).getDay()]}, ${fmtD(e.date)} · ${esc(siteName(e))} · Beginn ${hm(e.start)}<br>Wann warst du zuhause?</div>
+    <input type="time" id="ffT" value="${pad(sug.getHours())}:${pad(sug.getMinutes())}">
+    <div class="grid2" style="margin-top:14px"><button class="danger" id="ffDel">Tag löschen</button><button class="primary" id="ffOk">Übernehmen</button></div>`,
+  b=>{
+    b.querySelector("#ffOk").onclick=()=>{const [h,m]=b.querySelector("#ffT").value.split(":").map(Number);const d=new Date(e.start);d.setHours(h,m,0,0);if(d<=new Date(e.start))d.setDate(d.getDate()+1);e.end=d.toISOString();e.src=(e.src||"")+"+nachgetragen";save();closeSheet();render();cont&&cont()};
+    b.querySelector("#ffDel").onclick=()=>{E=E.filter(x=>x.id!==e.id);save();closeSheet();render();cont&&cont()};
+  });
+}
+
+/* ================= Feierabend ================= */
+function endWork(auto,endTime){
+  const e=openEntry();
+  if(!e){ if(!auto) toast("Kein laufender Arbeitstag"); return; }
+  const end=endTime||new Date();
+  const min=(end-new Date(e.start))/60000;
+  if(min>16*60){ return fixForgottenEnd(e); }   // offener Tag von gestern → nachfragen statt falsch buchen
+  // Kurze Fahrt ohne Ziel (Bäcker, Tanken …) → keine Arbeit, verwerfen
+  if(!e.site && min<SHORT_TRIP){ E=E.filter(x=>x.id!==e.id); save(); render(); toast("Kurze Fahrt – nicht als Arbeit gezählt"); return; }
+  e.end=end.toISOString(); save(); buzz();
+  toast((auto?"Zuhause erkannt – ":"")+"Feierabend "+hm(e.end));
+  render(); show("today");
+  const next=()=>{ if(!e.site){ askDestinationAfter(e.id); } else offerPlus(e.id); };
+  if(+S.remindAbm && !e.abgemeldet) askAbmeldung(e.id,"feierabend",next); else next();
+}
+function askDestinationAfter(id){
+  // Ziel nachträglich wählen, danach on-top-Abfrage
+  const orig=setSite;
+  askDestination(id);
+  const h=$("#sheetBody h3"); if(h) h.textContent="Wo warst du heute?";
+  $("#sheetBody").querySelectorAll(".site").forEach(el=>{const n=el.dataset.n;if(n&&!n.startsWith("__")){el.onclick=()=>{orig(id,n);offerPlus(id)}}});
+}
+function offerPlus(id){
+  const e=E.find(x=>x.id===id); if(!e||e.extraDone||!e.end) return;
+  let custom=30;
+  openSheet(`
+    <h3>Feierabend ${hm(e.end)} Uhr ✓</h3>
+    <div class="small muted" style="margin:-6px 2px 12px">${esc(siteName(e))} · ${hm(e.start)}–${hm(e.end)} · ${fmtMin(workMin(e))} h<br>Zeit on top? (einmalig pro Tag)</div>
+    <div class="grid3">${PLUS_OPTIONS.map(m=>`<button class="warnb" data-m="${m}">+${m<60?m+" min":fmtMin(m)+" h"}</button>`).join("")}</div>
+    <label>Eigene Zeit</label>
+    <div class="stepper"><button class="ghost" id="cMinus">−</button><div class="v" id="cVal">0:30</div><button class="ghost" id="cPlus">+</button></div>
+    <div class="grid2" style="margin-top:12px">
+      <button class="ghost" id="pNo">Nein, danke</button>
+      <button class="primary" id="pCustom">Übernehmen</button>
+    </div>`,
+  body=>{
+    const upd=()=>body.querySelector("#cVal").textContent=fmtMin(custom);
+    body.querySelector("#cMinus").onclick=()=>{custom=Math.max(5,custom-5);upd()};
+    body.querySelector("#cPlus").onclick=()=>{custom=Math.min(720,custom+5);upd()};
+    body.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>applyPlus(id,+b.dataset.m));
+    body.querySelector("#pCustom").onclick=()=>applyPlus(id,custom);
+    body.querySelector("#pNo").onclick=()=>{ closeSheet(); };
+  });
+}
+function applyPlus(id,m){
+  const e=E.find(x=>x.id===id); if(!e||e.extraDone)return;
+  e.extra=m; e.extraDone=true; save(); closeSheet(); buzz();
+  toast(`+${fmtMin(m)} h gutgeschrieben`); render();
+}
+
+/* ================= GPS (solange die App offen ist) ================= */
+let watchId=null;
+function startGps(){
+  if(!("geolocation" in navigator)){ $("#gpsState").textContent="kein GPS"; return; }
+  if(watchId!=null) return;
+  watchId=navigator.geolocation.watchPosition(onPos,err=>{$("#gpsState").textContent="GPS ⚠"; $("#gpsState").className="chip warn";},{enableHighAccuracy:true,maximumAge:30000,timeout:30000});
+}
+function onPos(p){
+  lastPos={lat:p.coords.latitude,lon:p.coords.longitude};lastPosT=Date.now();
+  const open=openEntry();
+  // Ankunft an einem gespeicherten Ziel → Ziel automatisch eintragen
+  const here=nearestSite(lastPos);
+  if(open && here && open.site!==here.n && (!open.site || !open.siteLocked)){ open.siteLocked=true; setSite(open.id,here.n,true); }
+  if(open && here && here.n===open.site && !open.atSite){ open.atSite=true; save(); }
+  if(open && open.atSite && !here){ open.atSite=false; save(); if(+S.remindAbm && !open.abgemeldet && !sheetOpen()) askAbmeldung(open.id,"verlassen"); }
+  if(!S.home){ $("#gpsState").textContent=here?here.n:"GPS an"; $("#gpsState").className="chip ok"; return; }
+  const d=dist(lastPos,S.home), home=d<=S.radius;
+  $("#gpsState").textContent=home?"Zuhause":here?here.n:`${d<1000?Math.round(d)+" m":(d/1000).toFixed(1)+" km"} von zuhause`;
+  $("#gpsState").className="chip "+(home||here?"ok":"");
+  if(!+S.auto) return;
+  if(open){
+    if(!home && !open.leftHome){ open.leftHome=true; save(); }
+    const age=Date.now()-new Date(open.start);
+    if(home && open.leftHome && age>60*60000 && age<16*3600e3) endWork(true);
+  } else {
+    const now=new Date();
+    if(!home && todayEntries().length===0 && timeInRange(now,S.early,S.late) && S.askedDate!==ymd(now)){
+      S.askedDate=ymd(now); save(); beginDay(now,"auto");
+    }
+  }
+}
+
+/* ================= Abfragen & Erinnerungen ================= */
+const minOf=s=>{const[h,m]=String(s||"0:0").split(":").map(Number);return h*60+m};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const nowHM=()=>{const n=new Date();return `${pad(n.getHours())}:${pad(n.getMinutes())}`};
+function atTime(hhmm,base){const[h,m]=hhmm.split(":").map(Number);const d=new Date(base||new Date());d.setHours(h,m,0,0);return d}
+function snoozed(k){return S.snooze&&S.snooze[k]&&Date.now()<S.snooze[k]}
+function snooze(k,min){S.snooze=S.snooze||{};S.snooze[k]=Date.now()+min*60000;save()}
+const sheetOpen=()=>$("#sheet").classList.contains("on");
+
+// Prüft, ob gerade eine Frage fällig ist. force = vom Kurzbefehl ausgelöst (ignoriert "später")
+function checkPrompts(force){
+  if(sheetOpen()) return false;
+  const today=ymd(new Date()), open=openEntry(), t=nowMin();
+  const sn=k=>!force&&snoozed(k);
+  if(open && open.date!==today && (Date.now()-new Date(open.start))>16*3600e3){ fixForgottenEnd(open); return true; }
+  if(+S.remindAbm && open && !open.abgemeldet && t>=minOf(S.abmAt) && !sn("abm"+open.id)){ askAbmeldung(open.id,"tag",()=>setTimeout(()=>checkPrompts(force),300)); return true; }
+  if(+S.askEvening && open && t>=minOf(S.eveningAt) && !sn("eve"+today)){ askHome(open.id); return true; }
+  if(+S.askMorning && !open && !todayEntries().length && !(S.off||{})[today] && t>=minOf(S.morningAt) && t<12*60 && !sn("mor"+today)){ askLeft(); return true; }
+  return false;
+}
+function askLeft(){
+  const today=ymd(new Date());
+  openSheet(`<h3>Moin! Schon losgefahren?</h3>
+    <div class="grid2" style="margin-top:4px"><button class="primary" id="qNow">Ja, gerade eben</button><button class="ghost" id="qNot">Noch nicht</button></div>
+    <label>… oder schon früher losgefahren um</label>
+    <div class="grid2"><input type="time" id="qT" value="${nowHM()}"><button class="okb" id="qAt">Eintragen</button></div>
+    <div style="margin-top:12px"><button class="ghost" id="qOff">Heute kein Arbeitstag (frei, Urlaub, krank)</button></div>`,
+  b=>{
+    b.querySelector("#qNow").onclick=()=>{closeSheet();beginDay(new Date(),"abfrage")};
+    b.querySelector("#qAt").onclick=()=>{const d=atTime(b.querySelector("#qT").value);if(d>new Date()){toast("Uhrzeit liegt in der Zukunft");return}closeSheet();beginDay(d,"abfrage")};
+    b.querySelector("#qNot").onclick=()=>{snooze("mor"+today,30);closeSheet();toast("Ok – ich frage später nochmal")};
+    b.querySelector("#qOff").onclick=()=>{S.off=S.off||{};S.off[today]=true;save();closeSheet();toast("Schönen freien Tag!")};
+  });
+}
+function askHome(id){
+  const e=E.find(x=>x.id===id); if(!e) return;
+  openSheet(`<h3>Schon zuhause?</h3>
+    <div class="small muted" style="margin:-6px 2px 10px">${esc(siteName(e))} · Beginn ${hm(e.start)} Uhr</div>
+    <div class="grid2"><button class="okb" id="qNow">Ja, gerade eben</button><button class="ghost" id="qNot">Noch nicht</button></div>
+    <label>… oder schon zuhause seit</label>
+    <div class="grid2"><input type="time" id="qT" value="${nowHM()}"><button class="primary" id="qAt">Eintragen</button></div>`,
+  b=>{
+    b.querySelector("#qNow").onclick=()=>{closeSheet();endWork(false)};
+    b.querySelector("#qAt").onclick=()=>{const d=atTime(b.querySelector("#qT").value);if(d>new Date()){toast("Uhrzeit liegt in der Zukunft");return}if(d<=new Date(e.start)){toast("Liegt vor dem Arbeitsbeginn");return}closeSheet();endWork(false,d)};
+    b.querySelector("#qNot").onclick=()=>{snooze("eve"+ymd(new Date()),30);closeSheet();toast("Ok – ich frage später nochmal")};
+  });
+}
+// Hinweis Meldesystem. ctx: "tag" (nachmittags), "verlassen" (Ziel per GPS verlassen), "feierabend"
+function askAbmeldung(id,ctx,cont){
+  const e=E.find(x=>x.id===id); if(!e||e.abgemeldet){cont&&cont();return}
+  buzz();
+  openSheet(`<h3>⚠️ Im Meldesystem abgemeldet?</h3>
+    <div class="small muted" style="margin:-6px 2px 12px">${ctx==="verlassen"?"Du hast "+esc(siteName(e))+" gerade verlassen.":ctx==="feierabend"?"Bevor der Tag abgeschlossen wird:":"Einsatzort: "+esc(siteName(e))}</div>
+    <button class="okb huge" id="aYes">Ja, bin abgemeldet ✓</button>
+    <div style="margin-top:10px"><button class="warnb" id="aNo">${ctx==="feierabend"?"Nein – hole ich jetzt nach":"Noch nicht – in 20 min erinnern"}</button></div>`,
+  b=>{
+    b.querySelector("#aYes").onclick=()=>{e.abgemeldet=new Date().toISOString();save();closeSheet();render();toast("Abmeldung bestätigt");cont&&cont()};
+    b.querySelector("#aNo").onclick=()=>{snooze("abm"+e.id,20);closeSheet();if(ctx==="feierabend")toast("Bitte jetzt im Meldesystem abmelden!",4000);cont&&cont()};
+  });
+}
+setInterval(()=>{if(!document.hidden)checkPrompts(false)},60000);
+
+/* ================= Rendering ================= */
+function render(){
+  const now=new Date();
+  $("#hSub").textContent=`${WDL[now.getDay()]}, ${pad(now.getDate())}. ${MON[now.getMonth()]} ${now.getFullYear()}`;
+  $("#hTitle").textContent=S.name?("Hallo "+S.name.split(" ")[0]):"Arbeitszeit";
+  renderToday(); renderWeek(); renderHist(); renderExportSum(); renderSettings();
+}
+function renderToday(){
+  const open=openEntry(); const box=$("#todayBox");
+  const done=todayEntries().filter(e=>e.end);
+  if(open){
+    const m=(Date.now()-new Date(open.start))/60000;
+    const st=S.sites.find(s=>s.n===open.site);
+    box.innerHTML=`<div class="card">
+      <h2><span class="pulse"></span>Arbeitstag läuft</h2>
+      <div class="big" id="liveClock">${fmtMin(m)}</div>
+      <div class="mid">${open.site?esc(open.site):`<span style="color:var(--warn)">Ziel offen</span>`}</div>
+      <div class="muted small">Beginn ${hm(open.start)} Uhr${open.date!==ymd(new Date())?" ("+fmtD(open.date)+")":""}</div>
+      ${st&&!hasPos(st)?`<div style="margin-top:12px"><button class="ghost" id="bHere">📍 Bin vor Ort – Position für „${esc(st.n)}“ merken</button></div>`:""}
+      ${+S.remindAbm?`<div style="margin-top:10px">${open.abgemeldet?`<span class="chip ok">✓ Im Meldesystem abgemeldet ${hm(open.abgemeldet)}</span>`:`<button class="warnb" id="bAbm">Im Meldesystem abgemeldet ✓</button>`}</div>`:""}
+      <div style="margin-top:16px"><button class="okb huge" id="bEnd">Feierabend – zuhause angekommen</button></div>
+      <div style="margin-top:8px" class="grid2"><button class="ghost" id="bChgSite">${open.site?"Ziel ändern":"Ziel wählen"}</button><button class="ghost" id="bEditOpen">Zeit korrigieren</button></div>
+    </div>`;
+    $("#bEnd").onclick=()=>endWork(false);
+    if($("#bAbm")) $("#bAbm").onclick=()=>{open.abgemeldet=new Date().toISOString();save();render();toast("Abmeldung bestätigt")};
+    $("#bChgSite").onclick=()=>askDestination(open.id);
+    $("#bEditOpen").onclick=()=>editEntry(open.id);
+    if($("#bHere")) $("#bHere").onclick=()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{if(S.home&&dist(p,S.home)<1000){toast("Du bist noch zuhause – bitte vor Ort speichern",3500);return}Object.assign(st,p);save();render();toast("Position gemerkt – ab jetzt automatisch erkannt")}).catch(()=>toast("Standort nicht verfügbar"))};
+  } else {
+    let last=done[done.length-1];
+    box.innerHTML=`<div class="card">
+      <h2>${last?"Heute erledigt":"Bereit"}</h2>
+      ${last?`<div class="big">${fmtMin(totalMin(last))} h</div>
+        <div class="mid">${esc(siteName(last))}</div>
+        <div class="muted small">${hm(last.start)}–${hm(last.end)} Uhr${last.extra?` · <span style="color:var(--warn)">+${fmtMin(last.extra)} h on top</span>`:""}</div>
+        ${!last.extraDone?`<div style="margin-top:12px"><button class="warnb" id="bPlus">+ Zeit on top hinzufügen</button></div>`:""}`
+      :`<div class="muted">Noch kein Arbeitsbeginn erfasst.</div>`}
+      <div style="margin-top:16px"><button class="primary huge" id="bStart">🚗 Losfahren – Arbeitsbeginn</button></div>
+    </div>`;
+    $("#bStart").onclick=()=>beginDay(new Date(),"manuell");
+    if(last&&!last.extraDone) $("#bPlus").onclick=()=>offerPlus(last.id);
+  }
+  if(S.firstRun){
+    box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
+      <h2>Ersteinrichtung</h2>
+      <div class="small"><b>1. Zuhause</b> – nur nötig für die automatische Erkennung (du solltest dafür zuhause sein).</div>
+      <div style="margin-top:8px"><button class="${S.home?"ghost":"primary"}" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
+      <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
+      <div style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ziel anlegen (${S.sites.length} vorhanden)</button></div>
+      <div style="margin-top:12px"><button class="primary" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
+    $("#bFirstHome").onclick=setHome;
+    $("#bFirstSite").onclick=()=>siteDialog(null);
+    $("#bSkip").onclick=()=>{S.firstRun=false;save();render()};
+  }
+}
+setInterval(()=>{const el=$("#liveClock");const o=openEntry();if(el&&o)el.textContent=fmtMin((Date.now()-new Date(o.start))/60000)},15000);
+
+function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function inRange(from,to){return E.filter(e=>e.date>=from&&e.date<=to)}
+function sums(list){const fin=list.filter(e=>e.end);const days=new Set(fin.map(e=>e.date)).size;const w=fin.reduce((a,e)=>a+workMin(e),0);const x=fin.reduce((a,e)=>a+(e.extra||0),0);return{days,w,x,t:w+x}}
+function sumHtml(s){return `<div><span>Tage</span><b>${s.days}</b></div><div><span>Arbeitszeit</span><b>${fmtMin(s.w)}</b></div><div><span>On top</span><b style="color:var(--warn)">${fmtMin(s.x)}</b></div><div><span>Gesamt</span><b>${fmtMin(s.t)}</b></div>`}
+function renderWeek(){
+  const ws=weekStart(new Date());const days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d});
+  const from=ymd(days[0]),to=ymd(days[6]);
+  $("#weekSum").innerHTML=sumHtml(sums(inRange(from,to)));
+  const vals=days.map(d=>{const l=E.filter(e=>e.date===ymd(d)&&e.end);return{w:l.reduce((a,e)=>a+workMin(e),0),x:l.reduce((a,e)=>a+(e.extra||0),0)}});
+  const mx=Math.max(600,...vals.map(v=>v.w+v.x));
+  $("#weekChart").innerHTML=vals.map(v=>`<div style="height:${(v.w+v.x)/mx*100}%;background:linear-gradient(to top,var(--accent2) ${(v.w/(v.w+v.x||1))*100}%,var(--warn) 0)" title="${fmtMin(v.w+v.x)}"></div>`).join("");
+  $("#weekChartL").innerHTML=days.map(d=>`<span>${WD[d.getDay()]}</span>`).join("");
+}
+function renderHist(){
+  const list=[...E].sort((a,b)=>b.start.localeCompare(a.start));
+  if(!list.length){$("#histList").innerHTML=`<div class="muted">Noch keine Einträge.</div>`;return}
+  let html="",curM="",curW="";
+  for(const e of list){
+    const d=parseYmd(e.date);const mk=`${MON[d.getMonth()]} ${d.getFullYear()}`;
+    if(mk!==curM){curM=mk;curW="";const ms=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;const s=sums(E.filter(x=>x.date.startsWith(ms)));
+      html+=`<div class="sec" style="display:flex;justify-content:space-between;margin-top:16px"><span>${mk}</span><span>${s.days} Tage · ${fmtMin(s.t)} h</span></div>`}
+    const wk="KW "+isoWeek(d);
+    if(wk!==curW){curW=wk;const ws=weekStart(d),we=new Date(ws);we.setDate(we.getDate()+6);const s=sums(inRange(ymd(ws),ymd(we)));html+=`<div class="small muted" style="margin:8px 4px 0">${wk} · ${fmtMin(s.t)} h</div>`}
+    html+=`<div class="day" data-id="${e.id}"><div class="dt"><b>${pad(d.getDate())}</b><span>${WD[d.getDay()]}</span></div>
+      <div><div><b>${e.site?esc(e.site):`<span style="color:var(--warn)">Ziel offen</span>`}</b></div><div class="small muted">${hm(e.start)} – ${e.end?hm(e.end):"läuft"}${e.abgemeldet?" · ✓ abgemeldet":""}</div></div>
+      <div class="tot">${e.end?fmtMin(totalMin(e)):"…"}${e.extra?`<small>+${fmtMin(e.extra)}</small>`:""}</div></div>`;
+  }
+  $("#histList").innerHTML=html;
+  $("#histList").querySelectorAll(".day").forEach(el=>el.onclick=()=>editEntry(el.dataset.id));
+}
+function toLocalInput(iso){const d=new Date(iso);return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function editEntry(id){
+  const e=E.find(x=>x.id===id); if(!e)return;
+  openSheet(`<h3>Eintrag bearbeiten</h3>
+    <label>Ziel</label><select id="eSite"><option value="" ${e.site?"":"selected"}>– Ziel offen –</option>${S.sites.map(s=>`<option ${s.n===e.site?"selected":""}>${esc(s.n)}</option>`).join("")}${S.sites.some(s=>s.n===e.site)?"":`<option selected>${esc(e.site)}</option>`}</select>
+    <label>Arbeitsbeginn</label><input type="datetime-local" id="eStart" value="${toLocalInput(e.start)}">
+    <label>Feierabend</label><input type="datetime-local" id="eEnd" value="${e.end?toLocalInput(e.end):""}">
+    <label>On top (Minuten)</label><input type="number" id="eExtra" min="0" step="5" value="${e.extra||0}">
+    <div class="grid2" style="margin-top:14px"><button class="danger" id="eDel">Löschen</button><button class="primary" id="eSave">Speichern</button></div>`,
+  b=>{
+    b.querySelector("#eSave").onclick=()=>{
+      const s=b.querySelector("#eStart").value,en=b.querySelector("#eEnd").value;
+      if(!s){toast("Beginn fehlt");return}
+      const sd=new Date(s); if(en&&new Date(en)<=sd){toast("Ende liegt vor Beginn");return}
+      e.site=b.querySelector("#eSite").value||null;e.start=sd.toISOString();e.date=ymd(sd);e.end=en?new Date(en).toISOString():null;
+      e.extra=Math.max(0,+b.querySelector("#eExtra").value||0); if(e.extra) e.extraDone=true;
+      sortE();save();closeSheet();render();toast("Gespeichert");
+    };
+    b.querySelector("#eDel").onclick=()=>{ if(confirm("Eintrag wirklich löschen?")){E=E.filter(x=>x.id!==id);save();closeSheet();render();} };
+  });
+}
+$("#btnAddManual").onclick=()=>{
+  const d=new Date();d.setHours(7,0,0,0);const en=new Date(d);en.setHours(16,0);
+  const e={id:uid(),date:ymd(d),start:d.toISOString(),end:en.toISOString(),site:S.lastSites[0]||(S.sites[0]&&S.sites[0].n)||null,extra:0,extraDone:false};
+  E.push(e);sortE();save();render();editEntry(e.id);
+};
+
+/* ================= Einstellungen ================= */
+function renderSettings(){
+  $("#sName").value=S.name; $("#sPnr").value=S.pnr||""; $("#sRadius").value=S.radius; $("#sAuto").value=String(S.auto); $("#sEarly").value=S.early; $("#sLate").value=S.late;
+  $("#sAskM").checked=!!+S.askMorning; $("#sAskMt").value=S.morningAt; $("#sAskE").checked=!!+S.askEvening; $("#sAskEt").value=S.eveningAt; $("#sAbm").checked=!!+S.remindAbm; $("#sAbmt").value=S.abmAt;
+  ["sAskMt","sAskEt","sAbmt"].forEach((id,i)=>$("#"+id).disabled=![S.askMorning,S.askEvening,S.remindAbm][i]);
+  $("#homeInfo").innerHTML=S.home?`Zuhause gespeichert: ${S.home.lat.toFixed(5)}, ${S.home.lon.toFixed(5)}`:`<span style="color:var(--warn)">Noch kein Zuhause gespeichert.</span>`;
+  const base=location.href.split(/[?#]/)[0];
+  $("#lnkCheck").textContent=base+"?a=check"; $("#lnkStart").textContent=base+"?a=start&src=auto"; $("#lnkEnd").textContent=base+"?a=ende&src=auto";
+  $("#siteAdmin").innerHTML=S.sites.length?S.sites.map((s,i)=>`<div class="site" data-i="${i}"><div><b>${esc(s.n)}</b><div class="small muted">${esc(s.o||"")}</div></div><span class="chip ${hasPos(s)?"ok":""}">${hasPos(s)?"📍 Position":"ohne Position"}</span></div>`).join(""):`<div class="muted small">Noch keine Ziele. Lege sie hier an oder direkt beim ersten Losfahren.</div>`;
+  $("#siteAdmin").querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>siteDialog(+el.dataset.i));
+}
+["sAskM","sAskMt","sAskE","sAskEt","sAbm","sAbmt"].forEach(id=>$("#"+id).onchange=()=>{
+  S.askMorning=$("#sAskM").checked?1:0;S.morningAt=$("#sAskMt").value||"06:00";S.askEvening=$("#sAskE").checked?1:0;S.eveningAt=$("#sAskEt").value||"16:00";S.remindAbm=$("#sAbm").checked?1:0;S.abmAt=$("#sAbmt").value||"16:00";save();renderSettings();toast("Gespeichert");
+});
+["sName","sPnr","sRadius","sAuto","sEarly","sLate"].forEach(id=>$("#"+id).onchange=()=>{
+  S.name=$("#sName").value.trim();S.pnr=$("#sPnr").value.trim();S.radius=Math.max(50,+$("#sRadius").value||250);S.auto=+$("#sAuto").value;S.early=$("#sEarly").value||"04:00";S.late=$("#sLate").value||"11:00";save();render();toast("Gespeichert");
+});
+function setHome(){
+  if(!navigator.geolocation){toast("Standort nicht verfügbar");return}
+  toast("Standort wird ermittelt…",4000);
+  navigator.geolocation.getCurrentPosition(p=>{
+    S.home={lat:p.coords.latitude,lon:p.coords.longitude};save();render();startGps();toast("Zuhause gespeichert ✓");
+    if(!S.name){const n=prompt("Dein Name für den PDF-Nachweis:");if(n){S.name=n.trim();save();render()}}
+  },err=>toast("Standort verweigert – bitte in den Einstellungen erlauben",4000),{enableHighAccuracy:true,timeout:20000});
+}
+$("#btnSetHome").onclick=setHome;
+$("#btnAddSite").onclick=()=>siteDialog(null);
+$("#btnWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render()}};
+
+/* ================= Export ================= */
+function setPreset(p){
+  const n=new Date();let f,t;
+  if(p==="week"){f=weekStart(n);t=new Date(f);t.setDate(f.getDate()+6)}
+  else if(p==="lweek"){f=weekStart(n);f.setDate(f.getDate()-7);t=new Date(f);t.setDate(f.getDate()+6)}
+  else if(p==="month"){f=new Date(n.getFullYear(),n.getMonth(),1);t=new Date(n.getFullYear(),n.getMonth()+1,0)}
+  else if(p==="lmonth"){f=new Date(n.getFullYear(),n.getMonth()-1,1);t=new Date(n.getFullYear(),n.getMonth(),0)}
+  else if(p==="year"){f=new Date(n.getFullYear(),0,1);t=new Date(n.getFullYear(),11,31)}
+  else { const ds=E.map(e=>e.date).sort(); f=ds.length?parseYmd(ds[0]):n; t=ds.length?parseYmd(ds[ds.length-1]):n; }
+  $("#exFrom").value=ymd(f);$("#exTo").value=ymd(t);
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  renderExportSum();
+}
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>setPreset(b.dataset.p));
+["exFrom","exTo"].forEach(id=>$("#"+id).onchange=()=>{document.querySelectorAll("#presets button").forEach(b=>b.classList.remove("on"));renderExportSum()});
+function renderExportSum(){ if(!$("#exFrom").value)return; $("#exSum").innerHTML=sumHtml(sums(inRange($("#exFrom").value,$("#exTo").value))); }
+
+function makePdf(){
+  const from=$("#exFrom").value,to=$("#exTo").value;
+  if(!from||!to||from>to){toast("Zeitraum prüfen");return}
+  const list=inRange(from,to).filter(e=>e.end).sort((a,b)=>a.start.localeCompare(b.start));
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth();
+  const BLUE=[31,127,209],DARK=[23,33,44],GREY=[110,125,140],AMBER=[200,135,20];
+  // Kopf
+  doc.setFillColor(...DARK);doc.rect(0,0,W,32,"F");
+  doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("Arbeitszeitnachweis",14,14);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text(`Zeitraum: ${fmtD(from)} – ${fmtD(to)}`,14,22);
+  doc.text(`${S.name||"—"}${S.pnr?"  ·  Pers.-Nr. "+S.pnr:""}`,14,27);
+  const n=new Date();doc.text(`Erstellt: ${pad(n.getDate())}.${pad(n.getMonth()+1)}.${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-14,22,{align:"right"});
+  // Kennzahlen
+  const s=sums(list);
+  const kp=[["Arbeitstage",String(s.days)],["Arbeitszeit",fmtMin(s.w)+" h"],["Zeit on top",fmtMin(s.x)+" h"],["Gesamt",fmtMin(s.t)+" h"]];
+  const bw=(W-28-9)/4;
+  kp.forEach((k,i)=>{const x=14+i*(bw+3);doc.setFillColor(i===3?235:244,i===3?243:246,i===3?252:249);doc.roundedRect(x,38,bw,18,2,2,"F");
+    doc.setTextColor(...GREY);doc.setFontSize(8);doc.text(k[0].toUpperCase(),x+4,44);
+    doc.setTextColor(...(i===2?AMBER:i===3?BLUE:DARK));doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(k[1],x+4,52);doc.setFont("helvetica","normal")});
+  // Tabelle
+  const body=list.map(e=>{const d=parseYmd(e.date);return[`${fmtD(e.date)}`,WD[d.getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),e.extra?"+"+fmtMin(e.extra):"",fmtMin(totalMin(e))]});
+  doc.autoTable({
+    startY:62,head:[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer","On top","Gesamt"]],body,
+    foot:[["Summe","","",`${s.days} Tage`,"",fmtMin(s.w),fmtMin(s.x),fmtMin(s.t)]],
+    theme:"striped",styles:{fontSize:9,cellPadding:2.2,textColor:DARK},
+    headStyles:{fillColor:BLUE,textColor:255,fontStyle:"bold"},
+    footStyles:{fillColor:DARK,textColor:255,fontStyle:"bold"},
+    alternateRowStyles:{fillColor:[244,247,250]},
+    columnStyles:{0:{cellWidth:23},1:{cellWidth:10},3:{halign:"center"},4:{halign:"center"},5:{halign:"right"},6:{halign:"right",textColor:AMBER},7:{halign:"right",fontStyle:"bold"}},
+    didParseCell:d=>{if(d.section==="foot"&&d.column.index>=5)d.cell.styles.halign="right"},
+    margin:{left:14,right:14}
+  });
+  // Auswertung nach Einsatzort
+  const by={};list.forEach(e=>{const k=siteName(e);by[k]=by[k]||{c:0,t:0};by[k].c++;by[k].t+=totalMin(e)});
+  const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>[k,String(v.c),fmtMin(v.t)+" h"]);
+  if(rows.length){
+    let y=doc.lastAutoTable.finalY+10; if(y>250){doc.addPage();y=20}
+    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...DARK);doc.text("Auswertung nach Einsatzort",14,y);
+    doc.autoTable({startY:y+3,head:[["Einsatzort","Einsätze","Gesamtzeit"]],body:rows,theme:"grid",styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:DARK},columnStyles:{1:{halign:"center"},2:{halign:"right"}},margin:{left:14,right:W/2}});
+  }
+  // Unterschrift
+  let y=doc.lastAutoTable.finalY+22; if(y>270){doc.addPage();y=30}
+  doc.setDrawColor(...GREY);doc.line(14,y,84,y);doc.line(W-84,y,W-14,y);
+  doc.setFontSize(8);doc.setTextColor(...GREY);doc.text("Datum, Unterschrift Mitarbeiter",14,y+4);doc.text("Datum, Unterschrift Vorgesetzter",W-84,y+4);
+  // Seitenzahlen
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(`Seite ${i} von ${pc}`,W-14,290,{align:"right"});doc.text("Dauer = Arbeitsbeginn (Abfahrt) bis Feierabend (Ankunft zuhause)",14,290)}
+  const fn=`Arbeitszeit_${from}_bis_${to}.pdf`;
+  // iOS-Homescreen-App: Teilen-Dialog, sonst Download
+  const blob=doc.output("blob");const file=new File([blob],fn,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
+    navigator.share({files:[file],title:fn}).catch(()=>{});
+  } else doc.save(fn);
+}
+$("#btnPdf").onclick=makePdf;
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("#btnCsv").onclick=()=>{
+  const from=$("#exFrom").value,to=$("#exTo").value;
+  const rows=[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer (h:mm)","On top (h:mm)","Gesamt (h:mm)"]];
+  inRange(from,to).filter(e=>e.end).forEach(e=>rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e))]));
+  download(`Arbeitszeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
+};
+$("#btnBackup").onclick=()=>download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json");
+$("#btnRestore").onclick=()=>$("#fileRestore").click();
+$("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
+
+/* ================= Navigation & Start ================= */
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+function handleAction(){
+  const q=new URLSearchParams(location.search),a=q.get("a");
+  if(!a)return;
+  history.replaceState(null,"",location.pathname);
+  // optional t= Zeitpunkt des Auslösers (vom Kurzbefehl), falls die App verzögert öffnet
+  let t=new Date(); const tq=q.get("t");
+  if(tq){const d=new Date(/^\d+$/.test(tq)?+tq*(tq.length<=10?1000:1):tq.replace(" ","T"));if(!isNaN(d)&&Math.abs(Date.now()-d)<12*3600e3&&d<=new Date())t=d;}
+  const src=q.get("src")||"widget";
+  if(a==="start") beginDay(t,src);
+  else if(a==="ende"||a==="end") endWork(src!=="widget",t);
+  else if(a==="plus"){const l=E.filter(e=>e.end&&!e.extraDone).pop();if(l)offerPlus(l.id)}
+  else if(a==="check"){ if(!checkPrompts(true)) toast("Alles erledigt ✓"); }
+  return true;
+}
+setPreset("month");
+render();
+if(S.home||S.sites.some(hasPos)) startGps();
+if(!handleAction()) setTimeout(()=>checkPrompts(false),600);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();setTimeout(()=>checkPrompts(false),600)}});
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
