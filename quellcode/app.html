@@ -274,6 +274,9 @@ body.has-cta main{padding-bottom:84px}
 .stH{display:flex;justify-content:space-between;gap:8px;font-size:14px}.stH span{color:var(--muted);font-size:13px;white-space:nowrap}
 .stBar{height:6px;background:var(--line);border-radius:3px;margin:5px 0 4px;overflow:hidden}.stBar i{display:block;height:100%;background:var(--navy);border-radius:3px}
 .stRow:first-child .stBar i{background:var(--accent2)}
+.wefold{margin-top:10px;border:1px solid var(--line);border-radius:var(--rc);padding:9px 11px;background:#fff}
+.wefold summary{font-weight:700;font-size:14px;cursor:pointer}.wefold .wsteps{margin:4px 0 6px;padding-left:20px;font-size:13px}.wefold .wsteps li{margin:3px 0}
+.wecard{border-left:4px solid var(--accent2)}
 </style>
 </head>
 <body>
@@ -1218,6 +1221,7 @@ function renderSettings(){
       </div>
       <p class="small muted">Status: Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></p>`;
     let g="";
+    if(!+S.weekend) html+=`<details class="card wecard wefold" style="padding:12px 14px"><summary>🗓️ App geht am Wochenende auf?</summary><div class="small" style="margin:6px 0 4px">Bluetooth- und Orts-Automationen kennen in iOS keine Wochentage. Die App bucht Sa/So zwar nichts, Safari öffnet sich aber trotzdem. Abhilfe: Die Automation prüft selbst den Wochentag. Neue Siri-Befehle enthalten das bereits – bestehende <b>„Auto verbindet“</b>, <b>„Zuhause verlassen“</b> und <b>„Zuhause ankommen“</b> so nachrüsten:</div>${WE_STEPS}<div class="small muted" style="margin-top:4px">Oder: Automation in Kurzbefehle löschen und mit ① Siri neu anlegen.</div></details>`;
     AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
       html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
     html+=`</div>
@@ -1235,7 +1239,7 @@ function renderSettings(){
     $("#sOpen").onclick=()=>{location.href="shortcuts://"};
     $("#sReAuto").onclick=e=>{e.preventDefault();resetAutos()};
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
-    $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
+    $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();renderSettings();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
   }
@@ -1374,6 +1378,9 @@ function renderSettings(){
 // Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
 const AUTONAME={bt:"Umspannzeit – Arbeitsbeginn (Auto verbindet)",weg:"Umspannzeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Umspannzeit – Feierabend (Zuhause angekommen)",z1:"Umspannzeit – Abfrage morgens",z2:"Umspannzeit – Abfrage nachmittags",widget:"Losfahren"};
 const AUTOWHAT={bt:"Startet in der Umspannzeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Umspannzeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Umspannzeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Umspannzeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Umspannzeit-App mit der Frage: Schon zuhause? und erinnert an das Meldesystem.",widget:"Startet in der Umspannzeit-App den Arbeitstag."};
+// Automationen ohne Wochentag-Auswahl in iOS (Bluetooth/Ort) brechen am Wochenende selbst ab
+const WE_FILTER=id=>["bt","weg","heim"].includes(id)&&!+S.weekend;
+const WE_STEPS=`<ol class="wsteps"><li>Automation in Kurzbefehle antippen. Ganz oben (vor „URL öffnen“) Aktion <b>„Datum formatieren“</b> einfügen: Datum <b>Aktuelles Datum</b> → Datumsformat <b>Eigenes</b> → Format <b>EEEE</b>.</li><li>Darunter Aktion <b>„Wenn“</b>: <b>Formatiertes Datum</b> → <b>beginnt mit</b> → <b>S</b>.</li><li>In den Wenn-Block die Aktion <b>„Kurzbefehl stoppen“</b> ziehen. „Sonst“ bleibt leer.</li><li>„Text“ bzw. „URL öffnen“ bleiben <b>unter „Ende Wenn“</b> → <b>Fertig</b>.</li></ol><div class="small muted">Samstag und Sonntag beginnen als einzige Tage mit S – auf Deutsch wie auf Englisch.</div>`;
 function siriPrompt(id){
   const u=BASE()+AUTOS.find(x=>x.id===id).url;
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.eveningAt} Uhr`}[id];
@@ -1381,6 +1388,14 @@ function siriPrompt(id){
 Aktion 1: Kommentar „${AUTOWHAT[id]}“
 Aktion 2: Text mit dem Inhalt ${u}
 Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
+  if(WE_FILTER(id)) return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
+Auslöser: ${trig}.
+Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
+Aktion 1: Kommentar „${AUTOWHAT[id].replace(/\.$/,"")} – nicht am Wochenende.“
+Aktion 2: Datum formatieren – Datum ist Aktuelles Datum, Datumsformat Eigenes, Formatzeichenfolge EEEE
+Aktion 3: Wenn das formatierte Datum mit S beginnt (Samstag oder Sonntag): Kurzbefehl stoppen. Ende Wenn.
+Aktion 4: Text mit dem Inhalt ${u}
+Aktion 5: URLs öffnen – Eingabe ist der Text aus Aktion 4`;
   return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
 Auslöser: ${trig}.
 Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
@@ -1416,6 +1431,7 @@ function autoWizard(id){
       <div class="step"><span class="n">2</span><button class="ghost" id="wOpen2">Kurzbefehle-App öffnen ↗</button></div>
       <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}<li>Optional, damit man es später erkennt: Aktion <b>„Kommentar“</b> davor setzen mit: <i>${esc(AUTONAME[id])} – ${esc(AUTOWHAT[id])}</i></li></ol></div>
     </div>
+    ${WE_FILTER(id)?`<details class="wefold"><summary>🗓️ Am Wochenende nicht öffnen</summary><div class="small" style="margin:6px 0 4px">Der Siri-Befehl enthält das schon. Bei manuell eingerichteten oder älteren Automationen so nachrüsten:</div>${WE_STEPS}</details>`:""}
     <div class="small muted" style="margin:8px 2px">Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div>
     <div class="menu" style="margin-top:10px">
       <div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
