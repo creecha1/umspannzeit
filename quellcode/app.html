@@ -253,6 +253,19 @@ body.has-cta main{padding-bottom:84px}
 .wk .wh b{font-size:22px;font-weight:800;letter-spacing:-.6px} .wk .wh span{font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7A8899}
 .wk .ws{font-size:12.5px;color:var(--muted);margin-top:2px}
 .wk .chart{height:58px;margin-top:10px}
+
+.fauto{margin-top:12px;padding:10px 11px;border:1.5px solid var(--accent2);border-radius:var(--rc);background:rgba(240,138,0,.07)}
+.fauto .go-start,.intro .go-start{width:100%;background:var(--accent2);color:#fff;border:0;font-weight:800;padding:12px;border-radius:var(--rb)}
+.trow.nudge{border-color:var(--accent2);background:rgba(240,138,0,.07);position:relative}
+.trow.nudge .x{background:none;border:0;color:var(--muted);font-size:14px;padding:4px 6px;margin-left:4px;width:auto}
+.intro .ikick{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:4px}
+.intro h3{font-size:22px;line-height:1.2;font-weight:800;margin:0 0 10px}
+.itl{position:relative;padding-left:4px}
+.it{display:flex;gap:12px;align-items:flex-start;padding:8px 0;position:relative}
+.it:not(:last-child):after{content:"";position:absolute;left:17px;top:44px;bottom:-6px;width:2px;background:var(--line)}
+.ii{flex:0 0 36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.it b{display:block;font-size:14px}.it small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}
+.okt{color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
@@ -976,17 +989,22 @@ function renderToday(){
     box.insertAdjacentHTML("beforeend",`<div class="card"><h2>💾 Backup fällig</h2><div class="small muted">${lastBk?"Letztes Backup vor "+Math.floor((Date.now()-lastBk)/864e5)+" Tagen.":"Noch kein Backup gemacht."} Deine Daten liegen nur auf diesem Gerät.</div><div style="margin-top:10px"><button class="ghost" id="bBk">Backup jetzt speichern</button></div></div>`);
     $("#bBk").onclick=doBackup;
   }
+  if(!S.firstRun && autoCoreCount()<2 && !(S.autoNudgeUntil&&Date.now()<S.autoNudgeUntil)){
+    box.insertAdjacentHTML("beforeend",`<div class="trow nudge" id="bNudge"><span class="ti">⚡</span><span class="tl">Automatik ${autoCoreCount()?"erst halb":"noch nicht"} eingerichtet<small>Arbeitsbeginn &amp; Feierabend automatisch erfassen</small></span><span class="go">›</span><button class="x" id="bNudgeX" aria-label="Später">✕</button></div>`);
+    $("#bNudge").onclick=ev=>{if(ev.target.id==="bNudgeX"){S.autoNudgeUntil=Date.now()+7*864e5;save();render();return}showIntro()};
+  }
   if(S.firstRun){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
       <h2>Ersteinrichtung</h2>
       ${standalone?"":`<div class="small" style="background:rgba(245,166,35,.12);border:1px solid var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>0. Aufs iPhone legen</b> – unten <b>Teilen</b> → <b>„Zum Home-Bildschirm“</b> → Schalter <b>„Als Web-App öffnen“ AUSSCHALTEN</b> → Hinzufügen.<br><span class="muted">Wichtig, sonst kommen die Zeiten aus den Automationen nicht in der App an.</span></div>`}
       <div class="small"><b>1. Zuhause</b> – nur nötig für die automatische Erkennung (du solltest dafür zuhause sein).</div>
-      <div style="margin-top:8px"><button class="${S.home?"ghost":"primary"}" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
+      <div style="margin-top:8px"><button class="ghost" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ziel anlegen (${S.sites.length} vorhanden)</button></div>
-      <div class="small" style="margin-top:12px"><b>3. Automationen</b> – optional, per Assistent in 2 Minuten.</div>
-      <div style="margin-top:8px"><button class="ghost" id="bFirstAuto">⚡ Automationen einrichten</button></div>
-      <div style="margin-top:12px"><button class="primary" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
+      <div class="fauto"><div class="small"><b>3. Automationen – das Herzstück</b></div>
+        <div class="small" style="margin-top:3px">Einsteigen = Arbeitsbeginn, Ankommen = Feierabend. Ganz ohne Tippen. ${autoCoreCount()} von 2 eingerichtet.</div>
+        <div style="margin-top:8px"><button class="go-start" id="bFirstAuto">⚡ Jetzt einrichten · ca. 1 min je Automation</button></div></div>
+      <div style="margin-top:12px"><button class="ghost" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
     $("#bFirstHome").onclick=setHome;
     $("#bFirstSite").onclick=()=>siteDialog(null);
     $("#bFirstAuto").onclick=()=>{setPage="auto";renderSettings();show("set")};
@@ -995,6 +1013,28 @@ function renderToday(){
 }
 setInterval(()=>{const el=$("#liveClock");const o=openEntry();if(el&&o)el.textContent=fmtMin((Date.now()-new Date(o.start))/60000);const ic=$("#idleClock");if(ic)ic.textContent=hm(new Date().toISOString())},15000);
 
+function autoCoreCount(){return ((autoDone("bt")||autoDone("weg"))?1:0)+(autoDone("heim")?1:0)}
+function showIntro(){
+  S.introSeen=true; save();
+  const ok=id=>autoDone(id)&&autoOn(id);
+  openSheet(`<div class="intro">
+    <div class="ikick">So arbeitet Umspannzeit</div>
+    <h3>Deine Zeit erfasst sich von allein.</h3>
+    <div class="small muted" style="margin:-4px 0 14px">Einmal einrichten – danach musst du die App im Alltag nicht mehr selbst öffnen. Das iPhone startet sie im richtigen Moment.</div>
+    <div class="itl">
+      <div class="it"><span class="ii">🚗</span><div><b>Du steigst ins Auto</b><small>Arbeitsbeginn wird gebucht, die App fragt nach dem Umspannwerk${ok("bt")||ok("weg")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
+      <div class="it"><span class="ii">📟</span><div><b>Du verlässt das UW</b><small>Erinnerung: Im Meldesystem abmelden</small></div></div>
+      <div class="it"><span class="ii">🏠</span><div><b>Du kommst zuhause an</b><small>Feierabend wird gebucht, dann „Zeit on top?“${ok("heim")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
+      <div class="it"><span class="ii">⏰</span><div><b>Sicherheitsnetz um ${S.morningAt} und ${S.eveningAt}</b><small>„Moin! Schon losgefahren?“ und „Schon zuhause?“ – falls mal etwas nicht ausgelöst hat</small></div></div>
+    </div>
+    <div class="small" style="margin:14px 0 4px">Eingerichtet wird das in der iPhone-App <b>Kurzbefehle</b> – mit Siri oder per Link, etwa <b>1 Minute pro Automation</b>. Der Assistent führt dich Schritt für Schritt.</div>
+    <button class="go-start" id="iGo" style="margin-top:10px">⚡ Automationen jetzt einrichten</button>
+    <button class="ghost" id="iLater" style="margin-top:8px">Erst mal umsehen</button>
+  </div>`,b=>{
+    b.querySelector("#iGo").onclick=()=>{closeSheet();setPage="auto";renderSettings();show("set");window.scrollTo(0,0)};
+    b.querySelector("#iLater").onclick=()=>{closeSheet();render()};
+  });
+}
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function inRange(from,to){return E.filter(e=>e.date>=from&&e.date<=to)}
@@ -1472,7 +1512,7 @@ function handleAction(){
 setPreset("month");
 render();
 if(S.home||S.sites.some(hasPos)) startGps();
-if(!handleAction()) setTimeout(()=>checkPrompts(false),600);
+if(!handleAction()){ if(S.firstRun&&!S.introSeen) setTimeout(showIntro,400); else setTimeout(()=>checkPrompts(false),600); }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();setTimeout(()=>checkPrompts(false),600)}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
