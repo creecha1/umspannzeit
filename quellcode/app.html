@@ -200,7 +200,7 @@ const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (B
 let S = load(LS_S, null);
 let E = load(LS_E, []);
 const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
-  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null};
+  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0};
 S={...DEF,...(S||{})}; save();
 
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -430,12 +430,13 @@ const sheetOpen=()=>$("#sheet").classList.contains("on");
 // Prüft, ob gerade eine Frage fällig ist. force = vom Kurzbefehl ausgelöst (ignoriert "später")
 function checkPrompts(force){
   if(sheetOpen()) return false;
+  const wd=new Date().getDay(); const weekend=(wd===0||wd===6)&&!+S.weekend;
   const today=ymd(new Date()), open=openEntry(), t=nowMin();
   const sn=k=>!force&&snoozed(k);
   if(open && open.date!==today && (Date.now()-new Date(open.start))>16*3600e3){ fixForgottenEnd(open); return true; }
   if(+S.remindAbm && open && !open.abgemeldet && t>=minOf(S.abmAt) && !sn("abm"+open.id)){ askAbmeldung(open.id,"tag",()=>setTimeout(()=>checkPrompts(force),300)); return true; }
-  if(+S.askEvening && open && t>=minOf(S.eveningAt) && !sn("eve"+today)){ askHome(open.id); return true; }
-  if(+S.askMorning && !open && !todayEntries().length && !(S.off||{})[today] && t>=minOf(S.morningAt) && t<12*60 && !sn("mor"+today)){ askLeft(); return true; }
+  if(+S.askEvening && open && !(weekend&&!open) && t>=minOf(S.eveningAt) && !sn("eve"+today)){ askHome(open.id); return true; }
+  if(+S.askMorning && !weekend && !open && !todayEntries().length && !(S.off||{})[today] && t>=minOf(S.morningAt) && t<12*60 && !sn("mor"+today)){ askLeft(); return true; }
   return false;
 }
 function askLeft(){
@@ -703,10 +704,12 @@ function renderSettings(){
         <div class="mi"><span class="ic">🛰️</span><span class="lb">Standort nutzen, wenn App offen<small>erkennt Ziel bei Ankunft & Verlassen</small></span>${sw("sAuto",+S.auto)}</div>
         <div class="mi"><span class="ic">⏱️</span><span class="lb">Automatischer Start nur<small>Schutz vor Fahrten am Abend/Wochenende</small></span></div>
         <div class="mi tight"><input type="time" id="sEarly" value="${S.early}"><span class="muted">bis</span><input type="time" id="sLate" value="${S.late}"></div>
+        <div class="mi"><span class="ic">📅</span><span class="lb">Auch am Wochenende<small>Automatik & Morgen-Abfrage auch Sa/So</small></span>${sw("sWe",+S.weekend)}</div>
       </div>`;
     box.innerHTML=html;
     box.querySelectorAll("[data-auto]").forEach(el=>el.onclick=()=>autoWizard(el.dataset.auto));
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
+    $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
   }
@@ -927,7 +930,7 @@ function handleAction(){
   const isAuto=["bt","weg","heim","auto"].includes(src);
   if(a==="start"){
     // Automatischer Start nur im Zeitfenster und wenn heute noch nichts erfasst ist
-    if(isAuto && (!timeInRange(t,S.early,S.late) || todayEntries().some(e=>e.end))){ if(!openEntry()) toast("Kein Arbeitsbeginn – außerhalb des Startfensters"); return true; }
+    if(isAuto && (!timeInRange(t,S.early,S.late) || ((t.getDay()===0||t.getDay()===6)&&!+S.weekend) || todayEntries().some(e=>e.end))){ if(!openEntry()) toast("Kein automatischer Start (Startfenster/Wochenende)"); return true; }
     if(isAuto && openEntry() && openEntry().date===ymd(t)){ return true; }  // z. B. Auto zwischendurch neu verbunden
     beginDay(t,src);
   }
