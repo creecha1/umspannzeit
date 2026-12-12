@@ -266,6 +266,14 @@ body.has-cta main{padding-bottom:84px}
 .ii{flex:0 0 36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
 .it b{display:block;font-size:14px}.it small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}
 .okt{color:var(--ok);font-weight:700}
+
+.stoprow{display:flex;gap:6px;align-items:center;margin-top:6px}.stoprow select{flex:1;min-width:0}.stoprow input[type=time]{width:108px;flex:0 0 108px}
+.stoprow .sX{width:38px;flex:0 0 38px;padding:8px 0}.stoprow .sB{flex:0 0 152px;text-align:center}
+.statTop{border-left:4px solid var(--accent2)}.stN{font-size:22px;font-weight:800;color:var(--navy);margin:4px 0 2px;line-height:1.2}
+.stRow{padding:9px 0;border-bottom:1px solid var(--line)}.stRow:last-of-type{border-bottom:0}
+.stH{display:flex;justify-content:space-between;gap:8px;font-size:14px}.stH span{color:var(--muted);font-size:13px;white-space:nowrap}
+.stBar{height:6px;background:var(--line);border-radius:3px;margin:5px 0 4px;overflow:hidden}.stBar i{display:block;height:100%;background:var(--navy);border-radius:3px}
+.stRow:first-child .stBar i{background:var(--accent2)}
 </style>
 </head>
 <body>
@@ -289,8 +297,10 @@ body.has-cta main{padding-bottom:84px}
 
 <!-- ===== VERLAUF ===== -->
 <section class="view" id="v-hist">
-  <div class="card"><h2>Verlauf</h2><div id="histList"></div></div>
-  <button class="ghost" id="btnAddManual">+ Tag manuell nachtragen</button>
+  <div class="seg" id="histSeg"><button data-h="days" class="on">Tage</button><button data-h="sites">📍 Standorte</button></div>
+  <div id="histDays"><div class="card"><h2>Verlauf</h2><div id="histList"></div></div>
+  <button class="ghost" id="btnAddManual">+ Tag manuell nachtragen</button></div>
+  <div id="histSites" style="display:none"></div>
 </section>
 
 <!-- ===== EXPORT ===== -->
@@ -345,7 +355,7 @@ const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (B
 let S = load(LS_S, null);
 let E = load(LS_E, []);
 const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
-  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0};
+  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0,multi:1,stats:1};
 S={...DEF,...(S||{})}; save();
 
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -373,7 +383,12 @@ function openEntry(){ return E.filter(e=>!e.end).sort((a,b)=>b.start.localeCompa
 function todayEntries(){ const t=ymd(new Date()); return E.filter(e=>e.date===t); }
 function sortE(){ E.sort((a,b)=>a.start.localeCompare(b.start)); }
 function timeInRange(now,a,b){const m=now.getHours()*60+now.getMinutes();const p=s=>{const[h,mi]=s.split(":").map(Number);return h*60+mi};return m>=p(a)&&m<=p(b)}
-const siteName=e=>e.site||"Ziel offen";
+// Mehrere Standorte pro Tag: e.stops=[{n,t}] (t = Ankunft/Wechsel), e.site = aktueller/letzter Standort
+const stopsOf=e=>(e.stops&&e.stops.length)?e.stops:(e.site?[{n:e.site,t:e.start}]:[]);
+const siteName=e=>{const st=stopsOf(e);return st.length>1?st.map(x=>x.n).join(" → "):(e.site||"Ziel offen")};
+// Zeit je Standort: vom Wechsel bis zum nächsten Wechsel bzw. Feierabend; on top anteilig
+function stopShares(e){const st=stopsOf(e);if(!e.end||!st.length)return[];const w=workMin(e)||0,f=w?totalMin(e)/w:1;
+  return st.map((x,i)=>{const a=i?new Date(x.t):new Date(e.start),b=i<st.length-1?new Date(st[i+1].t):new Date(e.end);return{n:x.n,min:Math.max(0,(b-a)/60000)*f}})}
 const hasPos=s=>s&&typeof s.lat==="number";
 function nearestSite(pos){let best=null;for(const s of S.sites){if(!hasPos(s))continue;const d=dist(pos,s);if(d<=SITE_RADIUS&&(!best||d<best.d))best={s,d}}return best&&best.s}
 function getPos(){return new Promise((res,rej)=>{if(lastPos&&Date.now()-lastPosT<60000)return res({...lastPos});if(!navigator.geolocation)return rej();navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),rej,{enableHighAccuracy:true,timeout:20000,maximumAge:60000})})}
@@ -411,7 +426,7 @@ function siteDialog(idx,after){
       const n=b.querySelector("#sdN").value.trim(); if(!n){toast("Name fehlt");return}
       if(S.sites.some((x,i)=>i!==idx&&x.n.toLowerCase()===n.toLowerCase())){toast("Name existiert schon");return}
       const ns={n,o:b.querySelector("#sdO").value.trim(),addr:b.querySelector("#sdA").value.trim(),...(pos||{})};
-      if(idx!=null){const old=S.sites[idx].n;S.sites[idx]=ns;if(old!==n){E.forEach(e=>{if(e.site===old)e.site=n});S.lastSites=S.lastSites.map(x=>x===old?n:x)}}
+      if(idx!=null){const old=S.sites[idx].n;S.sites[idx]=ns;if(old!==n){E.forEach(e=>{if(e.site===old)e.site=n;(e.stops||[]).forEach(x=>{if(x.n===old)x.n=n})});S.lastSites=S.lastSites.map(x=>x===old?n:x)}}
       else S.sites.push(ns);
       save();closeSheet();render();toast("Ziel gespeichert");after&&after(n);
     };
@@ -664,7 +679,7 @@ function beginDay(startTime,source){
   render(); show("today");
   askDestination(e.id);
 }
-function askDestination(id){
+function askDestination(id,mode){
   const e=E.find(x=>x.id===id); if(!e) return;
   const sites=S.sites.map(x=>({...x}));
   sites.forEach(s=>s._d=(lastPos&&hasPos(s))?dist(lastPos,s):null);
@@ -677,16 +692,16 @@ function askDestination(id){
   const sorted=sites.slice().sort((a,b)=>a.n.localeCompare(b.n,"de"));
   const row=s=>`<div class="site" data-n="${esc(s.n)}"><div><b>${esc(s.n)}</b><div class="small muted">${esc(s.o||"")}${hasPos(s)?"":" · ohne Position"}</div></div><div class="d">${s._d!=null?(s._d/1000).toFixed(0)+" km":""}</div></div>`;
   openSheet(`
-    <h3>Wohin fährst du heute?</h3>
-    <div class="small muted" style="margin:-6px 2px 8px">Arbeitsbeginn <b style="color:var(--text)">${hm(e.start)} Uhr</b> ist gespeichert.</div>
+    <h3>${mode==="add"?"Nächster Standort?":"Wohin fährst du heute?"}</h3>
+    <div class="small muted" style="margin:-6px 2px 8px">${mode==="add"?`Bisher: <b style="color:var(--text)">${esc(e.site||"")}</b>. Ab jetzt zählt die Zeit für den neuen Standort.`:`Arbeitsbeginn <b style="color:var(--text)">${hm(e.start)} Uhr</b> ist gespeichert.`}</div>
     ${sites.length>5?`<input id="siteSearch" placeholder="Ziel suchen…" autocomplete="off">`:""}
     <div class="list" id="siteList">
       ${!sites.length?`<div class="muted small" style="padding:8px 4px">Noch keine Ziele angelegt.</div>`:""}
       ${recent.length?`<div class="sec">Vorschlag</div>${recent.map(row).join("")}`:""}
       ${sorted.length?`<div class="sec">Alle Ziele</div>${sorted.map(row).join("")}`:""}
       <div class="site" data-n="__new"><div><b>+ Neues Ziel anlegen</b></div></div>
-      <div class="site" data-n="__later"><div><b class="muted">Später / wird vor Ort erkannt</b></div></div>
-      <div class="site" data-n="__private"><div><b class="muted">Keine Arbeitsfahrt – verwerfen</b></div></div>
+      ${mode==="add"?"":`<div class="site" data-n="__later"><div><b class="muted">Später / wird vor Ort erkannt</b></div></div>
+      <div class="site" data-n="__private"><div><b class="muted">Keine Arbeitsfahrt – verwerfen</b></div></div>`}
     </div>`,
   body=>{
     const ss=body.querySelector("#siteSearch");
@@ -695,16 +710,22 @@ function askDestination(id){
       const n=el.dataset.n;
       if(n==="__later"){closeSheet();return}
       if(n==="__private"){E=E.filter(x=>x.id!==id);save();closeSheet();render();toast("Verworfen");return}
-      if(n==="__new"){siteDialog(null,nn=>{if(nn)setSite(id,nn);else askDestination(id)});return}
-      setSite(id,n);
+      if(n==="__new"){siteDialog(null,nn=>{if(nn)setSite(id,nn,false,mode);else askDestination(id,mode)});return}
+      setSite(id,n,false,mode);
     });
   });
 }
-function setSite(id,n,auto){
+function setSite(id,n,auto,mode){
   const e=E.find(x=>x.id===id); if(!e)return;
-  e.site=n; S.lastSites=[n,...S.lastSites.filter(x=>x!==n)].slice(0,5);
+  const st=stopsOf(e).map(x=>({...x}));
+  if(mode==="add"&&st.length){
+    if(st[st.length-1].n===n){closeSheet();return}
+    if(e.abgemeldet) st[st.length-1].abm=e.abgemeldet;
+    st.push({n,t:new Date().toISOString()}); e.abgemeldet=null; e.atSite=false; e.reached=false;
+  } else if(st.length) st[st.length-1].n=n; else st.push({n,t:e.start});
+  e.stops=st.length>1?st:undefined; e.site=n; S.lastSites=[n,...S.lastSites.filter(x=>x!==n)].slice(0,5);
   save(); closeSheet(); render();
-  toast(auto?`Angekommen: ${n}`:`Ziel: ${n}`);
+  toast(mode==="add"?`${auto?"Angekommen – ":""}weiterer Standort: ${n}`:auto?`Angekommen: ${n}`:`Ziel: ${n}`);
   if(!auto && !e.end) setTimeout(()=>offerNav(n),250);
 }
 // Feierabend vom Vortag vergessen?
@@ -782,8 +803,11 @@ function onPos(p){
   const open=openEntry();
   // Ankunft an einem gespeicherten Ziel → Ziel automatisch eintragen
   const here=nearestSite(lastPos);
-  if(open && here && open.site!==here.n && (!open.site || !open.siteLocked)){ open.siteLocked=true; setSite(open.id,here.n,true); }
-  if(open && here && here.n===open.site && !open.atSite){ open.atSite=true; save(); }
+  if(open && here && open.site!==here.n){
+    if(open.site && open.reached && +S.multi) setSite(open.id,here.n,true,"add");          // schon an einem UW gewesen → nächster Standort
+    else if(!open.site || !open.siteLocked){ open.siteLocked=true; setSite(open.id,here.n,true); }
+  }
+  if(open && here && here.n===open.site && !open.atSite){ open.atSite=true; open.reached=true; save(); }
   if(open && open.atSite && !here){ open.atSite=false; save(); if(+S.remindAbm && !open.abgemeldet && !sheetOpen()) askAbmeldung(open.id,"verlassen"); }
   if(!S.home){ $("#gpsState").textContent=here?here.n:"GPS an"; $("#gpsState").className="chip ok"; return; }
   const d=dist(lastPos,S.home), home=d<=S.radius;
@@ -927,7 +951,7 @@ function renderToday(){
     hero.innerHTML=`<div class="st"><i class="on"></i>Arbeitstag läuft</div>
       <div class="tm"><span id="liveClock">${fmtMin(m)}</span><small>h</small></div>
       <div class="hs ${open.site?"":"open"}">${open.site?esc(open.site):"Ziel noch offen"}</div>
-      <div class="hm">seit ${hm(open.start)} Uhr${open.date!==ymd(now)?" ("+fmtD(open.date)+")":""}</div>
+      <div class="hm">seit ${hm(open.start)} Uhr${open.date!==ymd(now)?" ("+fmtD(open.date)+")":""}${stopsOf(open).length>1?`<br>${stopsOf(open).map((x,i)=>`${esc(x.n)} ${hm(i?x.t:open.start)}`).join(" → ")}`:""}</div>
       <div class="acts">
         ${+S.nav&&st?`<button class="hot" id="bNav"><b>🧭</b>Navigation</button>`:""}
         <button id="bChgSite" class="${open.site?"":"hot"}"><b>📍</b>${open.site?"Ziel ändern":"Ziel wählen"}</button>
@@ -936,6 +960,7 @@ function renderToday(){
     if(+S.remindAbm) rows+=open.abgemeldet
       ?`<div class="trow donerow"><span class="ti">✓</span><span class="tl">Im Meldesystem abgemeldet<small>bestätigt um ${hm(open.abgemeldet)} Uhr</small></span></div>`
       :`<div class="trow warnrow" id="bAbm"><span class="ti">📟</span><span class="tl">Im Meldesystem abgemeldet?<small>Tippen zum Bestätigen</small></span><span class="go">›</span></div>`;
+    if(+S.multi&&open.site) rows+=`<div class="trow" id="bAddStop"><span class="ti">➕</span><span class="tl">Weiter zum nächsten Standort?<small>z. B. zweites UW heute – kommt mit in die Auswertung</small></span><span class="go">›</span></div>`;
     if(st&&!hasPos(st)) rows+=`<div class="trow" id="bHere"><span class="ti">📍</span><span class="tl">Bin vor Ort – Position merken<small>dann erkennt die App „${esc(st.n)}“ automatisch</small></span><span class="go">›</span></div>`;
     cta.innerHTML=`<button class="go-end" id="bEnd">🏠 Feierabend – zuhause</button>`;
   } else {
@@ -965,6 +990,7 @@ function renderToday(){
     on("bEnd",()=>endWork(false));
     on("bAbm",()=>{open.abgemeldet=new Date().toISOString();save();render();toast("Abmeldung bestätigt")});
     on("bChgSite",()=>askDestination(open.id));
+    on("bAddStop",()=>askDestination(open.id,"add"));
     on("bNav",()=>{ if(!S.navApp) chooseNavApp(()=>startNav(st)); else startNav(st); });
     on("bEditOpen",()=>editEntry(open.id));
     on("bHere",()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{if(S.home&&dist(p,S.home)<1000){toast("Du bist noch zuhause – bitte vor Ort speichern",3500);return}Object.assign(st,p);save();render();toast("Position gemerkt – ab jetzt automatisch erkannt")}).catch(()=>toast("Standort nicht verfügbar"))});
@@ -1050,7 +1076,32 @@ function renderWeek(){
   $("#weekChart").innerHTML=vals.map(v=>`<div style="height:${(v.w+v.x)/mx*100}%;background:${v.w+v.x?`linear-gradient(to top,var(--navy,var(--accent2)) ${(v.w/(v.w+v.x))*100}%,var(--accent2) 0)`:"var(--line)"}" title="${fmtMin(v.w+v.x)}"></div>`).join("");
   $("#weekChartL").innerHTML=days.map(d=>`<span>${WD[d.getDay()]}</span>`).join("");
 }
+let histTab="days",statP="year";
+document.querySelectorAll("#histSeg button").forEach(x=>x.onclick=()=>{histTab=x.dataset.h;renderHist()});
+function renderStats(){
+  const now=new Date(),y=now.getFullYear();
+  const P={month:["Monat",`${y}-${pad(now.getMonth()+1)}-01`],year:["Jahr",`${y}-01-01`],all:["Alles","0000-01-01"]};
+  const list=E.filter(e=>e.end&&e.date>=P[statP][1]);
+  const by={};let open=0;
+  list.forEach(e=>{if(!e.site){open++;return}const seen=new Set();stopShares(e).forEach(x=>{const o=by[x.n]=by[x.n]||{n:x.n,days:0,visits:0,min:0,last:""};o.visits++;o.min+=x.min;if(!seen.has(x.n)){seen.add(x.n);o.days++}if(e.date>o.last)o.last=e.date})});
+  const arr=Object.values(by).sort((a,b)=>b.days-a.days||b.min-a.min);
+  const days=new Set(list.map(e=>e.date)).size, mx=Math.max(1,...arr.map(a=>a.days)), multiDays=list.filter(e=>stopsOf(e).length>1).length;
+  const top=arr[0];
+  $("#histSites").innerHTML=`<div class="seg">${Object.entries(P).map(([k,v])=>`<button data-sp="${k}" class="${k===statP?"on":""}">${k==="month"?"Dieser Monat":k==="year"?"Dieses Jahr":"Alles"}</button>`).join("")}</div>
+    ${!arr.length?`<div class="card"><div class="muted">Noch keine abgeschlossenen Tage in diesem Zeitraum.</div></div>`:`
+    <div class="card statTop"><div class="sec" style="margin:0">Am häufigsten</div><div class="stN">${esc(top.n)}</div>
+      <div class="small muted">${top.days} von ${days} ${days===1?"Tag":"Tagen"} · ${fmtMin(Math.round(top.min))} h${multiDays?` · ${multiDays} ${multiDays===1?"Tag":"Tage"} mit mehreren Standorten`:""}</div></div>
+    <div class="card"><h2>Alle Standorte <span class="small muted" style="font-weight:500">(${arr.length})</span></h2>
+      ${arr.map((a,i)=>`<div class="stRow"><div class="stH"><b>${i+1}. ${esc(a.n)}</b><span>${a.days} ${a.days===1?"Tag":"Tage"}</span></div><div class="stBar"><i style="width:${Math.max(4,a.days/mx*100)}%"></i></div><div class="small muted">${fmtMin(Math.round(a.min))} h${a.visits>a.days?` · ${a.visits} Besuche`:""} · zuletzt ${fmtD(a.last)}</div></div>`).join("")}
+      ${open?`<div class="small muted" style="margin-top:8px">${open} ${open===1?"Tag":"Tage"} ohne Ziel nicht mitgezählt.</div>`:""}
+      <div class="small muted" style="margin-top:8px">Zeit je Standort: bei mehreren Standorten am Tag anteilig ab dem Wechsel.</div></div>`}`;
+  $("#histSites").querySelectorAll(".seg button").forEach(x=>x.onclick=()=>{statP=x.dataset.sp;renderStats()});
+}
 function renderHist(){
+  const showS=+S.stats; $("#histSeg").style.display=showS?"":"none"; if(!showS) histTab="days";
+  $("#histSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.h===histTab));
+  $("#histDays").style.display=histTab==="days"?"":"none"; $("#histSites").style.display=histTab==="sites"?"":"none";
+  if(histTab==="sites") renderStats();
   const list=[...E].sort((a,b)=>b.start.localeCompare(a.start));
   if(!list.length){$("#histList").innerHTML=`<div class="muted">Noch keine Einträge.</div>`;return}
   let html="",curM="",curW="";
@@ -1061,7 +1112,7 @@ function renderHist(){
     const wk="KW "+isoWeek(d);
     if(wk!==curW){curW=wk;const ws=weekStart(d),we=new Date(ws);we.setDate(we.getDate()+6);const s=sums(inRange(ymd(ws),ymd(we)));html+=`<div class="small muted" style="margin:8px 4px 0">${wk} · ${fmtMin(s.t)} h</div>`}
     html+=`<div class="day" data-id="${e.id}"><div class="dt"><b>${pad(d.getDate())}</b><span>${WD[d.getDay()]}</span></div>
-      <div><div><b>${e.site?esc(e.site):`<span style="color:var(--warn)">Ziel offen</span>`}</b></div><div class="small muted">${hm(e.start)} – ${e.end?hm(e.end):"läuft"}${e.abgemeldet?" · ✓ abgemeldet":""}</div></div>
+      <div><div><b>${e.site?esc(siteName(e)):`<span style="color:var(--warn)">Ziel offen</span>`}</b></div><div class="small muted">${hm(e.start)} – ${e.end?hm(e.end):"läuft"}${e.abgemeldet?" · ✓ abgemeldet":""}</div></div>
       <div class="tot">${e.end?fmtMin(totalMin(e)):"…"}${e.extra?`<small>+${fmtMin(e.extra)}</small>`:""}</div></div>`;
   }
   $("#histList").innerHTML=html;
@@ -1071,17 +1122,29 @@ function toLocalInput(iso){const d=new Date(iso);return `${ymd(d)}T${pad(d.getHo
 function editEntry(id){
   const e=E.find(x=>x.id===id); if(!e)return;
   openSheet(`<h3>Eintrag bearbeiten</h3>
-    <label>Ziel</label><select id="eSite"><option value="" ${e.site?"":"selected"}>– Ziel offen –</option>${S.sites.map(s=>`<option ${s.n===e.site?"selected":""}>${esc(s.n)}</option>`).join("")}${S.sites.some(s=>s.n===e.site)?"":`<option selected>${esc(e.site)}</option>`}</select>
+    <label>${stopsOf(e).length>1?"Standorte":"Ziel"}</label><div id="eStops"></div>
+    ${+S.multi||stopsOf(e).length>1?`<button class="ghost" id="eAddStop" style="margin-top:6px">+ Weiteren Standort an diesem Tag</button>`:""}
     <label>Arbeitsbeginn</label><input type="datetime-local" id="eStart" value="${toLocalInput(e.start)}">
     <label>Feierabend</label><input type="datetime-local" id="eEnd" value="${e.end?toLocalInput(e.end):""}">
     <label>On top (Minuten)</label><input type="number" id="eExtra" min="0" step="5" value="${e.extra||0}">
     <div class="grid2" style="margin-top:14px"><button class="danger" id="eDel">Löschen</button><button class="primary" id="eSave">Speichern</button></div>`,
   b=>{
+    const opts=v=>`<option value="">– Ziel offen –</option>${S.sites.map(x=>`<option ${x.n===v?"selected":""}>${esc(x.n)}</option>`).join("")}${v&&!S.sites.some(x=>x.n===v)?`<option selected>${esc(v)}</option>`:""}`;
+    let rowsS=stopsOf(e).map((x,i)=>({n:x.n,t:i?hm(x.t):""})); if(!rowsS.length) rowsS=[{n:"",t:""}];
+    const draw=()=>{b.querySelector("#eStops").innerHTML=rowsS.map((r,i)=>`<div class="stoprow" data-i="${i}"><select ${i?"":'id="eSite"'} class="sN">${opts(r.n)}</select>${i?`<input type="time" class="sT" value="${r.t}"><button class="ghost sX" aria-label="Entfernen">✕</button>`:`<span class="small muted sB">ab Beginn</span>`}</div>`).join("");
+      b.querySelectorAll(".stoprow").forEach(el=>{const i=+el.dataset.i;el.querySelector(".sN").onchange=ev=>rowsS[i].n=ev.target.value;const t=el.querySelector(".sT");if(t)t.onchange=ev=>rowsS[i].t=ev.target.value;const x=el.querySelector(".sX");if(x)x.onclick=()=>{rowsS.splice(i,1);draw()}})};
+    draw();
+    const ad=b.querySelector("#eAddStop"); if(ad) ad.onclick=()=>{rowsS.push({n:"",t:"12:00"});draw()};
     b.querySelector("#eSave").onclick=()=>{
       const s=b.querySelector("#eStart").value,en=b.querySelector("#eEnd").value;
       if(!s){toast("Beginn fehlt");return}
       const sd=new Date(s); if(en&&new Date(en)<=sd){toast("Ende liegt vor Beginn");return}
-      e.site=b.querySelector("#eSite").value||null;e.start=sd.toISOString();e.date=ymd(sd);e.end=en?new Date(en).toISOString():null;
+      const sdT=sd.toISOString(); const enD=en?new Date(en):null;
+      let stp=rowsS.filter(r=>r.n).map((r,i)=>{if(!r.t||rowsS.indexOf(r)===0)return{n:r.n,t:sdT};const d=new Date(sd);const[h,m]=r.t.split(":").map(Number);d.setHours(h,m,0,0);if(d<sd)d.setDate(d.getDate()+1);return{n:r.n,t:d.toISOString()}});
+      if(stp.some(x=>x.t<sdT||(enD&&new Date(x.t)>enD))){toast("Standort-Uhrzeit liegt außerhalb des Arbeitstags");return}
+      stp.sort((a,c)=>a.t.localeCompare(c.t)); if(stp.length) stp[0].t=sdT;
+      stp=stp.filter((x,i)=>!i||x.n!==stp[i-1].n);
+      e.stops=stp.length>1?stp:undefined; e.site=stp.length?stp[stp.length-1].n:null; e.start=sdT;e.date=ymd(sd);e.end=en?new Date(en).toISOString():null;
       e.extra=Math.max(0,+b.querySelector("#eExtra").value||0); if(e.extra) e.extraDone=true;
       sortE();save();closeSheet();render();toast("Gespeichert");
     };
@@ -1138,6 +1201,7 @@ function renderSettings(){
       <div class="mgroup">Orte</div>
       <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
       <div class="mgroup">Allgemein</div>
+      <div class="menu">${mi("extra","🧩","Zusatzfunktionen",[+S.multi&&"Standorte",+S.stats&&"Statistik"].filter(Boolean).join(" · ")||"aus")}</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
       <div class="menu">${mi("fb","🐞","Feedback & Tests","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
@@ -1174,6 +1238,14 @@ function renderSettings(){
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
+  }
+  else if(setPage==="extra"){
+    box.innerHTML=subHead("Zusatzfunktionen")+`
+      <p class="small muted" style="margin:0 2px 10px">Alles freiwillig – wer nur Arbeitszeit erfassen will, schaltet es einfach aus.</p>
+      <div class="menu"><div class="mi"><span class="ic">➕</span><span class="lb">Mehrere Standorte pro Tag<small>Knopf „Weiter zum nächsten Standort?“ auf Heute. Fährst du ein zweites UW an, wird es mit Uhrzeit festgehalten und kommt in Verlauf, PDF und CSV.</small></span>${sw("sMulti",+S.multi)}</div></div>
+      <div class="menu"><div class="mi"><span class="ic">📍</span><span class="lb">Standort-Statistik<small>Reiter „Standorte“ im Verlauf: wo du am häufigsten bist – pro Monat, Jahr oder gesamt.</small></span>${sw("sStats",+S.stats)}</div></div>`;
+    $("#sMulti").onchange=ev=>{S.multi=ev.target.checked?1:0;save();render();toast("Gespeichert")};
+    $("#sStats").onchange=ev=>{S.stats=ev.target.checked?1:0;save();render();toast("Gespeichert")};
   }
   else if(setPage==="rem"){
     box.innerHTML=subHead("Erinnerungen")+`
@@ -1452,12 +1524,14 @@ function makePdf(){
     margin:{left:14,right:14}
   });
   // Auswertung nach Einsatzort
-  const by={};list.forEach(e=>{const k=siteName(e);by[k]=by[k]||{c:0,t:0};by[k].c++;by[k].t+=totalMin(e)});
-  const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>[k,String(v.c),fmtMin(v.t)+" h"]);
+  const by={};list.forEach(e=>{if(!e.site){const k="Ziel offen";by[k]=by[k]||{c:0,t:0};by[k].c++;by[k].t+=totalMin(e)||0;return}stopShares(e).forEach(x=>{by[x.n]=by[x.n]||{c:0,t:0};by[x.n].c++;by[x.n].t+=x.min})});
+  const rows=Object.entries(by).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>[k,String(v.c),fmtMin(Math.round(v.t))+" h"]);
+  const anyMulti=list.some(e=>stopsOf(e).length>1);
   if(rows.length){
     let y=doc.lastAutoTable.finalY+10; if(y>250){doc.addPage();y=20}
     doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...DARK);doc.text("Auswertung nach Einsatzort",14,y);
     doc.autoTable({startY:y+3,head:[["Einsatzort","Einsätze","Gesamtzeit"]],body:rows,theme:"grid",styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:DARK},columnStyles:{1:{halign:"center"},2:{halign:"right"}},margin:{left:14,right:W/2}});
+    if(anyMulti){doc.setFontSize(7.5);doc.setTextColor(...GREY);doc.text("Tage mit mehreren Standorten: Zeit anteilig ab dem jeweiligen Wechsel zugeordnet.",14,doc.lastAutoTable.finalY+5)}
   }
   // Unterschrift
   let y=doc.lastAutoTable.finalY+22; if(y>270){doc.addPage();y=30}
@@ -1476,8 +1550,8 @@ $("#btnPdf").onclick=makePdf;
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $("#btnCsv").onclick=()=>{
   const from=$("#exFrom").value,to=$("#exTo").value;
-  const rows=[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer (h:mm)","On top (h:mm)","Gesamt (h:mm)"]];
-  inRange(from,to).filter(e=>e.end).forEach(e=>rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e))]));
+  const rows=[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer (h:mm)","On top (h:mm)","Gesamt (h:mm)","Standortwechsel"]];
+  inRange(from,to).filter(e=>e.end).forEach(e=>{const st=stopsOf(e);rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e)),st.length>1?st.map((x,i)=>`${x.n} ab ${hm(i?x.t:e.start)}`).join(" | "):""])});
   download(`Arbeitszeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
 };
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
