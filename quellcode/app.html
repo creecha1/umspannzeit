@@ -55,7 +55,7 @@ nav button.on{color:var(--accent)}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;background:var(--panel);border-radius:22px 22px 0 0;z-index:11;display:none;flex-direction:column;padding:10px 14px calc(14px + var(--safe-b));max-width:720px;margin:0 auto}
 .sheet.on,.sheet-bg.on{display:flex}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
-.sheet h3{margin:4px 2px 10px;font-size:19px}
+.sheet h3{margin:4px 40px 10px 2px;font-size:19px}
 .list{overflow:auto;-webkit-overflow-scrolling:touch}
 .site{display:flex;justify-content:space-between;align-items:center;padding:14px 12px;border-radius:12px;background:var(--panel2);margin:6px 0;cursor:pointer}
 .site:active{background:#26364a}
@@ -97,7 +97,9 @@ ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
 .mi .lb small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:1px}
 .mi .vl{color:var(--muted);font-size:14px;text-align:right}
 .mi .cv{color:var(--muted);font-size:22px;line-height:1}
-.back{color:var(--accent);font-weight:600;padding:6px 2px;cursor:pointer;display:inline-block}
+.back{color:var(--accent);font-weight:600;font-size:17px;padding:10px 14px 10px 8px;margin:-4px 0 2px -8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:10px}
+.back:active{background:rgba(59,167,255,.12)}
+.sheet .xbtn{position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:17px;border:0;background:var(--line);color:var(--text,#e8eef4);font-size:18px;line-height:34px;padding:0;cursor:pointer;z-index:2}
 .ptitle{font-size:26px;margin:4px 2px 10px}
 .center{text-align:center}
 .step{display:flex;gap:12px;align-items:center;margin:10px 0}
@@ -191,7 +193,7 @@ input:disabled{opacity:.4}
 </nav>
 
 <div class="sheet-bg" id="sheetBg"></div>
-<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody" style="display:flex;flex-direction:column;min-height:0"></div></div>
+<div class="sheet" id="sheet"><div class="grab"></div><button class="xbtn" id="sheetX" aria-label="Schließen">✕</button><div id="sheetBody" style="display:flex;flex-direction:column;min-height:0"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>/*__JSPDF__*/</script>
@@ -244,9 +246,17 @@ function getPos(){return new Promise((res,rej)=>{if(lastPos&&Date.now()-lastPosT
 function typicalEnd(e){const l=E.filter(x=>x.end).slice(-20).map(x=>workMin(x)).sort((a,b)=>a-b);const med=l.length?l[Math.floor(l.length/2)]:540;return new Date(new Date(e.start).getTime()+med*60000)}
 
 /* ================= Sheet ================= */
-function openSheet(html,onMount){ $("#sheetBody").innerHTML=html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); onMount&&onMount($("#sheetBody")); }
+function openSheet(html,onMount){ ensureHist(); $("#sheetBody").innerHTML=html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); onMount&&onMount($("#sheetBody")); }
 function closeSheet(){ $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); }
-$("#sheetBg").onclick=closeSheet;
+$("#sheetBg").onclick=closeSheet; $("#sheetX").onclick=closeSheet;
+function ensureHist(){ try{ if(!(history.state&&history.state.inner)) history.pushState({inner:1},""); }catch(e){} }
+const curView=()=>{const v=document.querySelector(".view.on");return v?v.id.slice(2):"today"};
+window.addEventListener("popstate",()=>{
+  if($("#sheet").classList.contains("on")) closeSheet();
+  else if(curView()==="set"&&setPage!=="root"){setPage="root";renderSettings();window.scrollTo(0,0)}
+  else if(curView()!=="today") show("today");
+  if($("#sheet").classList.contains("on")||curView()!=="today"||(curView()==="set"&&setPage!=="root")) ensureHist();
+});
 
 /* ================= Ziele verwalten ================= */
 function siteDialog(idx,after){
@@ -705,7 +715,7 @@ const sw=(id,on)=>`<label class="sw"><input type="checkbox" id="${id}" ${on?"che
 function subHead(title){return `<div class="back" id="setBack">‹ Einstellungen</div><h2 class="ptitle">${title}</h2>`}
 
 function renderSettings(){
-  const box=$("#setRoot"); if(!box) return;
+  const box=$("#setRoot"); if(!box) return; if(setPage!=="root") ensureHist();
   const nAuto=AUTOS.filter(a=>a.kind==="auto"&&autoDone(a.id)&&autoOn(a.id)).length, totAuto=AUTOS.filter(a=>a.kind==="auto").length;
   const nRem=[S.askMorning,S.askEvening,S.remindAbm].filter(x=>+x).length;
   if(setPage==="root"){
@@ -983,7 +993,7 @@ $("#btnCsv").onclick=()=>{
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
 
 /* ================= Navigation & Start ================= */
-function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
+function show(v){if(v!=="today")ensureHist();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="set"){setPage="root";renderSettings()}show(b.dataset.v)});
 
 function handleAction(){
