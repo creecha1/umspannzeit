@@ -107,6 +107,11 @@ ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
 .step .n{width:28px;height:28px;border-radius:50%;background:var(--accent2);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .wsteps{margin:0;padding-left:18px;font-size:15px;line-height:1.5}
 .wsteps li{margin:4px 0}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;margin:4px 0 12px}
+.seg button{background:none;padding:9px;font-size:14px;color:var(--muted);border-radius:10px}
+.seg button.on{background:var(--accent2);color:#fff}
+.siri{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(59,167,255,.14));border:1px solid rgba(124,92,255,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:6px;word-break:break-word}
+.siricard{border-color:rgba(124,92,255,.5);background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(59,167,255,.08))}
 .okbox{background:#173a2c;color:var(--ok);border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:8px}
 details summary{cursor:pointer;margin:6px 0}
 a{color:var(--accent)}
@@ -694,7 +699,14 @@ function renderSettings(){
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
-    let html=subHead("Automationen")+`<p class="small muted">Tippe auf einen Eintrag – du wirst Schritt für Schritt durch die Einrichtung in der Kurzbefehle-App geführt. Sobald eine Automation das erste Mal auslöst, zeigt die App <span class="chip ok">✓ aktiv</span>.</p>`;
+    let html=subHead("Automationen")+`
+      <div class="card siricard">
+        <div class="mid">✨ Alles mit einem Siri-Auftrag</div>
+        <div class="small muted" style="margin:4px 0 10px">Richtet die 4 wichtigsten Automationen auf einmal ein (Auto, Ankunft, ${S.morningAt} und ${S.eveningAt}). Ab iOS 27 mit Apple Intelligence.</div>
+        <div class="grid2"><button class="primary" id="sAll">📋 Auftrag kopieren</button><button class="ghost" id="sOpen">Kurzbefehle ↗</button></div>
+        <div class="small muted" style="margin-top:8px">In Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen und senden.</div>
+      </div>
+      <p class="small muted">Oder einzeln: Eintrag antippen, mit Siri oder manuell. Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>.</p>`;
     let g="";
     AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
       html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
@@ -708,6 +720,8 @@ function renderSettings(){
       </div>`;
     box.innerHTML=html;
     box.querySelectorAll("[data-auto]").forEach(el=>el.onclick=()=>autoWizard(el.dataset.auto));
+    $("#sAll").onclick=ev=>copyText(siriAll(),ev.currentTarget,"✓ Kopiert");
+    $("#sOpen").onclick=()=>{location.href="shortcuts://"};
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
@@ -789,31 +803,61 @@ function renderSettings(){
   const bk=$("#setBack"); if(bk) bk.onclick=()=>openSet("root");
 }
 
+// Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
+function siriPrompt(id){
+  const u=BASE()+AUTOS.find(x=>x.id===id).url;
+  const run="Führe sie sofort aus, ohne vorher nachzufragen und ohne Benachrichtigung. Einzige Aktion: „URL öffnen“ mit dieser Adresse: "+u;
+  return {
+    bt:  `Erstelle eine Automation: Wenn sich mein iPhone per Bluetooth mit meinem Auto verbindet. ${run}`,
+    weg: `Erstelle eine Automation: Wenn ich zwischen 04:00 und 10:00 Uhr mein Zuhause verlasse. ${run}`,
+    heim:`Erstelle eine Automation: Wenn ich zuhause ankomme. ${run}`,
+    z1:  `Erstelle eine Automation: Jeden Montag bis Freitag um ${S.morningAt} Uhr. ${run}`,
+    z2:  `Erstelle eine Automation: Jeden Montag bis Freitag um ${S.eveningAt} Uhr. ${run}`,
+    widget:`Erstelle einen Kurzbefehl mit dem Namen „Losfahren“. Einzige Aktion: „URL öffnen“ mit dieser Adresse: ${u}`
+  }[id];
+}
+function siriAll(){
+  const ids=["bt","heim","z1","z2"];
+  return "Erstelle bitte diese vier Automationen. Alle sollen sofort ausgeführt werden, ohne Nachfrage und ohne Benachrichtigung, und jeweils nur die Aktion „URL öffnen“ enthalten:\n"+
+    ids.map((id,i)=>{const u=BASE()+AUTOS.find(x=>x.id===id).url;return `${i+1}. ${{bt:"Wenn sich mein iPhone per Bluetooth mit meinem Auto verbindet",heim:"Wenn ich zuhause ankomme",z1:`Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Montag bis Freitag um ${S.eveningAt} Uhr`}[id]}: URL öffnen ${u}`}).join("\n");
+}
+function copyText(txt,btn,label){
+  const ok=()=>{btn.textContent=label||"✓ Kopiert";btn.classList.remove("primary");btn.classList.add("okb")};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(()=>prompt("Kopieren:",txt));
+  else prompt("Kopieren:",txt);
+}
 function autoWizard(id){
   const a=AUTOS.find(x=>x.id===id); const url=BASE()+a.url; const steps=val(a.steps);
-  const seen=autoSeen(id);
+  const seen=autoSeen(id); const sp=siriPrompt(id);
   openSheet(`<div class="list">
     <h3>${a.ic} ${val(a.t)}</h3>
     <div class="small muted" style="margin:-6px 2px 12px">${a.d}</div>
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
-    <div class="step"><span class="n">1</span><button class="primary" id="wCopy">📋 Link kopieren</button></div>
-    <div class="step"><span class="n">2</span><button class="ghost" id="wOpen">Kurzbefehle-App öffnen ↗</button></div>
-    <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>
-    <div class="step"><span class="n">4</span><div class="small muted">Fertig! Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div></div>
-    <div class="menu" style="margin-top:14px">
+    <div class="seg"><button class="on" data-m="siri">✨ Mit Siri</button><button data-m="man">Manuell</button></div>
+    <div id="mSiri">
+      <div class="siri">${esc(sp)}</div>
+      <div class="step"><span class="n">1</span><button class="primary" id="wSiri">📋 Siri-Auftrag kopieren</button></div>
+      <div class="step"><span class="n">2</span><button class="ghost" id="wOpen1">Kurzbefehle-App öffnen ↗</button></div>
+      <div class="step top"><span class="n">3</span><div class="small">Bei <b>„Beschreibe einen Kurzbefehl“</b> bzw. „Wie kann ich helfen?“ ins Feld tippen → <b>Einsetzen</b> → senden. Ergebnis kurz prüfen → <b>Fertig</b>.</div></div>
+      <div class="small muted" style="margin:6px 2px">Benötigt iOS 27 mit Apple Intelligence. Klappt es nicht oder fehlt der Auslöser, nutze „Manuell“.</div>
+    </div>
+    <div id="mMan" style="display:none">
+      <div class="step"><span class="n">1</span><button class="primary" id="wCopy">📋 Link kopieren</button></div>
+      <div class="step"><span class="n">2</span><button class="ghost" id="wOpen2">Kurzbefehle-App öffnen ↗</button></div>
+      <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+    </div>
+    <div class="small muted" style="margin:8px 2px">Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div>
+    <div class="menu" style="margin-top:10px">
       <div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
       ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}
     </div>
     <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details>
   </div>`,
   b=>{
-    b.querySelector("#wCopy").onclick=ev=>{
-      const btn=ev.currentTarget;
-      const ok=()=>{btn.textContent="✓ Kopiert – jetzt Schritt 2";btn.classList.remove("primary");btn.classList.add("okb")};
-      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok).catch(()=>{prompt("Link kopieren:",url)});
-      else prompt("Link kopieren:",url);
-    };
-    b.querySelector("#wOpen").onclick=()=>{location.href="shortcuts://"};
+    b.querySelectorAll(".seg button").forEach(x=>x.onclick=()=>{b.querySelectorAll(".seg button").forEach(y=>y.classList.toggle("on",y===x));b.querySelector("#mSiri").style.display=x.dataset.m==="siri"?"":"none";b.querySelector("#mMan").style.display=x.dataset.m==="man"?"":"none"});
+    b.querySelector("#wSiri").onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert – jetzt Schritt 2");
+    b.querySelector("#wCopy").onclick=ev=>copyText(url,ev.currentTarget,"✓ Kopiert – jetzt Schritt 2");
+    b.querySelector("#wOpen1").onclick=b.querySelector("#wOpen2").onclick=()=>{location.href="shortcuts://"};
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
   });
