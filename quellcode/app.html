@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1720">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Arbeitszeit">
+<meta name="apple-mobile-web-app-title" content="Umspannzeit">
+<meta name="application-name" content="Umspannzeit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon-512.png">
-<title>Arbeitszeit UW</title>
+<title>Umspannzeit</title>
 <style>
 :root{
   --bg:#0f1720; --panel:#17212c; --panel2:#1e2a37; --line:#2a3847;
@@ -136,7 +137,7 @@ input:disabled{opacity:.4}
 </head>
 <body>
 <header>
-  <div class="hl"><img id="hLogo" alt="" style="display:none"><div><h1 id="hTitle">Arbeitszeit</h1><div class="sub" id="hSub"></div></div></div>
+  <div class="hl"><img id="hLogo" alt="" style="display:none"><div><h1 id="hTitle">Umspannzeit</h1><div class="sub" id="hSub"></div></div></div>
   <div id="gpsState" class="chip">GPS aus</div>
 </header>
 
@@ -778,8 +779,8 @@ function pickLogo(){
 /* ================= Rendering ================= */
 function render(){
   const now=new Date();
-  $("#hSub").textContent=`${WDL[now.getDay()]}, ${pad(now.getDate())}. ${MON[now.getMonth()]} ${now.getFullYear()}`;
-  $("#hTitle").textContent=S.name?("Hallo "+S.name.split(" ")[0]):"Arbeitszeit"; renderLogo();
+  $("#hSub").textContent=`${S.name?"Moin "+S.name.split(" ")[0]+" · ":""}${WDL[now.getDay()]}, ${pad(now.getDate())}. ${MON[now.getMonth()]} ${now.getFullYear()}`;
+  $("#hTitle").textContent="Umspannzeit"; renderLogo();
   renderToday(); renderWeek(); renderHist(); renderExportSum(); renderSettings();
 }
 function renderToday(){
@@ -1077,8 +1078,8 @@ function renderSettings(){
 }
 
 // Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
-const AUTONAME={bt:"Arbeitszeit – Arbeitsbeginn (Auto verbindet)",weg:"Arbeitszeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Arbeitszeit – Feierabend (Zuhause angekommen)",z1:"Arbeitszeit – Abfrage morgens",z2:"Arbeitszeit – Abfrage nachmittags",widget:"Losfahren"};
-const AUTOWHAT={bt:"Startet in der Arbeitszeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Arbeitszeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Arbeitszeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Arbeitszeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Arbeitszeit-App mit der Frage: Schon zuhause? und erinnert an das Meldesystem.",widget:"Startet in der Arbeitszeit-App den Arbeitstag."};
+const AUTONAME={bt:"Umspannzeit – Arbeitsbeginn (Auto verbindet)",weg:"Umspannzeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Umspannzeit – Feierabend (Zuhause angekommen)",z1:"Umspannzeit – Abfrage morgens",z2:"Umspannzeit – Abfrage nachmittags",widget:"Losfahren"};
+const AUTOWHAT={bt:"Startet in der Umspannzeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Umspannzeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Umspannzeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Umspannzeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Umspannzeit-App mit der Frage: Schon zuhause? und erinnert an das Meldesystem.",widget:"Startet in der Umspannzeit-App den Arbeitstag."};
 function siriPrompt(id){
   const u=BASE()+AUTOS.find(x=>x.id===id).url;
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.eveningAt} Uhr`}[id];
@@ -1169,7 +1170,7 @@ function resetAll(){
     };
   });
 }
-function doBackup(){S.lastBackup=new Date().toISOString();save();setTimeout(render,300);download(`Arbeitszeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
+function doBackup(){S.lastBackup=new Date().toISOString();save();setTimeout(render,300);download(`Umspannzeit_Backup_${ymd(new Date())}.json`,JSON.stringify({v:1,settings:S,entries:E},null,1),"application/json")}
 function setHome(){
   if(!navigator.geolocation){toast("Standort nicht verfügbar");return}
   toast("Standort wird ermittelt…",4000);
@@ -1245,7 +1246,7 @@ function makePdf(){
   doc.setDrawColor(...GREY);doc.line(14,y,84,y);doc.line(W-84,y,W-14,y);
   doc.setFontSize(8);doc.setTextColor(...GREY);doc.text("Datum, Unterschrift Mitarbeiter",14,y+4);doc.text("Datum, Unterschrift Vorgesetzter",W-84,y+4);
   // Seitenzahlen
-  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(`Seite ${i} von ${pc}`,W-14,290,{align:"right"});doc.text("Dauer = Arbeitsbeginn (Abfahrt) bis Feierabend (Ankunft zuhause)",14,290)}
+  const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(`Seite ${i} von ${pc}`,W-14,290,{align:"right"});doc.text("Dauer = Arbeitsbeginn (Abfahrt) bis Feierabend (Ankunft zuhause)",14,290);doc.text("erstellt mit Umspannzeit",W/2,290,{align:"center"})}
   const fn=`Arbeitszeit_${from}_bis_${to}.pdf`;
   // iOS-Homescreen-App: Teilen-Dialog, sonst Download
   const blob=doc.output("blob");const file=new File([blob],fn,{type:"application/pdf"});
