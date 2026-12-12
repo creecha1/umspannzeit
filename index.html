@@ -1004,6 +1004,7 @@ function renderToday(){
   if(S.firstRun){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
       <h2>Ersteinrichtung</h2>
+      ${standalone?"":`<div class="small" style="background:rgba(245,166,35,.12);border:1px solid var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>0. Aufs iPhone legen</b> – unten <b>Teilen</b> → <b>„Zum Home-Bildschirm“</b> → Schalter <b>„Als Web-App öffnen“ AUSSCHALTEN</b> → Hinzufügen.<br><span class="muted">Wichtig, sonst kommen die Zeiten aus den Automationen nicht in der App an.</span></div>`}
       <div class="small"><b>1. Zuhause</b> – nur nötig für die automatische Erkennung (du solltest dafür zuhause sein).</div>
       <div style="margin-top:8px"><button class="${S.home?"ghost":"primary"}" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
