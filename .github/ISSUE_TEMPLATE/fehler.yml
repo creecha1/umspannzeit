@@ -1,0 +1,48 @@
+name: "🐞 Fehler melden"
+description: "Etwas funktioniert nicht wie erwartet"
+title: "[Fehler] "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! **Bitte keine persönlichen Daten** eintragen (keine Namen, Adressen, Arbeitszeiten). Meldungen sind öffentlich sichtbar.
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - Automation (Kurzbefehle / Siri)
+        - Arbeitsbeginn / Zielauswahl
+        - Feierabend / Zeit on top
+        - Erinnerungen / Abfragen
+        - Navigation
+        - Ziele / Import
+        - PDF / Export
+        - Backup / Zurücksetzen
+        - Installation / Homescreen
+        - Sonstiges
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      placeholder: "z. B. Beim Ankommen zuhause wurde kein Feierabend gebucht."
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: "1. …\n2. …\n3. …"
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Infos (von der App eingefügt)
+      description: Wird automatisch ausgefüllt, wenn du die Meldung aus der App startest.
+      render: text

@@ -958,6 +958,7 @@ function renderSettings(){
       <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
+      <div class="menu">${mi("fb","🐞","Feedback & Tests","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
@@ -1056,6 +1057,27 @@ function renderSettings(){
     $("#sName").onchange=e=>{S.name=e.target.value.trim();save();render();toast("Gespeichert")};
     $("#sPnr").onchange=e=>{S.pnr=e.target.value.trim();save();toast("Gespeichert")};
   }
+  else if(setPage==="fb"){
+    box.innerHTML=subHead("Feedback & Tests")+`
+      <p class="small muted" style="margin:0 2px 12px">Gemeinsame Liste für alle Nutzer: Fehler melden, Testergebnisse eintragen und sehen, was andere gemeldet haben.</p>
+      <div class="menu">
+        <div class="mi" data-fb="fehler"><span class="ic">🐞</span><span class="lb">Fehler melden<small>etwas klappt nicht wie erwartet</small></span><span class="cv">↗</span></div>
+        <div class="mi" data-fb="test"><span class="ic">✅</span><span class="lb">Testergebnis eintragen<small>Funktion ausprobiert: klappt / teilweise / nicht</small></span><span class="cv">↗</span></div>
+        <div class="mi" data-fb="list"><span class="ic">📋</span><span class="lb">Alle Meldungen ansehen<small>Fehler und Tests aller Nutzer</small></span><span class="cv">↗</span></div>
+      </div>
+      <div class="card"><div class="small"><b>Gut zu wissen</b></div>
+        <ul class="small muted" style="margin:6px 0 0 18px;padding:0">
+          <li>Die Liste liegt bei GitHub und ist <b>öffentlich sichtbar</b>. Lesen geht ohne Konto, zum Eintragen braucht man ein kostenloses GitHub-Konto.</li>
+          <li>Die App füllt nur technische Infos vor: App-Version, iOS-Version und welche Automationen schon ausgelöst haben. <b>Keine</b> Namen, Orte, Ziele oder Zeiten.</li>
+          <li>Bitte selbst auch keine persönlichen Daten eintragen.</li>
+        </ul>
+        <div style="margin-top:10px"><button class="ghost" id="fbInfo">📋 Technische Infos kopieren</button></div>
+      </div>`;
+    box.querySelectorAll("[data-fb]").forEach(el=>el.onclick=()=>{const k=el.dataset.fb;
+      const u=k==="list"?FB_REPO+"/issues":`${FB_REPO}/issues/new?template=${k}.yml&technik=${encodeURIComponent(techInfo())}`;
+      window.open(u,"_blank")||(location.href=u)});
+    $("#fbInfo").onclick=ev=>copyText(techInfo(),ev.currentTarget,"✓ Kopiert");
+  }
   else if(setPage==="data"){
     box.innerHTML=subHead("Daten, Backup & Reset")+`
       <div class="menu">
@@ -1138,6 +1160,16 @@ function autoWizard(id){
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
   });
+}
+const APP_VER="2026-12-12";
+const FB_REPO="https://github.com/creecha1/umspannzeit";
+function techInfo(){
+  const ua=navigator.userAgent, ios=(ua.match(/OS (\d+)[_.](\d+)/)||[]).slice(1).join(".");
+  const mode=(window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)?"Web-App (falsch)":"Safari";
+  const st=AUTOS.map(a=>`${val(a.t)}: ${!autoOn(a.id)?"aus":autoSeen(a.id)?"ausgelöst":(S.autoMarked||{})[a.id]?"eingerichtet":"–"}`).join(", ");
+  return [`App-Version: ${APP_VER}`,`Gerät: ${/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":"anderes"}${ios?", iOS "+ios:""}`,`Modus: ${mode}`,
+    `Automationen: ${st}`,`Erinnerungen: morgens ${+S.askMorning?"an":"aus"}, nachmittags ${+S.askEvening?"an":"aus"}, Meldesystem ${+S.remindAbm?"an":"aus"}`,
+    `Standort in App: ${+S.auto?"an":"aus"}, Zuhause gesetzt: ${S.home?"ja":"nein"}, Navigation: ${+S.nav?(S.navApp||"an"):"aus"}`].join("\n");
 }
 function resetAutos(){
   openSheet(`<div class="list"><h3>🔄 Automationen neu prüfen</h3>

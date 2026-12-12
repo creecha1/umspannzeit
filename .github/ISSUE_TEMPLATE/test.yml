@@ -1,0 +1,50 @@
+name: "✅ Testergebnis eintragen"
+description: "Eine Funktion ausprobiert? Kurz eintragen, ob sie klappt."
+title: "[Test] "
+labels: ["test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Bitte keine persönlichen Daten** eintragen (keine Namen, Adressen, Arbeitszeiten). Einträge sind öffentlich sichtbar.
+  - type: dropdown
+    id: funktion
+    attributes:
+      label: Getestete Funktion
+      options:
+        - "Automation: Auto verbindet (Arbeitsbeginn)"
+        - "Automation: Zuhause verlassen"
+        - "Automation: Zuhause ankommen (Feierabend)"
+        - "Automation: Abfrage morgens"
+        - "Automation: Abfrage nachmittags"
+        - "Widget „Losfahren“"
+        - "Siri-Befehl einsetzen"
+        - "Zielauswahl + Navigation"
+        - "Zeit on top"
+        - "Meldesystem-Erinnerung"
+        - "Ziele importieren"
+        - "PDF-Export"
+        - "Backup / Wiederherstellen"
+        - "Sonstiges"
+    validations:
+      required: true
+  - type: dropdown
+    id: ergebnis
+    attributes:
+      label: Ergebnis
+      options:
+        - "✅ Klappt"
+        - "⚠️ Klappt teilweise"
+        - "❌ Klappt nicht"
+    validations:
+      required: true
+  - type: textarea
+    id: notiz
+    attributes:
+      label: Bemerkung
+      placeholder: "Was ist dir aufgefallen?"
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Infos (von der App eingefügt)
+      render: text
