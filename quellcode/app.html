@@ -86,6 +86,8 @@ nav button.on{color:var(--accent)}
 .presets button.on{background:var(--accent2)}
 code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
 ol.howto{padding-left:20px;margin:6px 0} ol.howto li{margin:6px 0}
+.hl{display:flex;align-items:center;gap:12px;min-width:0}
+#hLogo{height:40px;max-width:110px;object-fit:contain;border-radius:6px;background:#fff;padding:3px}
 .mgroup{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin:20px 6px 6px}
 .menu{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
 .mi{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
@@ -124,7 +126,7 @@ input:disabled{opacity:.4}
 </head>
 <body>
 <header>
-  <div><h1 id="hTitle">Arbeitszeit</h1><div class="sub" id="hSub"></div></div>
+  <div class="hl"><img id="hLogo" alt="" style="display:none"><div><h1 id="hTitle">Arbeitszeit</h1><div class="sub" id="hSub"></div></div></div>
   <div id="gpsState" class="chip">GPS aus</div>
 </header>
 
@@ -198,7 +200,7 @@ const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (B
 let S = load(LS_S, null);
 let E = load(LS_E, []);
 const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
-  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{}};
+  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null};
 S={...DEF,...(S||{})}; save();
 
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -245,6 +247,7 @@ function siteDialog(idx,after){
   openSheet(`<h3>${idx!=null?"Ziel bearbeiten":"Neues Ziel"}</h3>
     <label>Name (z. B. UW Audorf/Süd)</label><input id="sdN" value="${esc(s.n)}" autocomplete="off">
     <label>Ort / Notiz (optional)</label><input id="sdO" value="${esc(s.o||"")}">
+    <label>Adresse (optional, für Navigation)</label><input id="sdA" value="${esc(s.addr||"")}" placeholder="Straße, PLZ Ort">
     <label>Position (für automatische Erkennung)</label>
     <div class="small muted" id="sdP">${pos?`gespeichert ✓ (${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)})`:"noch keine – am besten vor Ort speichern"}</div>
     <div style="margin-top:8px"><button class="ghost" id="sdHere">📍 Ich bin gerade hier – Position übernehmen</button></div>
@@ -254,7 +257,7 @@ function siteDialog(idx,after){
     b.querySelector("#sdSave").onclick=()=>{
       const n=b.querySelector("#sdN").value.trim(); if(!n){toast("Name fehlt");return}
       if(S.sites.some((x,i)=>i!==idx&&x.n.toLowerCase()===n.toLowerCase())){toast("Name existiert schon");return}
-      const ns={n,o:b.querySelector("#sdO").value.trim(),...(pos||{})};
+      const ns={n,o:b.querySelector("#sdO").value.trim(),addr:b.querySelector("#sdA").value.trim(),...(pos||{})};
       if(idx!=null){const old=S.sites[idx].n;S.sites[idx]=ns;if(old!==n){E.forEach(e=>{if(e.site===old)e.site=n});S.lastSites=S.lastSites.map(x=>x===old?n:x)}}
       else S.sites.push(ns);
       save();closeSheet();render();toast("Ziel gespeichert");after&&after(n);
@@ -318,6 +321,7 @@ function setSite(id,n,auto){
   e.site=n; S.lastSites=[n,...S.lastSites.filter(x=>x!==n)].slice(0,5);
   save(); closeSheet(); render();
   toast(auto?`Angekommen: ${n}`:`Ziel: ${n}`);
+  if(!auto && !e.end) setTimeout(()=>offerNav(n),250);
 }
 // Feierabend vom Vortag vergessen?
 function fixForgottenEnd(e,cont){
@@ -476,11 +480,56 @@ function askAbmeldung(id,ctx,cont){
 }
 setInterval(()=>{if(!document.hidden)checkPrompts(false)},60000);
 
+/* ================= Navigation ================= */
+const NAVAPPS={apple:{n:"Apple Karten",ic:"🍎"},google:{n:"Google Maps",ic:"🗺️"}};
+function navUrl(site,app){
+  const dest=hasPos(site)?`${site.lat},${site.lon}`:(site.addr||[site.n,site.o].filter(Boolean).join(", "));
+  const q=encodeURIComponent(dest);
+  return app==="google"?`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`:`https://maps.apple.com/?daddr=${q}&dirflg=d`;
+}
+function startNav(site,app){ location.href=navUrl(site,app||S.navApp); }
+function chooseNavApp(then){
+  openSheet(`<h3>Mit welcher App navigieren?</h3>
+    <div class="small muted" style="margin:-6px 2px 12px">Einmalige Auswahl – änderbar unter Einstellungen → Navigation.</div>
+    <button class="ghost huge" data-app="apple">🍎 Apple Karten</button>
+    <div style="margin-top:10px"><button class="ghost huge" data-app="google">🗺️ Google Maps</button></div>`,
+  b=>b.querySelectorAll("[data-app]").forEach(x=>x.onclick=()=>{S.navApp=x.dataset.app;save();closeSheet();renderSettings();then&&then()}));
+}
+// Nach Zielauswahl beim Arbeitsbeginn anbieten
+function offerNav(siteN){
+  if(!+S.nav) return;
+  const site=S.sites.find(s=>s.n===siteN); if(!site) return;
+  if(lastPos&&hasPos(site)&&dist(lastPos,site)<1500) return;   // schon vor Ort
+  const go=()=>{
+    const app=NAVAPPS[S.navApp];
+    openSheet(`<h3>🧭 Navigation zu ${esc(site.n)}?</h3>
+      <div class="small muted" style="margin:-6px 2px 12px">${hasPos(site)?"Ziel: gespeicherte Position":site.addr?"Ziel: "+esc(site.addr):"Ziel wird über den Namen gesucht – für exakte Route Adresse oder Position beim Ziel hinterlegen."}</div>
+      <button class="primary huge" id="nGo">${app.ic} Route starten</button>
+      <div style="margin-top:10px"><button class="ghost" id="nNo">Nein, danke</button></div>`,
+    b=>{b.querySelector("#nGo").onclick=()=>{closeSheet();startNav(site)};b.querySelector("#nNo").onclick=closeSheet});
+  };
+  if(!S.navApp) chooseNavApp(go); else go();
+}
+
+/* ================= Eigenes Logo (nur lokal) ================= */
+const LS_L="azuw.logo";
+const getLogo=()=>localStorage.getItem(LS_L);
+function renderLogo(){const l=getLogo(),el=$("#hLogo");if(!el)return;if(l){el.src=l;el.style.display="block"}else el.style.display="none"}
+function pickLogo(){
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{
+    const h=120,w=Math.round(img.width*h/img.height),c=document.createElement("canvas");c.width=Math.min(w,600);c.height=h;
+    c.getContext("2d").drawImage(img,0,0,c.width,h);
+    try{localStorage.setItem(LS_L,c.toDataURL("image/png"));}catch(e){toast("Bild zu groß");return}
+    renderLogo();renderSettings();toast("Logo gespeichert");URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+  inp.click();
+}
+
 /* ================= Rendering ================= */
 function render(){
   const now=new Date();
   $("#hSub").textContent=`${WDL[now.getDay()]}, ${pad(now.getDate())}. ${MON[now.getMonth()]} ${now.getFullYear()}`;
-  $("#hTitle").textContent=S.name?("Hallo "+S.name.split(" ")[0]):"Arbeitszeit";
+  $("#hTitle").textContent=S.name?("Hallo "+S.name.split(" ")[0]):"Arbeitszeit"; renderLogo();
   renderToday(); renderWeek(); renderHist(); renderExportSum(); renderSettings();
 }
 function renderToday(){
@@ -497,11 +546,13 @@ function renderToday(){
       ${st&&!hasPos(st)?`<div style="margin-top:12px"><button class="ghost" id="bHere">📍 Bin vor Ort – Position für „${esc(st.n)}“ merken</button></div>`:""}
       ${+S.remindAbm?`<div style="margin-top:10px">${open.abgemeldet?`<span class="chip ok">✓ Im Meldesystem abgemeldet ${hm(open.abgemeldet)}</span>`:`<button class="warnb" id="bAbm">Im Meldesystem abgemeldet ✓</button>`}</div>`:""}
       <div style="margin-top:16px"><button class="okb huge" id="bEnd">Feierabend – zuhause angekommen</button></div>
+      ${+S.nav&&st?`<div style="margin-top:8px"><button class="ghost" id="bNav">🧭 Navigation zu ${esc(st.n)}</button></div>`:""}
       <div style="margin-top:8px" class="grid2"><button class="ghost" id="bChgSite">${open.site?"Ziel ändern":"Ziel wählen"}</button><button class="ghost" id="bEditOpen">Zeit korrigieren</button></div>
     </div>`;
     $("#bEnd").onclick=()=>endWork(false);
     if($("#bAbm")) $("#bAbm").onclick=()=>{open.abgemeldet=new Date().toISOString();save();render();toast("Abmeldung bestätigt")};
     $("#bChgSite").onclick=()=>askDestination(open.id);
+    if($("#bNav")) $("#bNav").onclick=()=>{ if(!S.navApp) chooseNavApp(()=>startNav(st)); else startNav(st); };
     $("#bEditOpen").onclick=()=>editEntry(open.id);
     if($("#bHere")) $("#bHere").onclick=()=>{toast("Standort wird ermittelt…",4000);getPos().then(p=>{if(S.home&&dist(p,S.home)<1000){toast("Du bist noch zuhause – bitte vor Ort speichern",3500);return}Object.assign(st,p);save();render();toast("Position gemerkt – ab jetzt automatisch erkannt")}).catch(()=>toast("Standort nicht verfügbar"))};
   } else {
@@ -636,7 +687,7 @@ function renderSettings(){
       <div class="mgroup">Automatik</div>
       <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","🔔","Erinnerungen",nRem?nRem+" an":"aus")}</div>
       <div class="mgroup">Orte</div>
-      <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}</div>
+      <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten & Backup","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
@@ -700,10 +751,23 @@ function renderSettings(){
     box.querySelectorAll("[data-i]").forEach(el=>el.onclick=()=>siteDialog(+el.dataset.i));
     $("#btnAddSite").onclick=()=>siteDialog(null);
   }
+  else if(setPage==="nav"){
+    box.innerHTML=subHead("Navigation")+`
+      <div class="menu"><div class="mi"><span class="ic">🧭</span><span class="lb">Navigation anbieten<small>nach der Zielauswahl beim Arbeitsbeginn</small></span>${sw("sNav",+S.nav)}</div></div>
+      ${+S.nav?`<div class="mgroup">Karten-App</div><div class="menu">${Object.entries(NAVAPPS).map(([k,v])=>`<div class="mi" data-nav="${k}"><span class="ic">${v.ic}</span><span class="lb">${v.n}</span><span class="vl">${S.navApp===k?`<span style="color:var(--accent);font-size:20px">✓</span>`:""}</span></div>`).join("")}</div>`:""}
+      <p class="small muted">Navigiert zur gespeicherten Position des Ziels, sonst zur Adresse bzw. zum Namen. Adresse/Position: Einstellungen → Meine Ziele.</p>`;
+    $("#sNav").onchange=e=>{S.nav=e.target.checked?1:0;save();renderSettings();toast("Gespeichert")};
+    box.querySelectorAll("[data-nav]").forEach(el=>el.onclick=()=>{S.navApp=el.dataset.nav;save();renderSettings();toast("Gespeichert")});
+  }
   else if(setPage==="prof"){
     box.innerHTML=subHead("Profil")+`<div class="card">
       <label>Name (erscheint im PDF)</label><input id="sName" value="${esc(S.name)}" placeholder="Vor- und Nachname">
-      <label>Personal-Nr. (optional)</label><input id="sPnr" value="${esc(S.pnr||"")}"></div>`;
+      <label>Personal-Nr. (optional)</label><input id="sPnr" value="${esc(S.pnr||"")}"></div>
+      <div class="mgroup">Logo (oben in der App und im PDF)</div>
+      <div class="card center">${getLogo()?`<img src="${getLogo()}" style="max-height:60px;max-width:220px;background:#fff;border-radius:8px;padding:6px">`:`<div class="small muted">Kein Logo hinterlegt</div>`}
+        <div class="grid2" style="margin-top:12px"><button class="ghost" id="lPick">${getLogo()?"Ändern":"Bild wählen"}</button><button class="ghost" id="lDel" ${getLogo()?"":"disabled"}>Entfernen</button></div>
+        <div class="small muted" style="margin-top:8px">Wird nur auf diesem Gerät gespeichert.</div></div>`;
+    $("#lPick").onclick=pickLogo; $("#lDel").onclick=()=>{localStorage.removeItem(LS_L);renderLogo();renderSettings()};
     $("#sName").onchange=e=>{S.name=e.target.value.trim();save();render();toast("Gespeichert")};
     $("#sPnr").onchange=e=>{S.pnr=e.target.value.trim();save();toast("Gespeichert")};
   }
@@ -789,10 +853,11 @@ function makePdf(){
   // Kopf
   doc.setFillColor(...DARK);doc.rect(0,0,W,32,"F");
   doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("Arbeitszeitnachweis",14,14);
+  const lg=getLogo(); if(lg){try{const ip=doc.getImageProperties(lg);const lh=16,lw=Math.min(50,ip.width*lh/ip.height);doc.setFillColor(255,255,255);doc.roundedRect(W-14-lw-4,4,lw+4,lh+4,1.5,1.5,"F");doc.addImage(lg,"PNG",W-14-lw-2,6,lw,lh)}catch(e){}}
   doc.setFont("helvetica","normal");doc.setFontSize(10);
   doc.text(`Zeitraum: ${fmtD(from)} – ${fmtD(to)}`,14,22);
   doc.text(`${S.name||"—"}${S.pnr?"  ·  Pers.-Nr. "+S.pnr:""}`,14,27);
-  const n=new Date();doc.text(`Erstellt: ${pad(n.getDate())}.${pad(n.getMonth()+1)}.${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-14,22,{align:"right"});
+  const n=new Date();doc.text(`Erstellt: ${pad(n.getDate())}.${pad(n.getMonth()+1)}.${n.getFullYear()} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-14,lg?29.5:22,{align:"right"});
   // Kennzahlen
   const s=sums(list);
   const kp=[["Arbeitstage",String(s.days)],["Arbeitszeit",fmtMin(s.w)+" h"],["Zeit on top",fmtMin(s.x)+" h"],["Gesamt",fmtMin(s.t)+" h"]];
