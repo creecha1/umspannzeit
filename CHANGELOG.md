@@ -4,7 +4,6 @@ Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-14
 - Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt
-- Automations-Links öffnen sich immer in Safari, auch wenn ein anderer Browser Standard ist
 
 ## 2026-12-13
 - Changelog in der App (Einstellungen → Was ist neu) und auf GitHub
