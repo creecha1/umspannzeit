@@ -280,6 +280,7 @@ body.has-cta main{padding-bottom:84px}
 .st i.vac{background:var(--accent2)}
 .tm.vac{font-size:56px;line-height:1.1}.tm.vac small{font-size:18px;margin-left:10px;font-weight:700;opacity:.85}
 .trow.quiet{background:transparent;border-style:dashed;box-shadow:none}.trow.quiet .tl{color:var(--muted)}
+#sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -1074,15 +1075,18 @@ function vacSheet(){
     <div class="grid2"><div><label>Von</label><input type="date" id="vFrom" value="${from}"></div><div><label>Bis einschließlich</label><input type="date" id="vTo" value="${to}"></div></div>
     <div class="grid3" style="margin-top:8px"><button class="ghost" data-w="1">1 Woche</button><button class="ghost" data-w="2">2 Wochen</button><button class="ghost" data-w="3">3 Wochen</button></div>
     <div class="small muted" id="vInfo" style="margin:10px 2px 0"></div>
+    <details class="wefold" ${+S.focusVac?"":"open"}><summary>📵 Safari soll gar nicht aufgehen?</summary><div class="small" style="margin:6px 0 4px">Die Kurzbefehle laufen auch im Urlaub und öffnen Safari kurz (gebucht wird nichts). Mit einem iPhone-<b>Fokus „Urlaub“</b> bleiben sie ganz still:</div>${FOCUS_STEPS}
+      <div class="mi" style="padding:8px 0 0"><span class="lb">Fokus-Prüfung in Siri-Befehle einbauen<small>für neu angelegte Automationen</small></span>${sw("vFocus",+S.focusVac)}</div></details>
     <div class="${v?"grid2":""}" style="margin-top:14px">${v?`<button class="danger" id="vEnd">${vacOn()?"Urlaub beenden":"Urlaub löschen"}</button>`:""}<button class="primary" id="vGo">${v?"Speichern":"🌴 Urlaub starten"}</button></div>`,
   b=>{
     const f=b.querySelector("#vFrom"),t=b.querySelector("#vTo"),info=b.querySelector("#vInfo");
+    b.querySelector("#vFocus").onchange=ev=>{S.focusVac=ev.target.checked?1:0;save();toast(S.focusVac?"Siri-Befehle prüfen jetzt den Fokus „Urlaub“":"Fokus-Prüfung aus")};
     const upd=()=>{if(!f.value||!t.value||t.value<f.value){info.textContent="Bitte Zeitraum prüfen.";return}
       let n=0,k=f.value;while(k<=t.value){const wd=parseYmd(k).getDay();if(wd%6)n++;k=addDays(k,1)}
       info.innerHTML=`${fmtDs(f.value)} bis ${fmtDs(t.value)} · <b>${n} Arbeitstage</b> (Mo–Fr). Ab ${fmtDs(addDays(t.value,1))} läuft alles wieder normal.`};
     f.onchange=upd;t.onchange=upd;upd();
-    b.querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>{ // bis Sonntag der n-ten Woche
-      const d=parseYmd(f.value||today);const toSun=(7-d.getDay())%7;t.value=addDays(f.value||today,toSun+7*(+x.dataset.w-1));upd()});
+    b.querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>{ // n Wochen; endet es Fr/Sa, gleich bis Sonntag
+      let k=addDays(f.value||today,7*(+x.dataset.w)-1);const wd=parseYmd(k).getDay();if(wd===5||wd===6)k=addDays(k,7-wd);t.value=k;upd()});
     b.querySelector("#vGo").onclick=()=>{if(!f.value||!t.value||t.value<f.value){toast("Zeitraum prüfen");return}if(t.value<today){toast("Zeitraum liegt in der Vergangenheit");return}
       S.vac={from:f.value,to:t.value};S.vacLog=(S.vacLog||[]).filter(x=>x.from!==f.value);S.vacLog.push({...S.vac});save();closeSheet();render();
       toast(vacOn()?"🌴 Schönen Urlaub!":`🌴 Urlaub ab ${fmtDs(f.value)} eingetragen`)};
@@ -1272,6 +1276,7 @@ function renderSettings(){
       </div>
       <p class="small muted">Status: Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></p>`;
     let g="";
+    html+=`<details class="card wecard wefold" style="padding:12px 14px"><summary>📵 Im Urlaub ganz still (Fokus „Urlaub“)</summary><div class="small" style="margin:6px 0 4px">Ohne das öffnen die Automationen im Urlaub kurz Safari. Mit einem iPhone-Fokus „Urlaub“ bleiben sie still:</div>${FOCUS_STEPS}<div class="mi" style="padding:8px 0 0"><span class="lb">Fokus-Prüfung in Siri-Befehle einbauen<small>danach Automationen mit ① Siri neu anlegen – oder wie oben nachrüsten</small></span>${sw("sFocus",+S.focusVac)}</div></details>`;
     if(!+S.weekend) html+=`<details class="card wecard wefold" style="padding:12px 14px"><summary>🗓️ App geht am Wochenende auf?</summary><div class="small" style="margin:6px 0 4px">Bluetooth- und Orts-Automationen kennen in iOS keine Wochentage. Die App bucht Sa/So zwar nichts, Safari öffnet sich aber trotzdem. Abhilfe: Die Automation prüft selbst den Wochentag. Neue Siri-Befehle enthalten das bereits – bestehende <b>„Auto verbindet“</b>, <b>„Zuhause verlassen“</b> und <b>„Zuhause ankommen“</b> so nachrüsten:</div>${WE_STEPS}<div class="small muted" style="margin-top:4px">Oder: Automation in Kurzbefehle löschen und mit ① Siri neu anlegen.</div></details>`;
     AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
       html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
@@ -1291,6 +1296,7 @@ function renderSettings(){
     $("#sReAuto").onclick=e=>{e.preventDefault();resetAutos()};
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();renderSettings();toast("Gespeichert")};
+    $("#sFocus").onchange=e=>{S.focusVac=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
   }
@@ -1430,30 +1436,27 @@ function renderSettings(){
 // Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
 const AUTONAME={bt:"Umspannzeit – Arbeitsbeginn (Auto verbindet)",weg:"Umspannzeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Umspannzeit – Feierabend (Zuhause angekommen)",z1:"Umspannzeit – Abfrage morgens",z2:"Umspannzeit – Abfrage nachmittags",widget:"Losfahren"};
 const AUTOWHAT={bt:"Startet in der Umspannzeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Umspannzeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Umspannzeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Umspannzeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Umspannzeit-App mit der Frage: Schon zuhause? und erinnert an das Meldesystem.",widget:"Startet in der Umspannzeit-App den Arbeitstag."};
+// Optional: iPhone-Fokus „Urlaub“ stoppt alle Automationen, bevor Safari aufgeht
+const FOCUS_FILTER=id=>+S.focusVac&&id!=="widget";
+const FOCUS_STEPS=`<ol class="wsteps"><li>Einmalig: iPhone-Einstellungen → <b>Fokus</b> → <b>＋</b> → <b>Eigener</b> → Name <b>Urlaub</b> (Symbol z. B. 🌴) → Mitteilungen nach Wunsch → fertig.</li><li>In jeder Umspannzeit-Automation ganz oben Aktion <b>„Aktuellen Fokus abrufen“</b> einfügen.</li><li>Darunter <b>„Wenn“</b>: <b>Aktueller Fokus</b> → <b>ist</b> → <b>Urlaub</b> (ggf. „Name“ auswählen).</li><li>In den Wenn-Block <b>„Kurzbefehl stoppen“</b> ziehen. Alles andere bleibt unter „Ende Wenn“.</li></ol><div class="small muted">Im Urlaub dann nur noch im <b>Kontrollzentrum → Fokus → Urlaub</b> einschalten – die Automationen bleiben still, Safari geht nicht mehr auf. Nach dem Urlaub Fokus wieder aus.</div>`;
 // Automationen ohne Wochentag-Auswahl in iOS (Bluetooth/Ort) brechen am Wochenende selbst ab
 const WE_FILTER=id=>["bt","weg","heim"].includes(id)&&!+S.weekend;
 const WE_STEPS=`<ol class="wsteps"><li>Automation in Kurzbefehle antippen. Ganz oben (vor „URL öffnen“) Aktion <b>„Datum formatieren“</b> einfügen: Datum <b>Aktuelles Datum</b> → Datumsformat <b>Eigenes</b> → Format <b>EEEE</b>.</li><li>Darunter Aktion <b>„Wenn“</b>: <b>Formatiertes Datum</b> → <b>beginnt mit</b> → <b>S</b>.</li><li>In den Wenn-Block die Aktion <b>„Kurzbefehl stoppen“</b> ziehen. „Sonst“ bleibt leer.</li><li>„Text“ bzw. „URL öffnen“ bleiben <b>unter „Ende Wenn“</b> → <b>Fertig</b>.</li></ol><div class="small muted">Samstag und Sonntag beginnen als einzige Tage mit S – auf Deutsch wie auf Englisch.</div>`;
 function siriPrompt(id){
   const u=BASE()+AUTOS.find(x=>x.id===id).url;
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.eveningAt} Uhr`}[id];
-  if(id==="widget") return `Erstelle einen Kurzbefehl mit dem Namen „Losfahren“.
-Aktion 1: Kommentar „${AUTOWHAT[id]}“
-Aktion 2: Text mit dem Inhalt ${u}
-Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
-  if(WE_FILTER(id)) return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
+  const we=WE_FILTER(id), fo=FOCUS_FILTER(id);
+  const notes=[we&&"nicht am Wochenende",fo&&"nicht im Fokus Urlaub"].filter(Boolean);
+  const w=AUTOWHAT[id].replace(/\.$/,""), tail=notes.length?" – "+notes.join(", ")+".":(/[?!]$/.test(w)?"":".");
+  const acts=[`Kommentar „${w}${tail}“`];
+  if(fo) acts.push("Aktuellen Fokus abrufen","Wenn der Name des aktuellen Fokus Urlaub ist: Kurzbefehl stoppen. Ende Wenn.");
+  if(we) acts.push("Datum formatieren – Datum ist Aktuelles Datum, Datumsformat Eigenes, Formatzeichenfolge EEEE","Wenn das formatierte Datum mit S beginnt (Samstag oder Sonntag): Kurzbefehl stoppen. Ende Wenn.");
+  acts.push(`Text mit dem Inhalt ${u}`); const tn=acts.length;
+  acts.push(`URLs öffnen – Eingabe ist der Text aus Aktion ${tn}`);
+  const head=id==="widget"?`Erstelle einen Kurzbefehl mit dem Namen „Losfahren“.`:`Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
 Auslöser: ${trig}.
-Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
-Aktion 1: Kommentar „${AUTOWHAT[id].replace(/\.$/,"")} – nicht am Wochenende.“
-Aktion 2: Datum formatieren – Datum ist Aktuelles Datum, Datumsformat Eigenes, Formatzeichenfolge EEEE
-Aktion 3: Wenn das formatierte Datum mit S beginnt (Samstag oder Sonntag): Kurzbefehl stoppen. Ende Wenn.
-Aktion 4: Text mit dem Inhalt ${u}
-Aktion 5: URLs öffnen – Eingabe ist der Text aus Aktion 4`;
-  return `Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
-Auslöser: ${trig}.
-Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.
-Aktion 1: Kommentar „${AUTOWHAT[id]}“
-Aktion 2: Text mit dem Inhalt ${u}
-Aktion 3: URLs öffnen – Eingabe ist der Text aus Aktion 2`;
+Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.`;
+  return head+"\n"+acts.map((a,i)=>`Aktion ${i+1}: ${a}`).join("\n");
 }
 function copyText(txt,btn,label){
   const ok=()=>{btn.textContent=label||"✓ Kopiert";btn.classList.remove("primary");btn.classList.add("okb")};
@@ -1483,6 +1486,7 @@ function autoWizard(id){
       <div class="step"><span class="n">2</span><button class="ghost" id="wOpen2">Kurzbefehle-App öffnen ↗</button></div>
       <div class="step top"><span class="n">3</span><ol class="wsteps">${steps.map(s=>`<li>${s}</li>`).join("")}<li>Optional, damit man es später erkennt: Aktion <b>„Kommentar“</b> davor setzen mit: <i>${esc(AUTONAME[id])} – ${esc(AUTOWHAT[id])}</i></li></ol></div>
     </div>
+    ${FOCUS_FILTER(id)?`<details class="wefold"><summary>📵 Fokus „Urlaub“ nachrüsten</summary><div class="small" style="margin:6px 0 4px">Der Siri-Befehl enthält die Prüfung. Bei älteren Automationen:</div>${FOCUS_STEPS}</details>`:""}
     ${WE_FILTER(id)?`<details class="wefold"><summary>🗓️ Am Wochenende nicht öffnen</summary><div class="small" style="margin:6px 0 4px">Der Siri-Befehl enthält das schon. Bei manuell eingerichteten oder älteren Automationen so nachrüsten:</div>${WE_STEPS}</details>`:""}
     <div class="small muted" style="margin:8px 2px">Beim ersten Auslösen zeigt die App hier <span class="chip ok">✓ aktiv</span>.</div>
     <div class="menu" style="margin-top:10px">
