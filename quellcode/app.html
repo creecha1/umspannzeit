@@ -1499,8 +1499,8 @@ function renderSettings(){
     const order=["kombi","widget"];
     let html=subHead("Automationen")+`
       <div class="card siricard">
-        <div class="small" style="margin:0 0 6px"><b>⬇ Laden</b> antippen → in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b>. Dann Name antippen für die Automation (3 Schritte).</div>
-        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span>${ICLOUD[id]?`<a class="primary sm dl" href="${ICLOUD[id]}" target="_blank" rel="noopener">⬇ Laden</a>`:`<button class="primary sm" data-auto="${id}">Einrichten</button>`}</div>`}).join("")}
+        <div class="small" style="margin:0 0 6px">Antippen zum Einrichten – Schritt für Schritt.</div>
+        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow" data-auto="${id}" style="cursor:pointer"><span class="n">${i+1}</span><span class="lb">${a.ic} ${val(a.t)}<small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span><span class="cv">›</span></div>`}).join("")}
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
         <div class="small muted" style="margin-top:8px">Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></div>
       </div>`;
