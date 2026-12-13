@@ -36,6 +36,7 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Schutzregeln: Startfenster 04–11 Uhr, Wochenende aus, kurze Fahrten ohne Ziel verworfen, vergessener Feierabend wird nachgefragt
 - Automations-Assistent mit Siri-Befehl (Text + „URLs öffnen“), Link, Manuell; Wochenend-Sperre im Befehl (Datum formatieren EEEE → beginnt mit S → stoppen)
 - Willkommensseite stellt Automationen vor; Hinweis auf „Heute“, bis Start- und Feierabend-Automation laufen
+- Urlaubsmodus (`S.vac={from,to}`): kein Auto-Start, keine Abfragen, endet von selbst; `S.vacLog` als Verlauf
 - Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t}]`), Reiter „Standorte“ im Verlauf
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
 - PDF-Nachweis, CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
