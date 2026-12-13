@@ -1426,7 +1426,7 @@ function addManual(k){
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
 // Fertige Kurzbefehle (iCloud) – ein Tipp lädt sie, Wochenend-Sperre und Safari-Link sind enthalten
-const ICLOUD={kombi:"https://www.icloud.com/shortcuts/8e79955dece943b0917e0bab770b3793",bt:"https://www.icloud.com/shortcuts/6373488d2ec64a48b0457baf862c7c45",heim:"https://www.icloud.com/shortcuts/492b45d23cc84499a702a60cd6891762",widget:"https://www.icloud.com/shortcuts/ff0f457bb8444bf4b01500edbea58758"};
+const ICLOUD={kombi:"https://www.icloud.com/shortcuts/8e79955dece943b0917e0bab770b3793",widget:"https://www.icloud.com/shortcuts/ff0f457bb8444bf4b01500edbea58758"};
 const ICNAME={kombi:"Umspannzeit Auto",bt:"Umspannzeit Arbeitsbeginn",heim:"Umspannzeit Feierabend",widget:"Losfahren"};
 const ICTRIG={bt:"<b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b>",heim:"<b>Ankommen</b> → Ort: <b>Zuhause</b>"};
 // Links für Automationen: mit „x-safari-“ öffnet iOS (ab 17) immer Safari – auch wenn Edge/Chrome Standard-Browser ist (Firmenhandy)
@@ -1696,20 +1696,22 @@ function kombiWizard(){
   openSheet(`<div class="list"><h3>🚗🏠 Start &amp; Feierabend</h3>
     <div class="small muted" style="margin:-6px 2px 12px">Einmal einrichten – die App erkennt selbst: Arbeitsbeginn oder Feierabend.</div>
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
-    <div class="seg" id="kTab" style="margin:4px 0 10px"><button data-k="f" class="on">🏢 Firmenhandy</button><button data-k="p">📱 Privathandy</button></div>
+    <div class="seg" id="kTab" style="margin:4px 0 10px"><button data-k="p" class="on">📱 Privathandy</button><button data-k="f">🏢 Firmenhandy</button></div>
     <div id="kF"><div id="kStep"></div></div>
     <div class="menu" style="margin-top:10px"><div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
     ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}</div>
     <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details></div>`,
   b=>{
     b.querySelectorAll("#kTab button").forEach(x=>x.onclick=()=>{b.querySelectorAll("#kTab button").forEach(y=>y.classList.toggle("on",y===x));mode=x.dataset.k;si=0;drawSt()});
-    let mode="f"; const BIG='class="primary" style="display:block;width:100%;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px"';
+    let mode="p"; const BIG='class="primary" style="display:block;width:100%;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px"';
     const P1=["1","Siri-Text kopieren",`<button ${BIG} id="kSiri">📋 Kopieren</button><p>In Kurzbefehle oben <b>＋</b> → ins Feld <b>„Beschreibe…“</b> einfügen → <b>Fertig</b>.</p>`];
     const ST=[["1","Kurzbefehl laden",`<a class="primary" style="display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px" href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Laden</a><p>Dann unten <b>„Kurzbefehl hinzufügen“</b> tippen und hierher zurückkommen.</p>`],
       ["2","Kurzbefehle öffnen",`<a class="primary" style="display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px" href="shortcuts://">Kurzbefehle öffnen</a><p>Unten <b>Automation</b> tippen, dann oben rechts <b>＋</b>.</p>`],
       ["3","Auslöser: Auto",`<p>Tippe <b>Bluetooth</b> → wähle dein <b>Auto</b>.<br>Haken bei <b>Verbindet</b> und <b>Trennt</b>.<br>Unten <b>Sofort ausführen</b>.<br>Oben rechts <b>Weiter</b>.</p>`],
       ["4","Kurzbefehl auswählen",`<p>Unten ins Suchfeld <b>„Kurzbefehl ausführen“</b> eingeben und antippen.<br>Dann auf das blasse Wort <b>Kurzbefehl</b> tippen → <b>${nm}</b> wählen.<br>Oben rechts <b>Fertig</b>. ✅</p>`]];
-    let si=0; const drawSt=()=>{const L=mode==="p"?[P1,...ST.slice(1)]:ST; const [n,h,c]=L[si];b.querySelector("#kStep").innerHTML=`<div style="font-size:13px;opacity:.7">Schritt ${n} von 4</div><h3 style="margin:4px 0 10px;font-size:22px">${h}</h3><div style="font-size:17px;line-height:1.5">${c}</div><div class="grid2" style="margin-top:12px"><button class="ghost" id="kBk" ${si?"":"disabled"}>‹ Zurück</button><button class="primary" id="kNx">${si<3?"Weiter ›":"Fertig ✓"}</button></div>`;
+    let si=0; const drawSt=()=>{ if(mode==="f"){b.querySelector("#kStep").innerHTML=`<div class="okbox">🚧 In Arbeit – für Firmenhandys gibt es noch keine Automation. Bitte Knopf in der App nutzen.</div>`;return}
+      if(mode==="p"){b.querySelector("#kStep").innerHTML=`<p class="small">Per Siri, zwei Kurzbefehle:</p><button class="primary" id="kBt" style="width:100%;margin-bottom:8px">🚗 Arbeitsbeginn einrichten</button><button class="primary" id="kHm" style="width:100%">🏠 Feierabend einrichten</button>`;b.querySelector("#kBt").onclick=()=>autoWizard("bt");b.querySelector("#kHm").onclick=()=>autoWizard("heim");return}
+const L=mode==="p"?[P1,...ST.slice(1)]:ST; const [n,h,c]=L[si];b.querySelector("#kStep").innerHTML=`<div style="font-size:13px;opacity:.7">Schritt ${n} von 4</div><h3 style="margin:4px 0 10px;font-size:22px">${h}</h3><div style="font-size:17px;line-height:1.5">${c}</div><div class="grid2" style="margin-top:12px"><button class="ghost" id="kBk" ${si?"":"disabled"}>‹ Zurück</button><button class="primary" id="kNx">${si<3?"Weiter ›":"Fertig ✓"}</button></div>`;
       b.querySelector("#kBk").onclick=()=>{si--;drawSt()}; const ks=b.querySelector("#kSiri"); if(ks) ks.onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert"); b.querySelector("#kNx").onclick=()=>{if(si<3){si++;drawSt()}else{S.autoMarked=S.autoMarked||{};S.autoMarked.kombi=true;save();closeSheet();renderSettings();toast("Eingerichtet ✓")}};};
     drawSt();
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
