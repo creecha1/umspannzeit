@@ -1445,7 +1445,7 @@ const AUTOS=[
   {id:"kombi",grp:"Automatik",   ic:"🚗", t:"Start & Feierabend", d:"Ein Kurzbefehl für beides: Auto verbindet = Arbeitsbeginn, Zuhause ankommen = Feierabend", url:"auto/", kind:"auto", steps:[]},
   {id:"icon",grp:"Symbol",        ic:"📲", t:"Symbol „Umspannzeit“", d:"App-Symbol auf dem Home-Bildschirm – klappt auch auf Firmenhandys", url:"", kind:"widget",
    steps:["Tab <b>Kurzbefehle</b> → <b>＋</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b>","Oben Namen tippen: <b>Umspannzeit</b>","Oben auf den Namen → <b>Zum Home-Bildschirm</b> → <b>Hinzufügen</b>"]},
-  {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget „Losfahren“", d:"Ein Tipp auf dem Homescreen = Arbeitsbeginn", url:"losfahren/", kind:"widget",
+  {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget Start/Stopp", d:"Ein Tipp auf dem Homescreen: Arbeitsbeginn – nochmal tippen: Feierabend", url:"losfahren/", kind:"widget",
    steps:["Tab <b>Kurzbefehle</b> → <b>＋</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b>","Oben Namen tippen: <b>Losfahren</b> → <b>Fertig</b>","Homescreen lange drücken → <b>Bearbeiten</b> → <b>Widget hinzufügen</b>","<b>Kurzbefehle</b> wählen → Widget „Losfahren“ platzieren"]}
 ];
 const val=x=>typeof x==="function"?x():x;
@@ -1770,7 +1770,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-18",t:["Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
+ {d:"2026-12-18",t:["Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend","Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
@@ -1946,6 +1946,7 @@ function handleAction(){
   }
   else if(a==="ende"||a==="end") endWork(isAuto,t);
   else if(a==="auto") autoKombi(t);
+  else if(a==="tap"){ const o=openEntry(); if(o) endWork(false,t); else beginDay(t,"widget"); }
   else if(a==="plus"){const l=E.filter(e=>e.end&&!e.extraDone).pop();if(l)offerPlus(l.id)}
   else if(a==="check"){ if(!checkPrompts(true)) toast("Alles erledigt ✓"); }
   return true;

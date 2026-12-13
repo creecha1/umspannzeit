@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend
 - Meldesystem-Popup bei Feierabend auch im Einfach-Modus
 - Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)
 - Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend
