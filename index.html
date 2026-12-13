@@ -2109,9 +2109,13 @@ function kombiWizard(){
   openSheet(`<div class="list"><h3>🚗🏠 Start &amp; Feierabend</h3>
     <div class="small muted" style="margin:-6px 2px 12px">Ein Kurzbefehl, zwei Auslöser. Die App erkennt selbst: morgens Arbeitsbeginn, zuhause Feierabend.</div>
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
-    <div class="sec" style="margin:4px 0 6px">A · Kurzbefehl holen</div>
-    ${ICLOUD.kombi?`<a class="primary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:800" href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Kurzbefehl „${nm}“ laden</a><div class="small" style="margin:6px 2px">→ in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b>.</div>`
-    :`<button class="primary" id="kSiri">📋 Siri-Text kopieren</button><div class="small muted" style="margin:6px 2px">In Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen. Ohne Siri: neuer Kurzbefehl „${nm}“ → Aktion „URL öffnen“ → <a href="#" id="kLink">Link kopieren</a> und einsetzen.</div>`}
+    <div class="seg" id="kTab" style="margin:4px 0 10px"><button data-k="f" class="on">🏢 Firmenhandy</button><button data-k="p">📱 Privathandy</button></div>
+    <div id="kF"><div class="sec" style="margin:4px 0 6px">A · Kurzbefehl laden</div>
+    <a class="primary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:800" href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Kurzbefehl „${nm}“ laden</a><div class="small" style="margin:6px 2px">→ in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b> tippen.</div></div>
+    <div id="kP" style="display:none"><div class="sec" style="margin:4px 0 6px">A · Kurzbefehl per Siri erstellen</div>
+    <button class="primary" id="kSiri">📋 Siri-Text kopieren</button>
+    <ol class="wsteps small"><li>App <b>Kurzbefehle</b> öffnen → oben <b>＋</b></li><li>Unten ins Feld <b>„Beschreibe einen Kurzbefehl“</b> tippen</li><li>Text einfügen → <b>Fertig</b></li></ol>
+    <div class="small muted" style="margin:4px 2px">Braucht Apple Intelligence. Ohne: Tab „Firmenhandy“ nutzen oder <a href="#" id="kLink">Link kopieren</a> und in einen Kurzbefehl mit „URL öffnen“ einsetzen.</div></div>
     <div class="sec" style="margin:12px 0 6px">B · Zwei Automationen, beide mit diesem Kurzbefehl</div>
     <ol class="wsteps small"><li>Tab <b>Automation</b> → <b>＋</b> → <b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b> → <b>Sofort ausführen</b> → <b>Weiter</b> → <b>${nm}</b></li>
     <li>Noch einmal <b>＋</b> → <b>Ankommen</b> → Ort <b>Zuhause</b> → <b>Sofort ausführen</b> → <b>Weiter</b> → <b>${nm}</b></li></ol>
@@ -2120,6 +2124,7 @@ function kombiWizard(){
     ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}</div>
     <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details></div>`,
   b=>{
+    b.querySelectorAll("#kTab button").forEach(x=>x.onclick=()=>{b.querySelectorAll("#kTab button").forEach(y=>y.classList.toggle("on",y===x));b.querySelector("#kF").style.display=x.dataset.k==="f"?"":"none";b.querySelector("#kP").style.display=x.dataset.k==="p"?"":"none"});
     const ks=b.querySelector("#kSiri"); if(ks) ks.onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert");
     const kl=b.querySelector("#kLink"); if(kl) kl.onclick=ev=>{ev.preventDefault();copyText(url,kl,"✓ kopiert")};
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
