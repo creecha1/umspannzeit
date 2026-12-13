@@ -1839,7 +1839,7 @@ function addManual(k){
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
 // Fertige Kurzbefehle (iCloud) – ein Tipp lädt sie, Wochenend-Sperre und Safari-Link sind enthalten
-const ICLOUD={kombi:"https://www.icloud.com/shortcuts/f179a87e7a834e3da132a2d18d3ecb25",widget:"https://www.icloud.com/shortcuts/0c846a2cfd8145b99503d8a2a5a43803"};
+const ICLOUD={oeffnen:"https://www.icloud.com/shortcuts/79bff78a32884c6086f5ba0029615484",kombi:"https://www.icloud.com/shortcuts/f179a87e7a834e3da132a2d18d3ecb25",widget:"https://www.icloud.com/shortcuts/0c846a2cfd8145b99503d8a2a5a43803"};
 const ICNAME={kombi:"Umspannzeit Auto",bt:"Umspannzeit Arbeitsbeginn",heim:"Umspannzeit Feierabend",widget:"Start/Stopp"};
 const ICTRIG={bt:"<b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b>",heim:"<b>Ankommen</b> → Ort: <b>Zuhause</b>"};
 // Links für Automationen: mit „x-safari-“ öffnet iOS (ab 17) immer Safari – auch wenn Edge/Chrome Standard-Browser ist (Firmenhandy)
@@ -2122,7 +2122,7 @@ function kombiWizard(){
     const FS=[["1","Kurzbefehl laden",`<a ${BIG} href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Laden</a><p>Dann <b>„Kurzbefehl hinzufügen“</b> tippen.</p>`],
       ["2","Automation: losfahren",`<a ${BIG} href="shortcuts://">Kurzbefehle öffnen</a><p>Tab <b>Automation</b> → oben <b>＋</b> → <b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b> → <b>Weiter</b> → <b>Sofort ausführen</b> → <b>Weiter</b>.</p><p>Dann <b>Umspannzeit Auto</b> wählen.</p>`],
       ["3","Automation: ankommen",`<p>Wieder <b>＋</b> → <b>Ankommen</b> → <b>Zuhause</b> → <b>Weiter</b> → <b>Sofort ausführen</b> → <b>Weiter</b>.</p><p>Dann <b>Umspannzeit Auto</b> wählen.</p>`],
-      ["4","Fertig",`<p>Das war's. ✅</p><p class="small muted">Auto verbindet = Start (ab 6 Uhr). Zuhause ankommen = Feierabend (ab 14 Uhr).</p><p><b>Optional:</b> Widget <b>Start/Stopp</b> auf den Homescreen legen: Homescreen lange drücken → <b>＋</b> → <b>Kurzbefehle</b> → Widget wählen.</p>`]];
+      ["4","Fertig",`<p>Das war's. ✅</p><p class="small muted">Auto verbindet = Start (ab 6 Uhr). Zuhause ankommen = Feierabend (ab 14 Uhr).</p><p><b>Optional:</b> Widget <b>Start/Stopp</b> auf den Homescreen legen: Homescreen lange drücken → <b>＋</b> → <b>Kurzbefehle</b> → Widget wählen.</p><p><b>Optional:</b> Kurzbefehl <b>„Umspannzeit öffnen“</b> (öffnet die App ohne Buchung):</p><a class="primary" style="display:block;text-align:center;padding:10px;border-radius:12px;text-decoration:none;font-weight:800" href="${ICLOUD.oeffnen}" target="_blank" rel="noopener">⬇ Laden</a>`]];
     let si=0; const drawSt=()=>{
       if(mode==="p"){b.querySelector("#kStep").innerHTML=`<p class="small">Per Siri, zwei Kurzbefehle:</p><button class="primary" id="kBt" style="width:100%;margin-bottom:8px">🚗 Arbeitsbeginn einrichten</button><button class="primary" id="kHm" style="width:100%">🏠 Feierabend einrichten</button>`;b.querySelector("#kBt").onclick=()=>autoWizard("bt");b.querySelector("#kHm").onclick=()=>autoWizard("heim");return}
 const L=mode==="p"?[P1,...ST.slice(1)]:FS; const [n,h,c]=L[si];b.querySelector("#kStep").innerHTML=`<div style="font-size:13px;opacity:.7">Schritt ${n} von 4</div><h3 style="margin:4px 0 10px;font-size:22px">${h}</h3><div style="font-size:17px;line-height:1.5">${c}</div><div class="grid2" style="margin-top:12px"><button class="ghost" id="kBk" ${si?"":"disabled"}>‹ Zurück</button><button class="primary" id="kNx">${si<3?"Weiter ›":"Fertig ✓"}</button></div>`;
