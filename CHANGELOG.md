@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung
 - Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist
 - Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend
 - Meldesystem-Popup bei Feierabend auch im Einfach-Modus
