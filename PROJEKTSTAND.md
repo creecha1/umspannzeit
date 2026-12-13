@@ -42,7 +42,7 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Feiertage Schleswig-Holstein jedes Jahr automatisch berechnet (`easter(y)`, `holidaysOf(y)`, `holName(k)`): kein Auto-Start, keine Morgen-Abfrage, nicht als Urlaubs-Arbeitstag gezählt; Schalter `S.holidays`
 - Verlauf mit Kalender (Monat, Stunden, Feiertage, Urlaub; Tag antippen → Details/Nachtragen), Liste und Standorte
 - Feierabend mit Privatfahrt (`e.priv=1`): Arbeitsende = Beginn der Privatfahrt; spätere Ankunft zuhause bucht nichts; Korrektur im Feierabend-Fenster (Vorschlag: Uhrzeit der Meldesystem-Abmeldung) und bei „Schon zuhause?“; Verlauf/PDF/CSV zeigen es
-- Einfach-Modus (`S.simple`, Einstellungen ganz oben): nur ▶ Arbeitsbeginn / ■ Arbeitsende; keine Ziele, Automatik (Links werden ignoriert), Abfragen, Meldesystem, On top; PDF/CSV ohne Einsatzort. Daten bleiben, Ausschalten stellt alles wieder her
+- Einfach-Modus (`S.simple`, Einstellungen ganz oben): ▶ Arbeitsbeginn / ■ Arbeitsende mit Standort und Aufgabe; keine Automatik (Links werden ignoriert), Abfragen, Meldesystem, Navigation, On top; PDF/CSV mit Einsatzort und Aufgabe. Daten bleiben, Ausschalten stellt alles wieder her
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
 - PDF-Nachweis (ohne Unterschriftsfelder), CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
 

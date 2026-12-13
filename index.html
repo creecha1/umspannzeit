@@ -854,7 +854,7 @@ const vacDay=k=>(S.vacs||[]).some(v=>k>=v.from&&k<=v.to);
 const curTask=e=>{const st=e.stops;return st&&st.length>1?st[st.length-1].task:e.task};
 function setTask(e,t){t=(t||"").trim()||undefined;const st=e.stops;if(st&&st.length>1)st[st.length-1].task=t;else e.task=t}
 const tasksText=e=>{const st=stopsOf(e);return st.length>1?st.filter(x=>x.task).map(x=>`${x.n}: ${x.task}`).join(" · "):(e.task||"")};
-// Einfach-Modus: nur Arbeitsbeginn/-ende per Knopf – ohne Ziele, Automatik, Abfragen, Meldesystem, Zeit on top (Daten bleiben erhalten)
+// Einfach-Modus: Arbeitsbeginn/-ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Meldesystem, Navigation, Zeit on top (Daten bleiben erhalten)
 const SIMPLE=()=>+S.simple===1;
 const siteName=e=>{const st=stopsOf(e);return st.length>1?st.map(x=>x.n).join(" → "):(e.site||(SIMPLE()?"Arbeitstag":"Ziel offen"))};
 // Zeit je Standort: vom Wechsel bis zum nächsten Wechsel bzw. Feierabend; on top anteilig
@@ -1148,7 +1148,7 @@ function beginDay(startTime,source){
   E.push(e); sortE(); save(); buzz();
   toast(`Arbeitsbeginn ${hm(e.start)} erfasst`);
   render(); show("today");
-  if(!SIMPLE()) askDestination(e.id);
+  askDestination(e.id);
 }
 function askDestination(id,mode){
   const e=E.find(x=>x.id===id); if(!e) return;
@@ -1163,7 +1163,7 @@ function askDestination(id,mode){
   const sorted=sites.slice().sort((a,b)=>a.n.localeCompare(b.n,"de"));
   const row=s=>`<div class="site" data-n="${esc(s.n)}"><div><b>${esc(s.n)}</b><div class="small muted">${esc(s.o||"")}${hasPos(s)?"":" · ohne Position"}</div></div><div class="d">${s._d!=null?(s._d/1000).toFixed(0)+" km":""}</div></div>`;
   openSheet(`
-    <h3>${mode==="add"?"Nächster Standort?":"Wohin fährst du heute?"}</h3>
+    <h3>${mode==="add"?"Nächster Standort?":(SIMPLE()?"Wo arbeitest du heute?":"Wohin fährst du heute?")}</h3>
     <div class="small muted" style="margin:-6px 2px 8px">${mode==="add"?`Bisher: <b style="color:var(--text)">${esc(e.site||"")}</b>. Ab jetzt zählt die Zeit für den neuen Standort.`:`Arbeitsbeginn <b style="color:var(--text)">${hm(e.start)} Uhr</b> ist gespeichert.`}</div>
     ${sites.length>5?`<input id="siteSearch" placeholder="Ziel suchen…" autocomplete="off">`:""}
     <div class="list" id="siteList">
@@ -1241,7 +1241,7 @@ function endWork(auto,endTime,priv){
   e.end=end.toISOString(); if(priv) e.priv=1; else delete e.priv; save(); buzz();
   toast(priv?`Feierabend ${hm(e.end)} – gute Privatfahrt! 🛍️`:(auto?"Zuhause erkannt – ":"")+(SIMPLE()?"Arbeitsende ":"Feierabend ")+hm(e.end));
   render(); show("today");
-  if(SIMPLE()) return;
+  if(SIMPLE()){ if(!e.site) askDestinationAfter(e.id); return; }
   const next=()=>{ if(!e.site){ askDestinationAfter(e.id); } else offerPlus(e.id); };
   if(+S.remindAbm && !e.abgemeldet) askAbmeldung(e.id,"feierabend",next); else next();
 }
@@ -1280,6 +1280,7 @@ function askDestinationAfter(id){
   $("#sheetBody").querySelectorAll(".site").forEach(el=>{const n=el.dataset.n;if(n&&!n.startsWith("__")){el.onclick=()=>{orig(id,n);offerPlus(id)}}});
 }
 function offerPlus(id){
+  if(SIMPLE()) return;
   const e=E.find(x=>x.id===id); if(!e||e.extraDone||!e.end) return;
   let custom=30;
   openSheet(`
@@ -1428,7 +1429,7 @@ function chooseNavApp(then){
 }
 // Nach Zielauswahl beim Arbeitsbeginn anbieten
 function offerNav(siteN){
-  if(!+S.nav) return;
+  if(!+S.nav||SIMPLE()) return;
   const site=S.sites.find(s=>s.n===siteN); if(!site) return;
   if(lastPos&&hasPos(site)&&dist(lastPos,site)<1500) return;   // schon vor Ort
   const go=()=>{
@@ -1487,11 +1488,15 @@ function renderToday(){
       :`<div class="trow quiet" id="bTask"><span class="ti">📝</span><span class="tl">Zweck eintragen<small>z. B. Stationskontrolle – optional</small></span><span class="go">›</span></div>`;
     if(+S.multi&&open.site) rows+=`<div class="trow" id="bAddStop"><span class="ti">➕</span><span class="tl">Weiter zum nächsten Standort?<small>z. B. zweites UW heute – kommt mit in die Auswertung</small></span><span class="go">›</span></div>`;
     if(st&&!hasPos(st)) rows+=`<div class="trow" id="bHere"><span class="ti">📍</span><span class="tl">Bin vor Ort – Position merken<small>dann erkennt die App „${esc(st.n)}“ automatisch</small></span><span class="go">›</span></div>`;
-    if(SIMPLE()){ rows="";
+    if(SIMPLE()){
       hero.innerHTML=`<div class="st"><i class="on"></i>Arbeitszeit läuft</div>
         <div class="tm"><span id="liveClock">${fmtMin(m)}</span><small>h</small></div>
+        <div class="hs ${open.site?"":"open"}">${open.site?esc(siteName(open)):"Standort noch offen"}</div>
         <div class="hm">seit ${hm(open.start)} Uhr${open.date!==ymd(now)?" ("+fmtD(open.date)+")":""}</div>
-        <div class="acts"><button id="bEditOpen"><b>✎</b>Beginn ändern</button></div>`; }
+        <div class="acts"><button id="bChgSite" class="${open.site?"":"hot"}"><b>📍</b>${open.site?"Standort ändern":"Standort wählen"}</button><button id="bEditOpen"><b>✎</b>Beginn ändern</button></div>`;
+      rows=+S.task&&open.site?(curTask(open)
+        ?`<div class="trow" id="bTask"><span class="ti">📝</span><span class="tl">${esc(curTask(open))}<small>Aufgabe · tippen zum Ändern</small></span><span class="go">›</span></div>`
+        :`<div class="trow quiet" id="bTask"><span class="ti">📝</span><span class="tl">Aufgabe eintragen<small>z. B. Stationskontrolle</small></span><span class="go">›</span></div>`):""; }
     else rows+=`<div class="trow quiet" id="bPriv"><span class="ti">🛍️</span><span class="tl">Feierabend – privat weiter<small>nicht direkt nach Hause? Arbeitszeit endet jetzt</small></span><span class="go">›</span></div>`;
     cta.innerHTML=SIMPLE()?`<button class="go-end" id="bEnd">■ Arbeitsende</button>`:`<button class="go-end" id="bEnd">🏠 Feierabend – zuhause</button>`;
   } else {
@@ -1507,7 +1512,7 @@ function renderToday(){
       if(SIMPLE()){
         hero.innerHTML=`<div class="st"><i class="ok"></i>Heute erledigt</div>
           <div class="tm">${fmtMin(done.reduce((a,e)=>a+totalMin(e),0))}<small>h</small></div>
-          <div class="hm">${done.map(e=>`${hm(e.start)}–${hm(e.end)} Uhr`).join(" · ")}</div>
+          ${done.map(e=>`<div class="hm">${hm(e.start)}–${hm(e.end)} Uhr · ${esc(siteName(e))}${tasksText(e)?" · 📝 "+esc(tasksText(e)):""}</div>`).join("")}
           <div class="acts"><button id="bEditLast"><b>✎</b>Bearbeiten</button></div>`;
         rows=`<div class="trow" id="bStart"><span class="ti">▶</span><span class="tl">Noch mal anfangen?<small>weiteren Zeitraum erfassen</small></span><span class="go">›</span></div>`; }
     } else {
@@ -1527,7 +1532,7 @@ function renderToday(){
         <div class="hm">${prev?`Zuletzt ${fmtD(prev.date)} · ${esc(siteName(prev))} · ${fmtMin(totalMin(prev))} h`:"Tippe unten auf „Losfahren“ – oder fahr einfach los, wenn die Automation eingerichtet ist."}</div>`;
       cta.innerHTML=SIMPLE()?`<button class="go-start" id="bStart">▶ Arbeitsbeginn</button>`:`<button class="go-start" id="bStart">🚗 Losfahren – Arbeitsbeginn</button>`;
       if(SIMPLE()&&!holName(ymd(now))) hero.querySelector(".hs").textContent="Noch nicht angefangen";
-      if(SIMPLE()) hero.querySelector(".hm").innerHTML=prev?`Zuletzt ${fmtD(prev.date)} · ${fmtMin(totalMin(prev))} h`:"Tippe unten auf „Arbeitsbeginn“ – und am Ende auf „Arbeitsende“.";
+      if(SIMPLE()) hero.querySelector(".hm").innerHTML=prev?`Zuletzt ${fmtD(prev.date)} · ${esc(siteName(prev))} · ${fmtMin(totalMin(prev))} h`:"Tippe unten auf „Arbeitsbeginn“ – und am Ende auf „Arbeitsende“.";
       }
     }
     if(!vacOn()&&!SIMPLE()) rows+=vacSoon()
@@ -1784,8 +1789,8 @@ function toLocalInput(iso){const d=new Date(iso);return `${ymd(d)}T${pad(d.getHo
 function editEntry(id){
   const e=E.find(x=>x.id===id); if(!e)return;
   openSheet(`<h3>Eintrag bearbeiten</h3>
-    <div ${SIMPLE()?'style="display:none"':""}><label>${stopsOf(e).length>1?"Standorte":"Ziel"}</label><div id="eStops"></div>
-    ${+S.multi||stopsOf(e).length>1?`<button class="ghost" id="eAddStop" style="margin-top:6px">+ Weiteren Standort an diesem Tag</button>`:""}</div>
+    <div><label>${stopsOf(e).length>1?"Standorte":SIMPLE()?"Standort":"Ziel"}</label><div id="eStops"></div>
+    ${(+S.multi&&!SIMPLE())||stopsOf(e).length>1?`<button class="ghost" id="eAddStop" style="margin-top:6px">+ Weiteren Standort an diesem Tag</button>`:""}</div>
     <label>Arbeitsbeginn</label><input type="datetime-local" id="eStart" value="${toLocalInput(e.start)}">
     <label>Feierabend</label><input type="datetime-local" id="eEnd" value="${e.end?toLocalInput(e.end):""}">
     <label class="chk" ${SIMPLE()?'style="display:none"':""}><input type="checkbox" id="ePriv" ${e.priv?"checked":""}> 🛍️ Danach Privatfahrt (Feierabend = Beginn der Privatfahrt)</label>
@@ -1865,7 +1870,9 @@ function renderSettings(){
   if(setPage==="root" && SIMPLE()){
     box.innerHTML=`
       <div class="mgroup">Modus</div>
-      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Nur Stunden per Knopf. Ausschalten = alle Funktionen zurück (Ziele, Automatik, Abfragen …), deine Daten bleiben.</small></span>${sw("sSimple",1)}</div></div>
+      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Beginn & Ende per Knopf, mit Standort und Aufgabe. Ausschalten = alle Funktionen zurück (Automatik, Abfragen, Meldesystem …), deine Daten bleiben.</small></span>${sw("sSimple",1)}</div></div>
+      <div class="mgroup">Standorte &amp; Aufgaben</div>
+      <div class="menu">${mi("sites","📍","Meine Standorte",S.sites.length)}${mi("extra","📝","Aufgaben",+S.task?S.tasks.length+" Standards":"aus")}</div>
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
       <div class="menu">${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
@@ -1874,7 +1881,7 @@ function renderSettings(){
   else if(setPage==="root"){
     box.innerHTML=`
       <div class="mgroup">Modus</div>
-      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Nur Stunden per Knopf – ohne Ziele, Automatik, Abfragen, Meldesystem und Zeit on top</small></span>${sw("sSimple",0)}</div></div>
+      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Beginn & Ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Meldesystem, Navigation und Zeit on top</small></span>${sw("sSimple",0)}</div></div>
       <div class="mgroup">Automatik</div>
       <div class="menu">${mi("vac","🌴","Urlaubsmodus",vacOn()?`<span style="color:var(--accent2)">an bis ${fmtDs(curVac().to)}</span>`:vacSoon()?`ab ${fmtDs(nextVac().from)}${upVacs().length>1?` · ${upVacs().length} geplant`:""}`:"aus")}</div>
       <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","🔔","Erinnerungen",nRem?nRem+" an":"aus")}</div>
@@ -1934,10 +1941,10 @@ function renderSettings(){
       </div>`;
   }
   else if(setPage==="extra"){
-    box.innerHTML=subHead("Zusatzfunktionen")+`
-      <p class="small muted" style="margin:0 2px 10px">Alles freiwillig – wer nur Arbeitszeit erfassen will, schaltet es einfach aus.</p>
+    box.innerHTML=subHead(SIMPLE()?"Aufgaben":"Zusatzfunktionen")+`
+      <div ${SIMPLE()?'style="display:none"':""}><p class="small muted" style="margin:0 2px 10px">Alles freiwillig – wer nur Arbeitszeit erfassen will, schaltet es einfach aus.</p>
       <div class="menu"><div class="mi"><span class="ic">➕</span><span class="lb">Mehrere Standorte pro Tag<small>Knopf „Weiter zum nächsten Standort?“ auf Heute. Fährst du ein zweites UW an, wird es mit Uhrzeit festgehalten und kommt in Verlauf, PDF und CSV.</small></span>${sw("sMulti",+S.multi)}</div></div>
-      <div class="menu"><div class="mi"><span class="ic">📍</span><span class="lb">Standort-Statistik<small>Reiter „Standorte“ im Verlauf: wo du am häufigsten bist – pro Monat, Jahr oder gesamt.</small></span>${sw("sStats",+S.stats)}</div></div>`;
+      <div class="menu"><div class="mi"><span class="ic">📍</span><span class="lb">Standort-Statistik<small>Reiter „Standorte“ im Verlauf: wo du am häufigsten bist – pro Monat, Jahr oder gesamt.</small></span>${sw("sStats",+S.stats)}</div></div></div>`;
     box.insertAdjacentHTML("beforeend",`<div class="mgroup">Zweck des Einsatzes</div>
       <div class="menu"><div class="mi"><span class="ic">📝</span><span class="lb">Zweck / Tätigkeit erfassen<small>z. B. Stationskontrolle – erscheint in Verlauf, Kalender, PDF und CSV</small></span>${sw("sTask",+S.task)}</div>
       ${+S.task?`<div class="mi"><span class="ic">🌅</span><span class="lb">Morgens nach der Zielwahl fragen<small>sonst jederzeit über „Zweck eintragen“ auf Heute oder im Verlauf</small></span>${sw("sAskTask",+S.askTask)}</div>`:""}</div>
@@ -2057,7 +2064,7 @@ function renderSettings(){
     $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render();toast("Zeiten gelöscht")}};
     $("#dAuto").onclick=resetAutos; $("#dReset").onclick=resetAll;
   }
-  const ss=$("#sSimple"); if(ss) ss.onchange=ev=>{S.simple=ev.target.checked?1:0; if(SIMPLE()) S.firstRun=false; save(); renderSettings(); render(); toast(SIMPLE()?"⏱ Einfach-Modus an – nur Stunden per Knopf":"Alle Funktionen wieder an")};
+  const ss=$("#sSimple"); if(ss) ss.onchange=ev=>{S.simple=ev.target.checked?1:0; if(SIMPLE()) S.firstRun=false; save(); renderSettings(); render(); toast(SIMPLE()?"⏱ Einfach-Modus an":"Alle Funktionen wieder an")};
   box.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>el.dataset.go==="tour"?showIntro(0):openSet(el.dataset.go));
   const bk=$("#setBack"); if(bk) bk.onclick=()=>openSet("root");
 }
@@ -2226,7 +2233,7 @@ function makePdf(){
   const pdfSite=e=>{const st=stopsOf(e);return st.length>1?st.map((x,i)=>x.n+(i?` (ab ${hm(x.t)})`:"")+(x.task?` – ${x.task}`:"")).join("\n"):(e.site||"Ziel offen")+(e.task?"\n"+e.task:"")};
   const body=list.map(e=>{const d=parseYmd(e.date);const h=holName(e.date);return[`${fmtD(e.date)}`,WD[d.getDay()],pdfSite(e)+(e.priv?"\nEnde: Beginn Privatfahrt":"")+(h?"\nFeiertag: "+h:""),hm(e.start),hm(e.end),fmtMin(workMin(e)),e.extra?"+"+fmtMin(e.extra):"",fmtMin(totalMin(e))]});
   // Einfach-Modus: ohne Einsatzort, ohne On top (wenn keine vergeben)
-  const keep=SIMPLE()?(s.x?[0,1,3,4,5,6,7]:[0,1,3,4,7]):[0,1,2,3,4,5,6,7], pick=r=>keep.map(i=>r[i]);
+  const keep=SIMPLE()?(s.x?[0,1,2,3,4,5,6,7]:[0,1,2,3,4,7]):[0,1,2,3,4,5,6,7], pick=r=>keep.map(i=>r[i]);
   const CS={0:{cellWidth:23},1:{cellWidth:10},3:{halign:"center"},4:{halign:"center"},5:{halign:"right"},6:{halign:"right",textColor:AMBER},7:{halign:"right",fontStyle:"bold"}}, cs={};
   keep.forEach((o,i)=>{if(CS[o])cs[i]=CS[o]});
   const head0=["Datum","Tag","Einsatzort","Beginn","Ende","Dauer","On top",SIMPLE()&&!s.x?"Stunden":"Gesamt"];
@@ -2266,7 +2273,7 @@ $("#btnCsv").onclick=()=>{
   const from=$("#exFrom").value,to=$("#exTo").value;
   const rows=[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer (h:mm)","On top (h:mm)","Gesamt (h:mm)","Standortwechsel","Zweck / Tätigkeit","Feiertag","Feierabend"]];
   inRange(from,to).filter(e=>e.end).forEach(e=>{const st=stopsOf(e);rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e)),st.length>1?st.map((x,i)=>`${x.n} ab ${hm(i?x.t:e.start)}`).join(" | "):"",tasksText(e),holName(e.date)||"",e.priv?"Beginn Privatfahrt":"zuhause"])});
-  if(SIMPLE()){ const k=[0,1,3,4,5,6,7]; rows.forEach((r,i)=>rows[i]=k.map(j=>r[j])); }
+  if(SIMPLE()){ const k=[0,1,2,3,4,5,6,7,9]; rows.forEach((r,i)=>rows[i]=k.map(j=>r[j])); }
   download(`Umspannzeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
 };
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;const ds={...(d.settings||{})};if(!Array.isArray(ds.vacs)){delete S.vacs}S=migrateS({...S,...ds});save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};

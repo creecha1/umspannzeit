@@ -18,4 +18,4 @@ Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash bu
 - `nachweis_pdf.js`: Beispiel-Nachweis (PDF) mit Zweck, mehreren Standorten und Feiertag
 - `vacs.js`: mehrere Urlaube (Umstellung vom alten Format, Überschneidung, Beenden, Sperre der Automatik, Kalender)
 - `priv.js`: Feierabend mit Privatfahrt (vorher, vergessen, „Schon zuhause?“, spätere Ankunft bucht nichts, CSV)
-- `simple.js`: Einfach-Modus (nur Beginn/Ende per Knopf, Automationen ignoriert, PDF/CSV ohne Einsatzort, Ausschalten stellt alles wieder her)
+- `simple.js`: Einfach-Modus (Beginn/Ende per Knopf mit Standort und Aufgabe, Automationen ignoriert, Ausschalten stellt alles wieder her)
