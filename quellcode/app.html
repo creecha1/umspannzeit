@@ -1151,9 +1151,6 @@ function renderToday(){
     if(last){ on("bPlus",()=>offerPlus(last.id)); on("bEditLast",()=>editEntry(last.id)); }
   }
   const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-  if(/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent) && !SIMPLE()){
-    box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--warn)"><h2 style="color:var(--warn)">Bitte in Safari öffnen</h2><div class="small">Die Automationen öffnen die App in <b>Safari</b>, und jeder Browser speichert getrennt. Sonst fehlen hier Zeiten.</div><div style="margin-top:8px"><a class="ghost" style="display:block;text-align:center;padding:11px;border-radius:12px;border:1px solid var(--line);font-weight:700;color:var(--navy);text-decoration:none" href="x-safari-${location.href.split("?")[0]}">In Safari öffnen</a></div></div>`);
-  }
   if(standalone && !S.hideSafariHint && !SIMPLE()){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--warn)">
       <h2 style="color:var(--warn)">Wichtig: App bitte in Safari nutzen</h2>
@@ -1726,7 +1723,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-14",t:["Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt","Automations-Links öffnen sich immer in Safari, auch wenn ein anderer Browser Standard ist","Hinweis, wenn die App in Chrome & Co. statt Safari offen ist"]},
+ {d:"2026-12-14",t:["Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt","Automations-Links öffnen sich immer in Safari, auch wenn ein anderer Browser Standard ist"]},
  {d:"2026-12-13",t:["Changelog in der App (Einstellungen → Was ist neu) und auf GitHub","Einfach-Modus: nur Beginn/Ende per Knopf, mit Standort und Aufgabe","Standard-Aufgaben: Stationskontrolle, Trenner-/Erderwartung, Sicherheitsbegehung","Feierabend mit anschließender Privatfahrt","Mehrere Urlaube eintragbar","Kurze Einführung beim ersten Start, Automatik nur als Empfehlung","PDF ohne Unterschriftsfelder"]},
  {d:"2026-12-12",t:["Feiertage Schleswig-Holstein, jedes Jahr automatisch","Kalender im Verlauf","Zweck/Aufgabe je Standort (Standards + freier Text)","Urlaubsmodus","Mehrere Standorte pro Tag und Standort-Statistik","Wochenend-Sperre für Automationen","Impressum"]}
 ];
