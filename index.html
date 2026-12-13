@@ -1875,7 +1875,7 @@ function renderSettings(){
       <div class="menu">${mi("sites","📍","Meine Standorte",S.sites.length)}${mi("extra","📝","Aufgaben",+S.task?S.tasks.length+" Standards":"aus")}</div>
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
-      <div class="menu">${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
+      <div class="menu">${mi("news","🆕","Was ist neu",APP_VER)}${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="root"){
@@ -1890,7 +1890,7 @@ function renderSettings(){
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("extra","🧩","Zusatzfunktionen",[+S.task&&"Zweck",+S.multi&&"Standorte",+S.stats&&"Statistik"].filter(Boolean).join(" · ")||"aus")}</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
-      <div class="menu">${mi("tour","▶️","Kurze Einführung","")}${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
+      <div class="menu">${mi("news","🆕","Was ist neu",APP_VER)}${mi("tour","▶️","Kurze Einführung","")}${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
@@ -1939,6 +1939,9 @@ function renderSettings(){
         <div class="small">Umspannzeit ist kein Angebot eines Arbeitgebers oder Netzbetreibers und steht mit keinem Unternehmen in Verbindung. Nutzung auf eigene Verantwortung, ohne Gewähr für Richtigkeit der erfassten Zeiten – maßgeblich bleibt die betriebliche Zeiterfassung.</div>
         <div class="small muted" style="margin-top:14px">Version ${APP_VER}</div>
       </div>`;
+  }
+  else if(setPage==="news"){
+    box.innerHTML=subHead("Was ist neu")+CHANGES.map(c=>`<div class="card"><h2>${fmtD(c.d)}</h2><ul class="small" style="margin:0;padding-left:18px">${c.t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")+`<p class="small muted" style="text-align:center">Auch auf GitHub: CHANGELOG.md</p>`;
   }
   else if(setPage==="extra"){
     box.innerHTML=subHead(SIMPLE()?"Aufgaben":"Zusatzfunktionen")+`
@@ -2136,7 +2139,12 @@ function autoWizard(id){
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
   });
 }
-const APP_VER="2026-12-12";
+/* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
+const CHANGES=[
+ {d:"2026-12-13",t:["Changelog in der App (Einstellungen → Was ist neu) und auf GitHub","Einfach-Modus: nur Beginn/Ende per Knopf, mit Standort und Aufgabe","Standard-Aufgaben: Stationskontrolle, Trenner-/Erderwartung, Sicherheitsbegehung","Feierabend mit anschließender Privatfahrt","Mehrere Urlaube eintragbar","Kurze Einführung beim ersten Start, Automatik nur als Empfehlung","PDF ohne Unterschriftsfelder"]},
+ {d:"2026-12-12",t:["Feiertage Schleswig-Holstein, jedes Jahr automatisch","Kalender im Verlauf","Zweck/Aufgabe je Standort (Standards + freier Text)","Urlaubsmodus","Mehrere Standorte pro Tag und Standort-Statistik","Wochenend-Sperre für Automationen","Impressum"]}
+];
+const APP_VER=CHANGES[0].d;
 const FB_REPO="https://github.com/creecha1/umspannzeit";
 const FB_SHEET="https://docs.google.com/spreadsheets/d/1YBQZg-ZdyHRZgE5eCek7t4DlbhLWWFOA/edit"; // Google-Liste (ohne Konto)
 function techInfo(){
