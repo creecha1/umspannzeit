@@ -2,6 +2,10 @@
 
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
+## 2026-12-16
+- Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).
+- Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)
+
 ## 2026-12-15
 - Hinweis auf Neuerungen beim ersten Öffnen nach einem Update
 - Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys

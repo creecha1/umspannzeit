@@ -386,7 +386,7 @@ const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (B
 let S = load(LS_S, null);
 let E = load(LS_E, []);
 const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
-  askMorning:0,morningAt:"06:00",askEvening:0,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0,multi:1,stats:1,holidays:1,task:1,askTask:1,tasks:["Stationskontrolle","Trenner-/Erderwartung","Sicherheitsbegehung"],simple:0};
+  askMorning:0,morningAt:"06:00",askEvening:0,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0,safari:1,multi:1,stats:1,holidays:1,task:1,askTask:1,tasks:["Stationskontrolle","Trenner-/Erderwartung","Sicherheitsbegehung"],simple:0};
 S={...DEF,...(S||{})};
 function migrateS(S){
   // Umstellung: alte Standard-Aufgaben → neue (nur wenn unverändert übernommen)
@@ -400,6 +400,7 @@ function migrateS(S){
   delete S.vac; delete S.vacLog; return S;
 }
 migrateS(S);
+if(+S.safariV!==1){ S.safari=1; S.safariV=1; }
 if(+S.notifV!==1){ S.askMorning=0; S.askEvening=0; S.notifV=1; }  // nur noch Meldesystem-Erinnerung
 save();
 
@@ -1424,6 +1425,8 @@ function addManual(k){
 /* ================= Einstellungen ================= */
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
+// Links für Automationen: mit „x-safari-“ öffnet iOS (ab 17) immer Safari – auch wenn Edge/Chrome Standard-Browser ist (Firmenhandy)
+const LBASE=()=>(+S.safari&&/^https:/.test(BASE())?"x-safari-":"")+BASE();
 const AUTOS=[
   {id:"bt",  grp:"Arbeitsbeginn", ic:"🚗", t:"Auto verbindet",  d:"Empfohlen – startet beim Einsteigen (Bluetooth/CarPlay)", url:"arbeitsbeginn-auto/", kind:"auto",
    steps:["Tab <b>Automation</b> → <b>＋</b> (oben rechts)","<b>Bluetooth</b> wählen → dein <b>Auto</b> auswählen → <b>Verbindet</b>","<b>Sofort ausführen</b> wählen → <b>Weiter</b>","<b>Neue leere Automation</b> → Aktion <b>„URL öffnen“</b> suchen","Feld <b>URL</b> antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
@@ -1502,17 +1505,19 @@ function renderSettings(){
         <div class="mi"><span class="ic">🛰️</span><span class="lb">Standort nutzen, wenn App offen<small>erkennt Ziel bei Ankunft & Verlassen</small></span>${sw("sAuto",+S.auto)}</div>
         <div class="mi"><span class="ic">⏱️</span><span class="lb">Automatischer Start nur<small>Schutz vor Fahrten am Abend/Wochenende</small></span></div>
         <div class="mi tight"><input type="time" id="sEarly" value="${S.early}"><span class="muted">bis</span><input type="time" id="sLate" value="${S.late}"></div>
+        <div class="mi"><span class="ic">🧭</span><span class="lb">Immer in Safari öffnen<small>Automationen öffnen die App in Safari, auch wenn Edge oder Chrome Standard ist (z. B. Firmenhandy, ab iOS 17). Nach dem Umschalten Automationen neu einrichten.</small></span>${sw("sSaf",+S.safari)}</div>
         <div class="mi"><span class="ic">📅</span><span class="lb">Auch am Wochenende<small>Automatik & Morgen-Abfrage auch Sa/So</small></span>${sw("sWe",+S.weekend)}</div>
         <div class="mi"><span class="ic">🎉</span><span class="lb">Feiertage Schleswig-Holstein frei<small>an Feiertagen kein Auto-Start, keine Morgen-Abfrage – jedes Jahr automatisch berechnet</small></span>${sw("sHol",+S.holidays)}</div>
       </div>`;
     box.innerHTML=html;
     box.querySelectorAll("[data-auto]").forEach(el=>el.onclick=()=>autoWizard(el.dataset.auto));
     box.querySelectorAll("[data-scopy]").forEach(btn=>btn.onclick=()=>{box.querySelectorAll("[data-scopy]").forEach(x=>{if(x!==btn&&x.classList.contains("okb")){x.textContent="① Siri";x.classList.remove("okb");x.classList.add("primary")}});copyText(siriPrompt(btn.dataset.scopy),btn,"✓ Kopiert")});
-    box.querySelectorAll("[data-lcopy]").forEach(btn=>btn.onclick=()=>copyText(BASE()+AUTOS.find(x=>x.id===btn.dataset.lcopy).url,btn,"✓ Link"));
+    box.querySelectorAll("[data-lcopy]").forEach(btn=>btn.onclick=()=>copyText(LBASE()+AUTOS.find(x=>x.id===btn.dataset.lcopy).url,btn,"✓ Link"));
     $("#sOpen").onclick=()=>{location.href="shortcuts://"};
     $("#sReAuto").onclick=e=>{e.preventDefault();resetAutos()};
     $("#sAuto").onchange=e=>{S.auto=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sWe").onchange=e=>{S.weekend=e.target.checked?1:0;save();renderSettings();toast("Gespeichert")};
+    $("#sSaf").onchange=e=>{S.safari=e.target.checked?1:0;save();renderSettings();toast("Gespeichert – Automationen bitte neu einrichten")};
     $("#sHol").onchange=e=>{S.holidays=e.target.checked?1:0;save();toast("Gespeichert")};
     $("#sEarly").onchange=e=>{S.early=e.target.value||"04:00";save()};
     $("#sLate").onchange=e=>{S.late=e.target.value||"11:00";save()};
@@ -1664,7 +1669,7 @@ const AUTOWHAT={icon:"Öffnet die Umspannzeit-App.",bt:"Startet in der Umspannze
 const WE_FILTER=id=>["bt","weg","heim"].includes(id)&&!+S.weekend;
 const WE_STEPS=`<ol class="wsteps"><li>Automation in Kurzbefehle antippen. Ganz oben (vor „URL öffnen“) Aktion <b>„Datum formatieren“</b> einfügen: Datum <b>Aktuelles Datum</b> → Datumsformat <b>Eigenes</b> → Format <b>EEEE</b>.</li><li>Darunter Aktion <b>„Wenn“</b>: <b>Formatiertes Datum</b> → <b>beginnt mit</b> → <b>S</b>.</li><li>In den Wenn-Block die Aktion <b>„Kurzbefehl stoppen“</b> ziehen. „Sonst“ bleibt leer.</li><li>„Text“ bzw. „URL öffnen“ bleiben <b>unter „Ende Wenn“</b> → <b>Fertig</b>.</li></ol><div class="small muted">Samstag und Sonntag beginnen als einzige Tage mit S – auf Deutsch wie auf Englisch.</div>`;
 function siriPrompt(id){
-  const u=BASE()+AUTOS.find(x=>x.id===id).url;
+  const u=LBASE()+AUTOS.find(x=>x.id===id).url;
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.abmAt} Uhr`}[id];
   const we=WE_FILTER(id);
   const notes=[we&&"nicht am Wochenende"].filter(Boolean);
@@ -1684,7 +1689,7 @@ function copyText(txt,btn,label){
   else prompt("Kopieren:",txt);
 }
 function autoWizard(id){
-  const a=AUTOS.find(x=>x.id===id); const url=BASE()+a.url; const steps=val(a.steps);
+  const a=AUTOS.find(x=>x.id===id); const url=LBASE()+a.url; const steps=val(a.steps);
   const seen=autoSeen(id); const sp=siriPrompt(id);
   openSheet(`<div class="list">
     <h3>${a.ic} ${val(a.t)}</h3>
@@ -1726,6 +1731,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
+ {d:"2026-12-16",t:["Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
  {d:"2026-12-14",t:["Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt"]},
  {d:"2026-12-13",t:["Changelog in der App (Einstellungen → Was ist neu) und auf GitHub","Einfach-Modus: nur Beginn/Ende per Knopf, mit Standort und Aufgabe","Standard-Aufgaben: Stationskontrolle, Trenner-/Erderwartung, Sicherheitsbegehung","Feierabend mit anschließender Privatfahrt","Mehrere Urlaube eintragbar","Kurze Einführung beim ersten Start, Automatik nur als Empfehlung","PDF ohne Unterschriftsfelder"]},
