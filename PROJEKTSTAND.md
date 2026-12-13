@@ -35,14 +35,14 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Zielauswahl, Navigation (Apple/Google), Meldesystem-Erinnerung, Feierabend per Automation/„Schon zuhause?“, Zeit on top (1× pro Tag)
 - Schutzregeln: Startfenster 04–11 Uhr, Wochenende aus, kurze Fahrten ohne Ziel verworfen, vergessener Feierabend wird nachgefragt
 - Automations-Assistent mit Siri-Befehl (Text + „URLs öffnen“), Link, Manuell; Wochenend-Sperre im Befehl (Datum formatieren EEEE → beginnt mit S → stoppen)
-- Willkommensseite stellt Automationen vor; Hinweis auf „Heute“, bis Start- und Feierabend-Automation laufen
+- Erster Start: kurze Einführung in 3 Schritten (App, zwei Knöpfe reichen, Automatik als Empfehlung – kein Zwang); erneut über Einstellungen → Kurze Einführung. Dezenter 💡-Tipp auf Heute, mit ✕ dauerhaft weg (`S.autoNudgeOff`)
 - Urlaubsmodus (`S.vac={from,to}`): kein Auto-Start, keine Abfragen, endet von selbst; `S.vacLog` als Verlauf. Bewusst ohne iPhone-Fokus-Kopplung (Fokus kann nach dem Urlaub anbleiben → keine Erfassung)
 - Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t,task}]`), Reiter „Standorte“ im Verlauf
 - Zweck/Tätigkeit je Standort (`e.task` bzw. `stops[i].task`): Abfrage „Was steht an?“ nach der Zielwahl (Standards `S.tasks` + Freitext), Zeile auf Heute, im Bearbeiten-Dialog, Verlauf, Kalender, PDF, CSV; abschaltbar (`S.task`, `S.askTask`)
 - Feiertage Schleswig-Holstein jedes Jahr automatisch berechnet (`easter(y)`, `holidaysOf(y)`, `holName(k)`): kein Auto-Start, keine Morgen-Abfrage, nicht als Urlaubs-Arbeitstag gezählt; Schalter `S.holidays`
 - Verlauf mit Kalender (Monat, Stunden, Feiertage, Urlaub; Tag antippen → Details/Nachtragen), Liste und Standorte
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
-- PDF-Nachweis, CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
+- PDF-Nachweis (ohne Unterschriftsfelder), CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
 
 ## Tests
 Langzeit-Simulation (2 × 126 Tage, inkl. Weihnachten/Neujahr/Ostern 2027) und Stresstest (769 Tage) ohne Fehler. Nicht auf echtem iPhone geprüft: Auslösen der Kurzbefehle, Siri-Umsetzung (v. a. Wenn-Bedingung), Verhalten bei gesperrtem iPhone.

@@ -301,6 +301,11 @@ body.has-cta main{padding-bottom:84px}
 .cd.hol{background:rgba(194,65,12,.10)}.cd.hol b,.cd.hol i{color:#C2410C}.cd.vac{background:rgba(240,138,0,.12)}
 .cd.today{border-color:var(--accent2)}.cd.sel{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
 .calleg{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}.lg.has{background:rgba(10,42,94,.35)}.lg.hol{background:rgba(194,65,12,.4)}.lg.vac{background:rgba(240,138,0,.45)}
+.trow .x{background:none;border:0;color:var(--muted);font-size:14px;padding:4px 6px;margin-left:4px;width:auto}
+.tdots{display:flex;justify-content:center;gap:7px;margin:16px 0 12px}.tdots span{width:7px;height:7px;border-radius:50%;background:var(--line);cursor:pointer}.tdots span.on{background:var(--navy);width:20px;border-radius:4px}
+.tmock{background:#F4F6F9;border-radius:var(--rc);padding:12px}.tm-b{border-radius:var(--rb);padding:11px;text-align:center;font-weight:800;font-size:14px;color:#fff}.tm-b.s{background:var(--accent2)}.tm-b.e{background:var(--navy)}
+.tm-c{text-align:center;font-size:11px;color:var(--muted);margin:3px 0 8px}.tm-c:last-child{margin-bottom:0}
+#tSlide{min-height:330px}
 </style>
 </head>
 <body>
@@ -1499,9 +1504,9 @@ function renderToday(){
     box.insertAdjacentHTML("beforeend",`<div class="card"><h2>💾 Backup fällig</h2><div class="small muted">${lastBk?"Letztes Backup vor "+Math.floor((Date.now()-lastBk)/864e5)+" Tagen.":"Noch kein Backup gemacht."} Deine Daten liegen nur auf diesem Gerät.</div><div style="margin-top:10px"><button class="ghost" id="bBk">Backup jetzt speichern</button></div></div>`);
     $("#bBk").onclick=doBackup;
   }
-  if(!S.firstRun && !vacOn() && autoCoreCount()<2 && !(S.autoNudgeUntil&&Date.now()<S.autoNudgeUntil)){
-    box.insertAdjacentHTML(openEntry()?"beforeend":"afterbegin",`<div class="trow nudge" id="bNudge"><span class="ti">⚡</span><span class="tl">Automatik ${autoCoreCount()?"erst halb":"noch nicht"} eingerichtet<small>Arbeitsbeginn &amp; Feierabend automatisch erfassen</small></span><span class="go">›</span><button class="x" id="bNudgeX" aria-label="Später">✕</button></div>`);
-    $("#bNudge").onclick=ev=>{if(ev.target.id==="bNudgeX"){S.autoNudgeUntil=Date.now()+7*864e5;save();render();return}showIntro()};
+  if(!S.firstRun && !vacOn() && autoCoreCount()<2 && !+S.autoNudgeOff){
+    box.insertAdjacentHTML("beforeend",`<div class="trow quiet" id="bNudge"><span class="ti">💡</span><span class="tl">Tipp: Automatik ${autoCoreCount()?"vervollständigen":"einrichten"}<small>optional – Arbeitsbeginn &amp; Feierabend ohne Tippen</small></span><span class="go">›</span><button class="x" id="bNudgeX" aria-label="Nicht mehr anzeigen">✕</button></div>`);
+    $("#bNudge").onclick=ev=>{if(ev.target.id==="bNudgeX"){S.autoNudgeOff=1;save();render();toast("Ausgeblendet – Automatik jederzeit unter Einstellungen");return}showIntro(2)};
   }
   if(S.firstRun){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
@@ -1511,13 +1516,14 @@ function renderToday(){
       <div style="margin-top:8px"><button class="ghost" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ziel anlegen (${S.sites.length} vorhanden)</button></div>
-      <div class="fauto"><div class="small"><b>3. Automationen – das Herzstück</b></div>
-        <div class="small" style="margin-top:3px">Einsteigen = Arbeitsbeginn, Ankommen = Feierabend. Ganz ohne Tippen. ${autoCoreCount()} von 2 eingerichtet.</div>
-        <div style="margin-top:8px"><button class="go-start" id="bFirstAuto">⚡ Jetzt einrichten · ca. 1 min je Automation</button></div></div>
+      <div class="small" style="margin-top:12px"><b>3. Automatik</b> <span class="muted">– optional, empfohlen.</span> Einsteigen = Arbeitsbeginn, Ankommen = Feierabend, ohne Tippen. Ohne sie nutzt du einfach die Knöpfe. ${autoCoreCount()} von 2 eingerichtet.</div>
+      <div style="margin-top:8px"><button class="ghost" id="bFirstAuto">⚡ Automatik einrichten · ca. 1 min je Automation</button></div>
+      <div style="margin-top:6px"><button class="ghost sm" id="bTour" style="border:0;color:var(--muted)">▶ Kurze Einführung ansehen</button></div>
       <div style="margin-top:12px"><button class="ghost" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
     $("#bFirstHome").onclick=setHome;
     $("#bFirstSite").onclick=()=>siteDialog(null);
     $("#bFirstAuto").onclick=()=>{setPage="auto";renderSettings();show("set")};
+    $("#bTour").onclick=()=>showIntro(0);
     $("#bSkip").onclick=()=>{S.firstRun=false;save();render()};
   }
 }
@@ -1556,25 +1562,52 @@ function vacSheet(){
   });
 }
 function autoCoreCount(){return ((autoDone("bt")||autoDone("weg"))?1:0)+(autoDone("heim")?1:0)}
-function showIntro(){
+function showIntro(start){
   S.introSeen=true; save();
   const ok=id=>autoDone(id)&&autoOn(id);
-  openSheet(`<div class="intro">
-    <div class="ikick">So arbeitet Umspannzeit</div>
-    <h3>Deine Zeit erfasst sich von allein.</h3>
-    <div class="small muted" style="margin:-4px 0 14px">Einmal einrichten – danach musst du die App im Alltag nicht mehr selbst öffnen. Das iPhone startet sie im richtigen Moment.</div>
+  const N=3; let i=+start||0;
+  const slides=[
+   ()=>`<div class="ikick">Kurz erklärt · 1 von 3</div>
+    <h3>Willkommen bei Umspannzeit</h3>
+    <div class="small muted" style="margin:-4px 0 12px">Deine Arbeitszeit für die Fahrten zu den Umspannwerken – vom Losfahren bis du wieder zuhause bist.</div>
     <div class="itl">
-      <div class="it"><span class="ii">🚗</span><div><b>Du steigst ins Auto</b><small>Arbeitsbeginn wird gebucht, die App fragt nach dem Umspannwerk${ok("bt")||ok("weg")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
-      <div class="it"><span class="ii">📟</span><div><b>Du verlässt das UW</b><small>Erinnerung: Im Meldesystem abmelden</small></div></div>
-      <div class="it"><span class="ii">🏠</span><div><b>Du kommst zuhause an</b><small>Feierabend wird gebucht, dann „Zeit on top?“${ok("heim")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
-      <div class="it"><span class="ii">⏰</span><div><b>Sicherheitsnetz um ${S.morningAt} und ${S.eveningAt}</b><small>„Moin! Schon losgefahren?“ und „Schon zuhause?“ – falls mal etwas nicht ausgelöst hat</small></div></div>
+      <div class="it"><span class="ii">🚗</span><div><b>Losfahren</b><small>Arbeitsbeginn – danach Ziel und auf Wunsch Zweck wählen</small></div></div>
+      <div class="it"><span class="ii">📟</span><div><b>Unterwegs</b><small>Erinnerung: im Meldesystem abmelden</small></div></div>
+      <div class="it"><span class="ii">🏠</span><div><b>Zuhause</b><small>Feierabend – einmal „Zeit on top?“</small></div></div>
+      <div class="it"><span class="ii">📄</span><div><b>Monatsende</b><small>Export → PDF-Nachweis oder CSV</small></div></div>
+    </div>`,
+   ()=>`<div class="ikick">Kurz erklärt · 2 von 3</div>
+    <h3>Zwei Knöpfe reichen</h3>
+    <div class="small muted" style="margin:-4px 0 12px">Auf <b>Heute</b> tippst du morgens und abends je einmal. Das funktioniert sofort, ganz ohne Einrichtung.</div>
+    <div class="tmock"><div class="tm-b s">🚗 Losfahren – Arbeitsbeginn</div><div class="tm-c">morgens</div>
+      <div class="tm-b e">🏠 Feierabend – zuhause</div><div class="tm-c">abends</div></div>
+    <div class="small muted" style="margin-top:12px">Vergessen? Kein Problem: Zeiten lassen sich jederzeit ändern, und im <b>Verlauf</b> trägst du Tage nach. Alle Daten bleiben auf deinem iPhone.</div>`,
+   ()=>`<div class="ikick">Kurz erklärt · 3 von 3 · Tipp</div>
+    <h3>Noch bequemer: Automatik</h3>
+    <div class="small muted" style="margin:-4px 0 12px"><b>Freiwillig, aber empfohlen.</b> Das iPhone öffnet die App dann im richtigen Moment – du musst nicht selbst dran denken.</div>
+    <div class="itl">
+      <div class="it"><span class="ii">🚗</span><div><b>Einsteigen ins Auto</b><small>= Arbeitsbeginn${ok("bt")||ok("weg")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
+      <div class="it"><span class="ii">🏠</span><div><b>Ankommen zuhause</b><small>= Feierabend${ok("heim")?" · <span class='okt'>✓ aktiv</span>":""}</small></div></div>
     </div>
-    <div class="small" style="margin:14px 0 4px">Eingerichtet wird das in der iPhone-App <b>Kurzbefehle</b> – mit Siri oder per Link, etwa <b>1 Minute pro Automation</b>. Der Assistent führt dich Schritt für Schritt.</div>
-    <button class="go-start" id="iGo" style="margin-top:10px">⚡ Automationen jetzt einrichten</button>
-    <button class="ghost" id="iLater" style="margin-top:8px">Erst mal umsehen</button>
-  </div>`,b=>{
-    b.querySelector("#iGo").onclick=()=>{closeSheet();setPage="auto";renderSettings();show("set");window.scrollTo(0,0)};
-    b.querySelector("#iLater").onclick=()=>{closeSheet();render()};
+    <div class="small" style="margin-top:10px">Einrichtung in der App <b>Kurzbefehle</b>, etwa 1 Minute je Automation – ein Assistent führt dich. Geht auch später: <b>Einstellungen → Automationen</b>.</div>`];
+  openSheet(`<div class="intro"><div id="tSlide"></div>
+    <div class="tdots">${[...Array(N)].map((_,k)=>`<span data-k="${k}"></span>`).join("")}</div>
+    <div id="tBtns"></div></div>`,b=>{
+    const draw=()=>{
+      b.querySelector("#tSlide").innerHTML=slides[i]();
+      b.querySelectorAll(".tdots span").forEach((d,k)=>{d.classList.toggle("on",k===i);d.onclick=()=>{i=k;draw()}});
+      b.querySelector("#tBtns").innerHTML=i<N-1
+        ?`<div class="grid2"><button class="ghost" id="iSkip">Überspringen</button><button class="primary" id="iNext">Weiter</button></div>`
+        :`<button class="primary" id="iLater">Los geht's</button><button class="ghost" id="iGo" style="margin-top:8px">⚡ Automatik einrichten (empfohlen)</button>`;
+      const g=id=>b.querySelector("#"+id);
+      if(g("iNext")) g("iNext").onclick=()=>{i++;draw()};
+      if(g("iSkip")) g("iSkip").onclick=()=>{closeSheet();render()};
+      if(g("iLater")) g("iLater").onclick=()=>{closeSheet();render()};
+      if(g("iGo")) g("iGo").onclick=()=>{closeSheet();setPage="auto";renderSettings();show("set");window.scrollTo(0,0)};
+    };
+    let x0=null; b.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+    b.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){i=Math.max(0,Math.min(N-1,i+(dx<0?1:-1)));draw()}});
+    draw();
   });
 }
 function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
@@ -1749,7 +1782,7 @@ function renderSettings(){
       <div class="mgroup">Allgemein</div>
       <div class="menu">${mi("extra","🧩","Zusatzfunktionen",[+S.task&&"Zweck",+S.multi&&"Standorte",+S.stats&&"Statistik"].filter(Boolean).join(" · ")||"aus")}</div>
       <div class="menu">${mi("prof","👤","Profil",esc(S.name)||"–")}${mi("data","💾","Daten, Backup & Reset","")}</div>
-      <div class="menu">${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
+      <div class="menu">${mi("tour","▶️","Kurze Einführung","")}${mi("fb","🐞","Feedback & Tests","")}${mi("imp","ℹ️","Impressum & Datenschutz","")}</div>
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
@@ -1923,7 +1956,7 @@ function renderSettings(){
     $("#dWipe").onclick=()=>{if(confirm("Wirklich ALLE erfassten Zeiten löschen?")&&confirm("Sicher? Das kann nicht rückgängig gemacht werden.")){E=[];save();render();toast("Zeiten gelöscht")}};
     $("#dAuto").onclick=resetAutos; $("#dReset").onclick=resetAll;
   }
-  box.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>openSet(el.dataset.go));
+  box.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>el.dataset.go==="tour"?showIntro(0):openSet(el.dataset.go));
   const bk=$("#setBack"); if(bk) bk.onclick=()=>openSet("root");
 }
 
@@ -2111,10 +2144,6 @@ function makePdf(){
     doc.autoTable({startY:y+3,head:[["Einsatzort","Einsätze","Gesamtzeit"]],body:rows,theme:"grid",styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:DARK},columnStyles:{1:{halign:"center"},2:{halign:"right"}},margin:{left:14,right:W/2}});
     if(anyMulti){doc.setFontSize(7.5);doc.setTextColor(...GREY);doc.text("Tage mit mehreren Standorten: Zeit anteilig ab dem jeweiligen Wechsel zugeordnet.",14,doc.lastAutoTable.finalY+5)}
   }
-  // Unterschrift
-  let y=doc.lastAutoTable.finalY+22; if(y>270){doc.addPage();y=30}
-  doc.setDrawColor(...GREY);doc.line(14,y,84,y);doc.line(W-84,y,W-14,y);
-  doc.setFontSize(8);doc.setTextColor(...GREY);doc.text("Datum, Unterschrift Mitarbeiter",14,y+4);doc.text("Datum, Unterschrift Vorgesetzter",W-84,y+4);
   // Seitenzahlen
   const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(`Seite ${i} von ${pc}`,W-14,290,{align:"right"});doc.text("Dauer = Arbeitsbeginn (Abfahrt) bis Feierabend (Ankunft zuhause) · erstellt mit Umspannzeit",14,290)}
   const fn=`Umspannzeit_Nachweis_${from}_bis_${to}.pdf`;

@@ -15,3 +15,4 @@ Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash bu
 | `shots.js` | Screenshots fürs Handbuch (`../handbuch/img/`) |
 | `pdf.js` | HTML → PDF (Handbuch/Kurzvorstellung), siehe PROJEKTSTAND.md |
 - `kalender.js`: Screenshots Kalender, „Was steht an?“, Zusatzfunktionen (Dezember 2026 mit Feiertagen/Urlaub)
+- `nachweis_pdf.js`: Beispiel-Nachweis (PDF) mit Zweck, mehreren Standorten und Feiertag
