@@ -1673,7 +1673,12 @@ function homeScreen(){
     <div class="small muted" style="margin:-6px 2px 10px">${edge?"Edge":chrome?"Chrome":ios?"Safari":"Browser"} – so liegt Umspannzeit wie eine App auf deinem Home-Bildschirm:</div>
     <ol class="steps small">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
     ${ios?`<div class="small muted" style="margin-top:8px">Das Symbol öffnet die App dann in ${edge?"Edge":chrome?"Chrome":"Safari"} – mit denselben Daten wie die Automationen, sofern das dein Standard-Browser ist.</div>`:""}
-    <button class="primary" id="hsOk" style="margin-top:12px">Verstanden</button>`,b=>b.querySelector("#hsOk").onclick=closeSheet);
+    ${ios?`<div class="card" style="margin-top:12px;padding:12px"><b class="small">Geht nicht? (z. B. Firmenhandy mit verwaltetem Edge)</b>
+      <div class="small muted" style="margin:4px 0 6px">Symbol über einen Kurzbefehl – öffnet die App im Standard-Browser, mit denselben Daten wie die Automationen:</div>
+      <ol class="steps small"><li>Unten <b>Adresse kopieren</b></li><li>App <b>Kurzbefehle</b> → <b>＋</b> → Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b></li><li>Oben Namen tippen: <b>Umspannzeit</b> → <b>Zum Home-Bildschirm</b> → Hinzufügen</li></ol>
+      <button class="ghost" id="hsCopy" style="margin-top:6px">📋 Adresse kopieren</button></div>`:""}
+    <button class="primary" id="hsOk" style="margin-top:12px">Verstanden</button>`,b=>{b.querySelector("#hsOk").onclick=closeSheet;
+    const c=b.querySelector("#hsCopy"); if(c) c.onclick=()=>{const u=location.href.split(/[?#]/)[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Adresse kopiert")).catch(()=>prompt("Adresse kopieren:",u))};});
 }
 function showIntro(start){
   S.introSeen=true; save();
@@ -2153,7 +2158,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-14",t:["Knopf „Auf den Home-Bildschirm“ (Einstellungen und Ersteinrichtung) mit Anleitung für Safari und Edge","Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt"]},
+ {d:"2026-12-14",t:["Knopf „Auf den Home-Bildschirm“ (Einstellungen und Ersteinrichtung) mit Anleitung für Safari und Edge – plus Kurzbefehl-Symbol als Alternative für Firmenhandys","Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt"]},
  {d:"2026-12-13",t:["Changelog in der App (Einstellungen → Was ist neu) und auf GitHub","Einfach-Modus: nur Beginn/Ende per Knopf, mit Standort und Aufgabe","Standard-Aufgaben: Stationskontrolle, Trenner-/Erderwartung, Sicherheitsbegehung","Feierabend mit anschließender Privatfahrt","Mehrere Urlaube eintragbar","Kurze Einführung beim ersten Start, Automatik nur als Empfehlung","PDF ohne Unterschriftsfelder"]},
  {d:"2026-12-12",t:["Feiertage Schleswig-Holstein, jedes Jahr automatisch","Kalender im Verlauf","Zweck/Aufgabe je Standort (Standards + freier Text)","Urlaubsmodus","Mehrere Standorte pro Tag und Standort-Statistik","Wochenend-Sperre für Automationen","Impressum"]}
 ];
