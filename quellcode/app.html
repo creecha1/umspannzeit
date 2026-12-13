@@ -1178,14 +1178,14 @@ function renderToday(){
       <div class="small"><b>1. Zuhause</b> – nur nötig für die automatische Erkennung (du solltest dafür zuhause sein).</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
-      <div style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ziel anlegen (${S.sites.length} vorhanden)</button></div>
+      <div class="grid2" style="margin-top:8px"><button class="ghost" id="bFirstSite">+ Ein Ziel</button><button class="ghost" id="bFirstList">📥 Liste hochladen</button></div><div class="small muted" style="margin-top:4px">${S.sites.length} Ziele vorhanden</div>
       <div class="small" style="margin-top:12px"><b>3. Automatik</b> <span class="muted">– optional, empfohlen.</span> Einsteigen = Arbeitsbeginn, Ankommen = Feierabend, ohne Tippen. Ohne sie nutzt du einfach die Knöpfe. ${autoCoreCount()} von 2 eingerichtet.</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstAuto">⚡ Automatik einrichten · ca. 1 min je Automation</button></div>
       <div style="margin-top:6px"><button class="ghost sm" id="bTour" style="border:0;color:var(--muted)">▶ Kurze Einführung ansehen</button></div>
       <div style="margin-top:12px"><button class="ghost" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
     $("#bFirstHome").onclick=setHome;
     const fh=$("#bFirstHS"); if(fh) fh.onclick=()=>autoWizard("widget");
-    $("#bFirstSite").onclick=()=>siteDialog(null);
+    $("#bFirstSite").onclick=()=>siteDialog(null); $("#bFirstList").onclick=()=>importSites();
     $("#bFirstAuto").onclick=()=>{setPage="auto";renderSettings();show("set")};
     $("#bTour").onclick=()=>showIntro(0);
     $("#bSkip").onclick=()=>{S.firstRun=false;save();render()};
