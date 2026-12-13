@@ -2,6 +2,9 @@
 
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
+## 2026-12-18
+- Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend
+
 ## 2026-12-17
 - Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri
 - Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“

@@ -1659,7 +1659,7 @@ function vacEdit(v){
       S.vacs=S.vacs.filter(x=>x!==v);save();closeSheet();render();toast("Urlaub gelöscht")};
   });
 }
-function autoCoreCount(){return ((autoDone("bt")||autoDone("weg"))?1:0)+(autoDone("heim")?1:0)}
+function autoCoreCount(){return autoDone("kombi")?2:((autoDone("bt")||autoDone("weg"))?1:0)+(autoDone("heim")?1:0)}
 function showIntro(start){
   S.introSeen=true; save();
   const ok=id=>autoDone(id)&&autoOn(id);
@@ -1840,8 +1840,8 @@ function addManual(k){
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
 // Fertige Kurzbefehle (iCloud) – ein Tipp lädt sie, Wochenend-Sperre und Safari-Link sind enthalten
-const ICLOUD={bt:"https://www.icloud.com/shortcuts/6373488d2ec64a48b0457baf862c7c45",heim:"https://www.icloud.com/shortcuts/492b45d23cc84499a702a60cd6891762",widget:"https://www.icloud.com/shortcuts/ff0f457bb8444bf4b01500edbea58758"};
-const ICNAME={bt:"Umspannzeit Arbeitsbeginn",heim:"Umspannzeit Feierabend",widget:"Losfahren"};
+const ICLOUD={kombi:"",bt:"https://www.icloud.com/shortcuts/6373488d2ec64a48b0457baf862c7c45",heim:"https://www.icloud.com/shortcuts/492b45d23cc84499a702a60cd6891762",widget:"https://www.icloud.com/shortcuts/ff0f457bb8444bf4b01500edbea58758"};
+const ICNAME={kombi:"Umspannzeit Auto",bt:"Umspannzeit Arbeitsbeginn",heim:"Umspannzeit Feierabend",widget:"Losfahren"};
 const ICTRIG={bt:"<b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b>",heim:"<b>Ankommen</b> → Ort: <b>Zuhause</b>"};
 // Links für Automationen: mit „x-safari-“ öffnet iOS (ab 17) immer Safari – auch wenn Edge/Chrome Standard-Browser ist (Firmenhandy)
 const LBASE=()=>(+S.safari&&/^https:/.test(BASE())?"x-safari-":"")+BASE();
@@ -1856,6 +1856,7 @@ const AUTOS=[
    steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.morningAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
   {id:"z2",  grp:"Abfragen",      ic:"📟", t:()=>"Meldesystem "+S.abmAt, d:"Erinnerung: im Meldesystem abmelden", url:"abfrage-nachmittags/", kind:"auto",
    steps:()=>["Tab <b>Automation</b> → <b>＋</b>",`<b>Tageszeit</b> → <b>${S.abmAt}</b> → Wiederholen: <b>Wöchentlich</b>, Mo–Fr`,"<b>Sofort ausführen</b> → <b>Weiter</b> → <b>Neue leere Automation</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b> → <b>Fertig</b>"]},
+  {id:"kombi",grp:"Automatik",   ic:"🚗", t:"Start & Feierabend", d:"Ein Kurzbefehl für beides: Auto verbindet = Arbeitsbeginn, Zuhause ankommen = Feierabend", url:"auto/", kind:"auto", steps:[]},
   {id:"icon",grp:"Symbol",        ic:"📲", t:"Symbol „Umspannzeit“", d:"App-Symbol auf dem Home-Bildschirm – klappt auch auf Firmenhandys", url:"", kind:"widget",
    steps:["Tab <b>Kurzbefehle</b> → <b>＋</b>","Aktion <b>„URL öffnen“</b> → Feld antippen → <b>Einsetzen</b>","Oben Namen tippen: <b>Umspannzeit</b>","Oben auf den Namen → <b>Zum Home-Bildschirm</b> → <b>Hinzufügen</b>"]},
   {id:"widget",grp:"Widget",      ic:"🔘", t:"Widget „Losfahren“", d:"Ein Tipp auf dem Homescreen = Arbeitsbeginn", url:"losfahren/", kind:"widget",
@@ -1879,7 +1880,7 @@ function subHead(title){return `<div class="back" id="setBack">‹ Einstellungen
 
 function renderSettings(){
   const box=$("#setRoot"); if(!box) return; if(setPage!=="root") ensureHist();
-  const nAuto=["bt","heim"].filter(id=>autoDone(id)&&autoOn(id)).length, totAuto=2;
+  const nAuto=(autoDone("kombi")&&autoOn("kombi"))||(autoDone("bt")&&autoDone("heim"))?1:0, totAuto=1;
   const nRem=[S.remindAbm].filter(x=>+x).length;
   if(setPage==="root" && SIMPLE()){
     box.innerHTML=`
@@ -1908,11 +1909,11 @@ function renderSettings(){
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
-    const order=["bt","heim","widget"];
+    const order=["kombi","widget"];
     let html=subHead("Automationen")+`
       <div class="card siricard">
         <div class="small" style="margin:0 0 6px"><b>⬇ Laden</b> antippen → in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b>. Dann Name antippen für die Automation (3 Schritte).</div>
-        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span><a class="primary sm dl" href="${ICLOUD[id]}" target="_blank" rel="noopener">⬇ Laden</a></div>`}).join("")}
+        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span>${ICLOUD[id]?`<a class="primary sm dl" href="${ICLOUD[id]}" target="_blank" rel="noopener">⬇ Laden</a>`:`<button class="primary sm" data-auto="${id}">Einrichten</button>`}</div>`}).join("")}
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
         <div class="small muted" style="margin-top:8px">Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></div>
       </div>`;
@@ -2081,10 +2082,10 @@ function renderSettings(){
 }
 
 // Fertige Aufträge für „Beschreibe einen Kurzbefehl“ (Apple Intelligence, iOS 27)
-const AUTONAME={bt:"Umspannzeit – Arbeitsbeginn (Auto verbindet)",weg:"Umspannzeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Umspannzeit – Feierabend (Zuhause angekommen)",z1:"Umspannzeit – Abfrage morgens",z2:"Umspannzeit – Meldesystem-Erinnerung",widget:"Losfahren",icon:"Umspannzeit"};
-const AUTOWHAT={icon:"Öffnet die Umspannzeit-App.",bt:"Startet in der Umspannzeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Umspannzeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Umspannzeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Umspannzeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Umspannzeit-App und erinnert daran, sich im Meldesystem abzumelden.",widget:"Startet in der Umspannzeit-App den Arbeitstag."};
+const AUTONAME={bt:"Umspannzeit – Arbeitsbeginn (Auto verbindet)",weg:"Umspannzeit – Arbeitsbeginn (Zuhause verlassen)",heim:"Umspannzeit – Feierabend (Zuhause angekommen)",z1:"Umspannzeit – Abfrage morgens",z2:"Umspannzeit – Meldesystem-Erinnerung",widget:"Losfahren",icon:"Umspannzeit",kombi:"Umspannzeit Auto"};
+const AUTOWHAT={kombi:"Startet morgens den Arbeitstag und bucht bei Ankunft zuhause den Feierabend.",icon:"Öffnet die Umspannzeit-App.",bt:"Startet in der Umspannzeit-App den Arbeitstag und fragt nach dem Umspannwerk.",weg:"Startet in der Umspannzeit-App den Arbeitstag, wenn ich morgens von zuhause losfahre.",heim:"Bucht in der Umspannzeit-App den Feierabend und fragt nach Zeit on top.",z1:"Öffnet die Umspannzeit-App mit der Frage: Schon losgefahren?",z2:"Öffnet die Umspannzeit-App und erinnert daran, sich im Meldesystem abzumelden.",widget:"Startet in der Umspannzeit-App den Arbeitstag."};
 // Automationen ohne Wochentag-Auswahl in iOS (Bluetooth/Ort) brechen am Wochenende selbst ab
-const WE_FILTER=id=>["bt","weg","heim"].includes(id)&&!+S.weekend;
+const WE_FILTER=id=>["bt","weg","heim","kombi"].includes(id)&&!+S.weekend;
 const WE_STEPS=`<ol class="wsteps"><li>Automation in Kurzbefehle antippen. Ganz oben (vor „URL öffnen“) Aktion <b>„Datum formatieren“</b> einfügen: Datum <b>Aktuelles Datum</b> → Datumsformat <b>Eigenes</b> → Format <b>EEEE</b>.</li><li>Darunter Aktion <b>„Wenn“</b>: <b>Formatiertes Datum</b> → <b>beginnt mit</b> → <b>S</b>.</li><li>In den Wenn-Block die Aktion <b>„Kurzbefehl stoppen“</b> ziehen. „Sonst“ bleibt leer.</li><li>„Text“ bzw. „URL öffnen“ bleiben <b>unter „Ende Wenn“</b> → <b>Fertig</b>.</li></ol><div class="small muted">Samstag und Sonntag beginnen als einzige Tage mit S – auf Deutsch wie auf Englisch.</div>`;
 function siriPrompt(id){
   const u=LBASE()+AUTOS.find(x=>x.id===id).url;
@@ -2096,7 +2097,7 @@ function siriPrompt(id){
   if(we) acts.push("Datum formatieren – Datum ist Aktuelles Datum, Datumsformat Eigenes, Formatzeichenfolge EEEE","Wenn das formatierte Datum mit S beginnt (Samstag oder Sonntag): Kurzbefehl stoppen. Ende Wenn.");
   acts.push(`Text mit dem Inhalt ${u}`); const tn=acts.length;
   acts.push(`URLs öffnen – Eingabe ist der Text aus Aktion ${tn}`);
-  const head=id==="widget"||id==="icon"?`Erstelle einen Kurzbefehl mit dem Namen „${AUTONAME[id]}“.`:`Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
+  const head=id==="widget"||id==="icon"||id==="kombi"?`Erstelle einen Kurzbefehl mit dem Namen „${AUTONAME[id]}“.`:`Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
 Auslöser: ${trig}.
 Ausführung: sofort, ohne Bestätigung und ohne Mitteilung.`;
   return head+"\n"+acts.map((a,i)=>`Aktion ${i+1}: ${a}`).join("\n");
@@ -2106,7 +2107,30 @@ function copyText(txt,btn,label){
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(()=>prompt("Kopieren:",txt));
   else prompt("Kopieren:",txt);
 }
+function kombiWizard(){
+  const id="kombi",url=LBASE()+"auto/",seen=autoSeen(id),sp=siriPrompt(id),nm=ICNAME.kombi;
+  openSheet(`<div class="list"><h3>🚗🏠 Start &amp; Feierabend</h3>
+    <div class="small muted" style="margin:-6px 2px 12px">Ein Kurzbefehl, zwei Auslöser. Die App erkennt selbst: morgens Arbeitsbeginn, zuhause Feierabend.</div>
+    ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
+    <div class="sec" style="margin:4px 0 6px">A · Kurzbefehl holen</div>
+    ${ICLOUD.kombi?`<a class="primary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:800" href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Kurzbefehl „${nm}“ laden</a><div class="small" style="margin:6px 2px">→ in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b>.</div>`
+    :`<button class="primary" id="kSiri">📋 Siri-Text kopieren</button><div class="small muted" style="margin:6px 2px">In Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen. Ohne Siri: neuer Kurzbefehl „${nm}“ → Aktion „URL öffnen“ → <a href="#" id="kLink">Link kopieren</a> und einsetzen.</div>`}
+    <div class="sec" style="margin:12px 0 6px">B · Zwei Automationen, beide mit diesem Kurzbefehl</div>
+    <ol class="wsteps small"><li>Tab <b>Automation</b> → <b>＋</b> → <b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b> → <b>Sofort ausführen</b> → <b>Weiter</b> → <b>${nm}</b></li>
+    <li>Noch einmal <b>＋</b> → <b>Ankommen</b> → Ort <b>Zuhause</b> → <b>Sofort ausführen</b> → <b>Weiter</b> → <b>${nm}</b></li></ol>
+    <div class="small muted" style="margin:8px 2px">Für die Feierabend-Erkennung bitte unter Einstellungen → <b>Zuhause</b> speichern und Safari den Standort erlauben. Ohne Standort fragt die App „Schon zuhause?“.</div>
+    <div class="menu" style="margin-top:10px"><div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
+    ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}</div>
+    <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details></div>`,
+  b=>{
+    const ks=b.querySelector("#kSiri"); if(ks) ks.onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert");
+    const kl=b.querySelector("#kLink"); if(kl) kl.onclick=ev=>{ev.preventDefault();copyText(url,kl,"✓ kopiert")};
+    b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
+    const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
+  });
+}
 function autoWizard(id){
+  if(id==="kombi") return kombiWizard();
   const a=AUTOS.find(x=>x.id===id); const url=LBASE()+a.url; const steps=val(a.steps);
   const seen=autoSeen(id); const sp=siriPrompt(id);
   openSheet(`<div class="list">
@@ -2157,6 +2181,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
+ {d:"2026-12-18",t:["Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
@@ -2321,9 +2346,9 @@ function handleAction(){
   const id=src==="auto"?(a==="start"?"bt":"heim"):src;
   if(AUTOS.some(x=>x.id===id)){ S.trig=S.trig||{}; S.trig[id]=new Date().toISOString(); save(); }
   if(!autoOn(id)){ return true; }
-  const isAuto=["bt","weg","heim","auto"].includes(src);
+  const isAuto=["bt","weg","heim","auto","kombi"].includes(src);
   if(SIMPLE() && (isAuto || a==="check" || ["z1","z2"].includes(src))){ toast("⏱ Einfach-Modus – Zeiten nur per Knopf",3500); return true; }
-  if(vacOn(t) && !openEntry() && (a==="check" || (a==="start"&&isAuto))){ toast(`🌴 Urlaubsmodus bis ${fmtDs(curVac(t).to)} – nichts gebucht`,3500); return true; }
+  if(vacOn(t) && !openEntry() && (a==="check" || ((a==="start"||a==="auto")&&isAuto))){ toast(`🌴 Urlaubsmodus bis ${fmtDs(curVac(t).to)} – nichts gebucht`,3500); return true; }
   if(a==="start"){
     // Automatischer Start nur im Zeitfenster und wenn heute noch nichts erfasst ist
     if(isAuto && (!timeInRange(t,S.early,S.late) || offDay(t) || todayEntries().some(e=>e.end))){ if(!openEntry()) toast(holName(ymd(t))&&+S.holidays?`🎉 ${holName(ymd(t))} – kein automatischer Start`:"Kein automatischer Start (Startfenster/Wochenende)"); return true; }
@@ -2331,6 +2356,7 @@ function handleAction(){
     beginDay(t,src);
   }
   else if(a==="ende"||a==="end") endWork(isAuto,t);
+  else if(a==="auto") autoKombi(t);
   else if(a==="plus"){const l=E.filter(e=>e.end&&!e.extraDone).pop();if(l)offerPlus(l.id)}
   else if(a==="check"){ if(!checkPrompts(true)) toast("Alles erledigt ✓"); }
   return true;
@@ -2338,6 +2364,21 @@ function handleAction(){
 setPreset("month");
 render();
 if(S.home||S.sites.some(hasPos)) startGps();
+// Ein Kurzbefehl für Start & Feierabend: kein Tag offen → Start (mit Schutzregeln); Tag offen → zuhause? Feierabend : weiter
+async function autoKombi(t){
+  const open=openEntry();
+  if(!open || open.date!==ymd(t)){
+    if((!timeInRange(t,S.early,S.late) || offDay(t) || todayEntries().some(e=>e.end))){ const pe=todayEntries().filter(x=>x.end).slice(-1)[0]; toast(pe?`Feierabend war schon um ${hm(pe.end)} – nichts gebucht`:holName(ymd(t))&&+S.holidays?`🎉 ${holName(ymd(t))} – kein automatischer Start`:"Kein automatischer Start (Startfenster/Wochenende)",3500); return; }
+    return beginDay(t,"kombi");
+  }
+  const age=(t-new Date(open.start))/60000;
+  if(age<45){ toast("Arbeitstag läuft seit "+hm(open.start)); return; }
+  let home=null;
+  if(S.home){ try{ const p=await Promise.race([getPos(),new Promise((_,r)=>setTimeout(r,10000))]); home=dist(p,S.home)<=Math.max(+S.radius||250,300); }catch(e){} }
+  if(home===true) endWork(true,t);
+  else if(home===false) toast("Unterwegs – Arbeitstag läuft weiter");
+  else askHome(open.id);
+}
 // Neuerungen seit der letzten Nutzung einmal anzeigen
 function showNews(){
   const seen=S.seenVer; S.seenVer=APP_VER; save();
