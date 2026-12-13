@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung
 - Hinweis „App geht am Wochenende auf?“ entfernt
 - Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung
 - Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist
