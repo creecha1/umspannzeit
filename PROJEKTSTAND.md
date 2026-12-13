@@ -41,6 +41,7 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Zweck/Tätigkeit je Standort (`e.task` bzw. `stops[i].task`): Abfrage „Was steht an?“ nach der Zielwahl (Standards `S.tasks`: Stationskontrolle, Trennerwartung, Erderwartung, Sicherheitsbegehung + Freitext), Zeile auf Heute, im Bearbeiten-Dialog, Verlauf, Kalender, PDF, CSV; abschaltbar (`S.task`, `S.askTask`)
 - Feiertage Schleswig-Holstein jedes Jahr automatisch berechnet (`easter(y)`, `holidaysOf(y)`, `holName(k)`): kein Auto-Start, keine Morgen-Abfrage, nicht als Urlaubs-Arbeitstag gezählt; Schalter `S.holidays`
 - Verlauf mit Kalender (Monat, Stunden, Feiertage, Urlaub; Tag antippen → Details/Nachtragen), Liste und Standorte
+- Feierabend mit Privatfahrt (`e.priv=1`): Arbeitsende = Beginn der Privatfahrt; spätere Ankunft zuhause bucht nichts; Korrektur im Feierabend-Fenster (Vorschlag: Uhrzeit der Meldesystem-Abmeldung) und bei „Schon zuhause?“; Verlauf/PDF/CSV zeigen es
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
 - PDF-Nachweis (ohne Unterschriftsfelder), CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
 

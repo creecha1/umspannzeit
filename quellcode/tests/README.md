@@ -17,3 +17,4 @@ Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash bu
 - `kalender.js`: Screenshots Kalender, „Was steht an?“, Zusatzfunktionen (Dezember 2026 mit Feiertagen/Urlaub)
 - `nachweis_pdf.js`: Beispiel-Nachweis (PDF) mit Zweck, mehreren Standorten und Feiertag
 - `vacs.js`: mehrere Urlaube (Umstellung vom alten Format, Überschneidung, Beenden, Sperre der Automatik, Kalender)
+- `priv.js`: Feierabend mit Privatfahrt (vorher, vergessen, „Schon zuhause?“, spätere Ankunft bucht nichts, CSV)
