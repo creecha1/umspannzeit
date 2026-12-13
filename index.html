@@ -814,7 +814,7 @@ function migrateS(S){
 }
 migrateS(S);
 if(+S.safariV!==1){ S.safari=1; S.safariV=1; }
-if(+S.notifV!==1){ S.askMorning=0; S.askEvening=0; S.notifV=1; }  // nur noch Meldesystem-Erinnerung
+if(+S.notifV!==2){ S.askMorning=0; S.askEvening=0; S.remindAbm=1; S.notifV=2; }  // keine Erinnerungen mehr – Meldesystem-Popup nur bei Feierabend
 save();
 
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -1332,7 +1332,7 @@ function onPos(p){
     else if(!open.site || !open.siteLocked){ open.siteLocked=true; setSite(open.id,here.n,true); }
   }
   if(open && here && here.n===open.site && !open.atSite){ open.atSite=true; open.reached=true; save(); }
-  if(open && open.atSite && !here){ open.atSite=false; save(); if(+S.remindAbm && !open.abgemeldet && !sheetOpen()) askAbmeldung(open.id,"verlassen"); }
+  if(open && open.atSite && !here){ open.atSite=false; save(); }
   if(!S.home){ $("#gpsState").textContent=here?here.n:"GPS an"; $("#gpsState").className="chip ok"; return; }
   const d=dist(lastPos,S.home), home=d<=S.radius;
   $("#gpsState").textContent=home?"Zuhause":here?here.n:`${d<1000?Math.round(d)+" m":(d/1000).toFixed(1)+" km"} von zuhause`;
@@ -1367,7 +1367,6 @@ function checkPrompts(force){
   const today=ymd(new Date()), open=openEntry(), t=nowMin();
   const sn=k=>!force&&snoozed(k);
   if(open && open.date!==today && (Date.now()-new Date(open.start))>16*3600e3){ fixForgottenEnd(open,()=>setTimeout(()=>checkPrompts(force),300)); return true; }
-  if(+S.remindAbm && open && !open.abgemeldet && t>=minOf(S.abmAt) && !sn("abm"+open.id)){ askAbmeldung(open.id,"tag",()=>setTimeout(()=>checkPrompts(force),300)); return true; }
   if(+S.askEvening && open && !(weekend&&!open) && t>=minOf(S.eveningAt) && !sn("eve"+today)){ askHome(open.id); return true; }
   if(+S.askMorning && !weekend && !vacOn() && !open && !todayEntries().length && !(S.off||{})[today] && t>=minOf(S.morningAt) && t<12*60 && !sn("mor"+today)){ askLeft(); return true; }
   return false;
@@ -1670,7 +1669,7 @@ function showIntro(start){
     <div class="small muted" style="margin:-4px 0 12px">Deine Arbeitszeit für die Fahrten zu den Umspannwerken – vom Losfahren bis du wieder zuhause bist.</div>
     <div class="itl">
       <div class="it"><span class="ii">🚗</span><div><b>Losfahren</b><small>Arbeitsbeginn – danach Ziel und auf Wunsch Zweck wählen</small></div></div>
-      <div class="it"><span class="ii">📟</span><div><b>Unterwegs</b><small>Erinnerung: im Meldesystem abmelden</small></div></div>
+      <div class="it"><span class="ii">📟</span><div><b>Feierabend</b><small>Popup: im Meldesystem abgemeldet?</small></div></div>
       <div class="it"><span class="ii">🏠</span><div><b>Zuhause</b><small>Feierabend – einmal „Zeit on top?“</small></div></div>
       <div class="it"><span class="ii">📄</span><div><b>Monatsende</b><small>Export → PDF-Nachweis oder CSV</small></div></div>
     </div>`,
@@ -1899,7 +1898,7 @@ function renderSettings(){
       <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Beginn & Ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Meldesystem, Navigation und Zeit on top</small></span>${sw("sSimple",0)}</div></div>
       <div class="mgroup">Automatik</div>
       <div class="menu">${mi("vac","🌴","Urlaubsmodus",vacOn()?`<span style="color:var(--accent2)">an bis ${fmtDs(curVac().to)}</span>`:vacSoon()?`ab ${fmtDs(nextVac().from)}${upVacs().length>1?` · ${upVacs().length} geplant`:""}`:"aus")}</div>
-      <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","🔔","Erinnerungen",nRem?nRem+" an":"aus")}</div>
+      <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","📟","Meldesystem",+S.remindAbm?"Popup bei Feierabend":"aus")}</div>
       <div class="mgroup">Orte</div>
       <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
       <div class="mgroup">Allgemein</div>
@@ -1980,15 +1979,13 @@ function renderSettings(){
     $("#sStats").onchange=ev=>{S.stats=ev.target.checked?1:0;save();render();toast("Gespeichert")};
   }
   else if(setPage==="rem"){
-    box.innerHTML=subHead("Erinnerungen")+`
+    box.innerHTML=subHead("Meldesystem")+`
       <div class="menu">
-        <div class="mi"><span class="ic">⚠️</span><span class="lb">Meldesystem abgemeldet?<small>nachmittags, beim Verlassen des Ziels, vor Feierabend</small></span>${sw("sAbm",+S.remindAbm)}</div>
-        ${+S.remindAbm?`<div class="mi tight"><span class="lb muted">ab</span><input type="time" id="sAbmt" value="${S.abmAt}"></div>`:""}
+        <div class="mi"><span class="ic">⚠️</span><span class="lb">Meldesystem abgemeldet?<small>Popup bei Feierabend (Knopf oder Automation)</small></span>${sw("sAbm",+S.remindAbm)}</div>
       </div>
-      <p class="small muted">Die Erinnerung erscheint beim Öffnen der App. Damit sie pünktlich von selbst kommt, richte unter <a href="#" id="goAuto">Automationen</a> die „Meldesystem“-Automation ein.</p>`;
+      <p class="small muted">Keine Benachrichtigungen mehr: Beim Feierabend fragt die App einmal, ob du dich im Meldesystem abgemeldet hast.</p>`;
     const bind=(id,key,isT)=>{const el=$("#"+id);if(el)el.onchange=e=>{S[key]=isT?(e.target.value||S[key]):(e.target.checked?1:0);save();renderSettings();toast("Gespeichert")}};
     bind("sAskM","askMorning");bind("sAskE","askEvening");bind("sAbm","remindAbm");bind("sAskMt","morningAt",1);bind("sAskEt","eveningAt",1);bind("sAbmt","abmAt",1);
-    $("#goAuto").onclick=e=>{e.preventDefault();openSet("auto")};
   }
   else if(setPage==="home"){
     box.innerHTML=subHead("Zuhause")+`
@@ -2181,7 +2178,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-18",t:["Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
+ {d:"2026-12-18",t:["Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},

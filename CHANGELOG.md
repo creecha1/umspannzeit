@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend
 - Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend
 
 ## 2026-12-17
