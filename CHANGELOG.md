@@ -2,6 +2,10 @@
 
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
+## 2026-12-17
+- Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri
+- Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“
+
 ## 2026-12-16
 - Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen
 - Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).

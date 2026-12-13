@@ -309,6 +309,7 @@ body.has-cta main{padding-bottom:84px}
 .vrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rc);margin-top:6px}.vrow>div{flex:1}.vrow b{display:block;font-size:14px}.vrow small{color:var(--muted);font-size:12px}.vrow.now{border-color:var(--accent2);background:rgba(240,138,0,.07)}.vrow button{width:40px}
 .linkb{display:block;width:100%;background:none;border:0;color:var(--navy);font-weight:600;font-size:13.5px;padding:12px 4px 2px;text-align:center}
 label.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;margin-top:12px;text-transform:none;letter-spacing:0}label.chk input{width:20px;height:20px;flex:0 0 20px;margin:0}
+.dl{display:inline-block;text-decoration:none;padding:7px 12px;border-radius:10px;font-weight:800;font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1586,7 +1587,7 @@ function renderToday(){
   if(S.firstRun && !SIMPLE()){
     box.insertAdjacentHTML("afterbegin",`<div class="card" style="border-color:var(--accent2)">
       <h2>Ersteinrichtung</h2>
-      ${standalone?"":`<div class="small" style="background:rgba(245,166,35,.12);border:1px solid var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>0. Aufs iPhone legen</b> – als Symbol auf dem Home-Bildschirm.<div style="margin-top:6px"><button class="ghost" id="bFirstHS">📲 Symbol einrichten</button></div></div>`}
+      ${standalone?"":`<div class="small" style="background:rgba(245,166,35,.12);border:1px solid var(--warn);border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>0. Aufs iPhone legen</b> – als Symbol auf dem Home-Bildschirm.<div style="margin-top:6px"><button class="ghost" id="bFirstHS">🔘 Widget „Losfahren“ einrichten</button></div></div>`}
       <div class="small"><b>1. Zuhause</b> – nur nötig für die automatische Erkennung (du solltest dafür zuhause sein).</div>
       <div style="margin-top:8px"><button class="ghost" id="bFirstHome">${S.home?"✓ Zuhause gespeichert":"📍 Zuhause speichern"}</button></div>
       <div class="small" style="margin-top:12px"><b>2. Ziele</b> – deine Umspannwerke. Jetzt oder später, auch direkt beim Losfahren.</div>
@@ -1596,7 +1597,7 @@ function renderToday(){
       <div style="margin-top:6px"><button class="ghost sm" id="bTour" style="border:0;color:var(--muted)">▶ Kurze Einführung ansehen</button></div>
       <div style="margin-top:12px"><button class="ghost" id="bSkip">${S.home||S.sites.length?"Fertig":"Später einrichten"}</button></div></div>`);
     $("#bFirstHome").onclick=setHome;
-    const fh=$("#bFirstHS"); if(fh) fh.onclick=()=>autoWizard("icon");
+    const fh=$("#bFirstHS"); if(fh) fh.onclick=()=>autoWizard("widget");
     $("#bFirstSite").onclick=()=>siteDialog(null);
     $("#bFirstAuto").onclick=()=>{setPage="auto";renderSettings();show("set")};
     $("#bTour").onclick=()=>showIntro(0);
@@ -1838,6 +1839,10 @@ function addManual(k){
 /* ================= Einstellungen ================= */
 /* ================= Einstellungen (Menü + Unterseiten) ================= */
 const BASE=()=>location.href.split(/[?#]/)[0];
+// Fertige Kurzbefehle (iCloud) – ein Tipp lädt sie, Wochenend-Sperre und Safari-Link sind enthalten
+const ICLOUD={bt:"https://www.icloud.com/shortcuts/6373488d2ec64a48b0457baf862c7c45",heim:"https://www.icloud.com/shortcuts/492b45d23cc84499a702a60cd6891762",widget:"https://www.icloud.com/shortcuts/ff0f457bb8444bf4b01500edbea58758"};
+const ICNAME={bt:"Umspannzeit Arbeitsbeginn",heim:"Umspannzeit Feierabend",widget:"Losfahren"};
+const ICTRIG={bt:"<b>Bluetooth</b> → dein <b>Auto</b> → <b>Verbindet</b>",heim:"<b>Ankommen</b> → Ort: <b>Zuhause</b>"};
 // Links für Automationen: mit „x-safari-“ öffnet iOS (ab 17) immer Safari – auch wenn Edge/Chrome Standard-Browser ist (Firmenhandy)
 const LBASE=()=>(+S.safari&&/^https:/.test(BASE())?"x-safari-":"")+BASE();
 const AUTOS=[
@@ -1874,7 +1879,7 @@ function subHead(title){return `<div class="back" id="setBack">‹ Einstellungen
 
 function renderSettings(){
   const box=$("#setRoot"); if(!box) return; if(setPage!=="root") ensureHist();
-  const nAuto=AUTOS.filter(a=>a.kind==="auto"&&autoDone(a.id)&&autoOn(a.id)).length, totAuto=AUTOS.filter(a=>a.kind==="auto").length;
+  const nAuto=["bt","heim"].filter(id=>autoDone(id)&&autoOn(id)).length, totAuto=2;
   const nRem=[S.remindAbm].filter(x=>+x).length;
   if(setPage==="root" && SIMPLE()){
     box.innerHTML=`
@@ -1903,11 +1908,11 @@ function renderSettings(){
       <p class="small muted" style="text-align:center;margin-top:18px">Alle Daten bleiben nur auf diesem Gerät.</p>`;
   }
   else if(setPage==="auto"){
-    const order=["bt","heim","z2","weg","widget","icon"];
+    const order=["bt","heim","widget"];
     let html=subHead("Automationen")+`
       <div class="card siricard">
-        <div class="small" style="margin:0 0 6px">Pro Automation: <b>① Siri</b> kopieren → in Kurzbefehle bei <b>„Beschreibe einen Kurzbefehl“</b> einsetzen → senden. Fehlt dort die Adresse: <b>② Link</b> kopieren und einsetzen. <span class="muted">Name antippen = Details &amp; manuelle Anleitung.</span></div>
-        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span><button class="primary sm" data-scopy="${id}">① Siri</button><button class="ghost sm" data-lcopy="${id}" style="margin-left:6px">② Link</button></div>`}).join("")}
+        <div class="small" style="margin:0 0 6px"><b>⬇ Laden</b> antippen → in Kurzbefehle <b>„Kurzbefehl hinzufügen“</b>. Dann Name antippen für die Automation (3 Schritte).</div>
+        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span><a class="primary sm dl" href="${ICLOUD[id]}" target="_blank" rel="noopener">⬇ Laden</a></div>`}).join("")}
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
         <div class="small muted" style="margin-top:8px">Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></div>
       </div>`;
@@ -1924,7 +1929,7 @@ function renderSettings(){
       </div>`;
     box.innerHTML=html;
     box.querySelectorAll("[data-auto]").forEach(el=>el.onclick=()=>autoWizard(el.dataset.auto));
-    box.querySelectorAll("[data-scopy]").forEach(btn=>btn.onclick=()=>{box.querySelectorAll("[data-scopy]").forEach(x=>{if(x!==btn&&x.classList.contains("okb")){x.textContent="① Siri";x.classList.remove("okb");x.classList.add("primary")}});copyText(siriPrompt(btn.dataset.scopy),btn,"✓ Kopiert")});
+    if(0) box.querySelectorAll("[data-scopy]").forEach(btn=>btn.onclick=()=>{box.querySelectorAll("[data-scopy]").forEach(x=>{if(x!==btn&&x.classList.contains("okb")){x.textContent="① Siri";x.classList.remove("okb");x.classList.add("primary")}});copyText(siriPrompt(btn.dataset.scopy),btn,"✓ Kopiert")});
     box.querySelectorAll("[data-lcopy]").forEach(btn=>btn.onclick=()=>copyText(LBASE()+AUTOS.find(x=>x.id===btn.dataset.lcopy).url,btn,"✓ Link"));
     $("#sOpen").onclick=()=>{location.href="shortcuts://"};
     $("#sReAuto").onclick=e=>{e.preventDefault();resetAutos()};
@@ -2109,8 +2114,16 @@ function autoWizard(id){
     <div class="small muted" style="margin:-6px 2px 12px">${a.d}</div>
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
     <div class="okbox" style="background:rgba(59,167,255,.1);border-color:rgba(59,167,255,.35);color:inherit"><b>${esc(AUTONAME[id])}</b><br><span class="small muted">${esc(AUTOWHAT[id])}</span><br><code class="small">…/${esc(a.url)}</code></div>
-    <div class="seg"><button class="on" data-m="siri">✨ Mit Siri</button><button data-m="man">Manuell</button></div>
-    <div id="mSiri">
+    ${ICLOUD[id]?`<div class="seg"><button class="on" data-m="dl">⬇ Laden</button><button data-m="siri">✨ Siri</button><button data-m="man">Manuell</button></div>
+    <div id="mDl">
+      <div class="step"><span class="n">1</span><a class="primary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:800" href="${ICLOUD[id]}" target="_blank" rel="noopener">⬇ Kurzbefehl „${ICNAME[id]}“ laden</a></div>
+      <div class="step top"><span class="n">2</span><div class="small">In Kurzbefehle <b>„Kurzbefehl hinzufügen“</b> antippen.</div></div>
+      ${ICTRIG[id]?`<div class="step top"><span class="n">3</span><div class="small">Tab <b>Automation</b> → <b>＋</b> → ${ICTRIG[id]} → <b>Sofort ausführen</b> → <b>Weiter</b></div></div>
+      <div class="step top"><span class="n">4</span><div class="small">Bei „Kurzbefehl“ <b>${ICNAME[id]}</b> auswählen → fertig.</div></div>`
+      :`<div class="step top"><span class="n">3</span><div class="small">Homescreen lange drücken → <b>Bearbeiten</b> → <b>Widget hinzufügen</b> → <b>Kurzbefehle</b> → „${ICNAME[id]}“ platzieren.</div></div>`}
+      <div class="small muted" style="margin:6px 2px">Wochenend-Sperre und Safari sind schon drin.</div>
+    </div>`:`<div class="seg"><button class="on" data-m="siri">✨ Mit Siri</button><button data-m="man">Manuell</button></div>`}
+    <div id="mSiri"${ICLOUD[id]?' style="display:none"':""}>
       <div class="siri">${esc(sp)}</div>
       <div class="step"><span class="n">1</span><button class="primary" id="wSiri">📋 Siri-Befehl kopieren</button></div>
       <div class="step"><span class="n">2</span><button class="ghost" id="wOpen1">Kurzbefehle-App öffnen ↗</button></div>
@@ -2133,7 +2146,7 @@ function autoWizard(id){
     <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details>
   </div>`,
   b=>{
-    b.querySelectorAll(".seg button").forEach(x=>x.onclick=()=>{b.querySelectorAll(".seg button").forEach(y=>y.classList.toggle("on",y===x));b.querySelector("#mSiri").style.display=x.dataset.m==="siri"?"":"none";b.querySelector("#mMan").style.display=x.dataset.m==="man"?"":"none"});
+    b.querySelectorAll(".seg button").forEach(x=>x.onclick=()=>{b.querySelectorAll(".seg button").forEach(y=>y.classList.toggle("on",y===x));b.querySelector("#mSiri").style.display=x.dataset.m==="siri"?"":"none";const dl=b.querySelector("#mDl");if(dl)dl.style.display=x.dataset.m==="dl"?"":"none";b.querySelector("#mMan").style.display=x.dataset.m==="man"?"":"none"});
     b.querySelector("#wSiri").onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert – jetzt Schritt 2");
     b.querySelector("#wLink").onclick=ev=>copyText(url,ev.currentTarget,"✓ Link kopiert – jetzt Schritt 5");
     b.querySelector("#wCopy").onclick=ev=>copyText(url,ev.currentTarget,"✓ Kopiert – jetzt Schritt 2");
@@ -2144,6 +2157,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
+ {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
  {d:"2026-12-14",t:["Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt"]},
