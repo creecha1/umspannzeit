@@ -2,8 +2,11 @@
 
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
+## 2026-12-15
+- Hinweis auf Neuerungen beim ersten Öffnen nach einem Update
+- Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys
+
 ## 2026-12-14
-- Knopf „Auf den Home-Bildschirm“ (Einstellungen und Ersteinrichtung) mit Anleitung für Safari und Edge – plus Kurzbefehl-Symbol als Alternative für Firmenhandys
 - Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt
 
 ## 2026-12-13
