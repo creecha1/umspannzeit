@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-14
+- Knopf „Auf den Home-Bildschirm“ (Einstellungen und Ersteinrichtung) mit Anleitung für Safari und Edge
 - Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt
 
 ## 2026-12-13
