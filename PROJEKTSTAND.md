@@ -36,9 +36,9 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Schutzregeln: Startfenster 04–11 Uhr, Wochenende aus, kurze Fahrten ohne Ziel verworfen, vergessener Feierabend wird nachgefragt
 - Automations-Assistent mit Siri-Befehl (Text + „URLs öffnen“), Link, Manuell; Wochenend-Sperre im Befehl (Datum formatieren EEEE → beginnt mit S → stoppen)
 - Erster Start: kurze Einführung in 3 Schritten (App, zwei Knöpfe reichen, Automatik als Empfehlung – kein Zwang); erneut über Einstellungen → Kurze Einführung. Dezenter 💡-Tipp auf Heute, mit ✕ dauerhaft weg (`S.autoNudgeOff`)
-- Urlaubsmodus (`S.vac={from,to}`): kein Auto-Start, keine Abfragen, endet von selbst; `S.vacLog` als Verlauf. Bewusst ohne iPhone-Fokus-Kopplung (Fokus kann nach dem Urlaub anbleiben → keine Erfassung)
+- Urlaubsmodus mit beliebig vielen Urlauben (`S.vacs=[{from,to}]`, altes `S.vac`/`S.vacLog` wird beim Start und beim Wiederherstellen umgestellt): kein Auto-Start, keine Abfragen, endet von selbst; Überschneidungen werden abgewiesen. Bewusst ohne iPhone-Fokus-Kopplung
 - Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t,task}]`), Reiter „Standorte“ im Verlauf
-- Zweck/Tätigkeit je Standort (`e.task` bzw. `stops[i].task`): Abfrage „Was steht an?“ nach der Zielwahl (Standards `S.tasks` + Freitext), Zeile auf Heute, im Bearbeiten-Dialog, Verlauf, Kalender, PDF, CSV; abschaltbar (`S.task`, `S.askTask`)
+- Zweck/Tätigkeit je Standort (`e.task` bzw. `stops[i].task`): Abfrage „Was steht an?“ nach der Zielwahl (Standards `S.tasks`: Stationskontrolle, Trennerwartung, Erderwartung, Sicherheitsbegehung + Freitext), Zeile auf Heute, im Bearbeiten-Dialog, Verlauf, Kalender, PDF, CSV; abschaltbar (`S.task`, `S.askTask`)
 - Feiertage Schleswig-Holstein jedes Jahr automatisch berechnet (`easter(y)`, `holidaysOf(y)`, `holName(k)`): kein Auto-Start, keine Morgen-Abfrage, nicht als Urlaubs-Arbeitstag gezählt; Schalter `S.holidays`
 - Verlauf mit Kalender (Monat, Stunden, Feiertage, Urlaub; Tag antippen → Details/Nachtragen), Liste und Standorte
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung

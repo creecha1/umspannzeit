@@ -301,6 +301,7 @@ body.has-cta main{padding-bottom:84px}
 .tmock{background:#F4F6F9;border-radius:var(--rc);padding:12px}.tm-b{border-radius:var(--rb);padding:11px;text-align:center;font-weight:800;font-size:14px;color:#fff}.tm-b.s{background:var(--accent2)}.tm-b.e{background:var(--navy)}
 .tm-c{text-align:center;font-size:11px;color:var(--muted);margin:3px 0 8px}.tm-c:last-child{margin-bottom:0}
 #tSlide{min-height:330px}
+.vrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rc);margin-top:6px}.vrow>div{flex:1}.vrow b{display:block;font-size:14px}.vrow small{color:var(--muted);font-size:12px}.vrow.now{border-color:var(--accent2);background:rgba(240,138,0,.07)}.vrow button{width:40px}
 </style>
 </head>
 <body>
@@ -383,8 +384,17 @@ const SHORT_TRIP=30;        // min: kürzere Fahrten ohne Ziel = keine Arbeit (B
 let S = load(LS_S, null);
 let E = load(LS_E, []);
 const DEF={name:"",pnr:"",home:null,radius:250,auto:1,early:"04:00",late:"11:00",sites:[],firstRun:true,lastSites:[],
-  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0,multi:1,stats:1,holidays:1,task:1,askTask:1,tasks:["Stationskontrolle","Wartung","Störungsbeseitigung","Schalthandlung","Prüfung / Messung","Begehung","Fremdfirma begleiten"]};
-S={...DEF,...(S||{})}; save();
+  askMorning:1,morningAt:"06:00",askEvening:1,eveningAt:"16:00",remindAbm:1,abmAt:"16:00",snooze:{},off:{},nav:1,navApp:null,weekend:0,multi:1,stats:1,holidays:1,task:1,askTask:1,tasks:["Stationskontrolle","Trennerwartung","Erderwartung","Sicherheitsbegehung"]};
+S={...DEF,...(S||{})};
+function migrateS(S){
+  // Umstellung: alte Standard-Aufgaben → neue (nur wenn unverändert übernommen)
+  if(+S.tasksV!==2){ if(JSON.stringify(S.tasks)===JSON.stringify(["Stationskontrolle","Wartung","Störungsbeseitigung","Schalthandlung","Prüfung / Messung","Begehung","Fremdfirma begleiten"])) S.tasks=[...DEF.tasks]; S.tasksV=2; }
+  // Umstellung: ein Urlaub (S.vac + S.vacLog) → Liste S.vacs
+  if(!Array.isArray(S.vacs)){ const l=(S.vacLog||[]).map(x=>({...x})); if(S.vac){const o=l.find(x=>x.from===S.vac.from); if(o) o.to=S.vac.to; else l.push({...S.vac});}
+    S.vacs=l.filter(x=>x&&x.from&&x.to&&x.to>=x.from).sort((a,b)=>a.from.localeCompare(b.from)); }
+  delete S.vac; delete S.vacLog; return S;
+}
+migrateS(S); save();
 
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(){localStorage.setItem(LS_S,JSON.stringify(S));localStorage.setItem(LS_E,JSON.stringify(E))}
@@ -422,7 +432,7 @@ function holidaysOf(y){if(_hol[y])return _hol[y];const o=easter(y),r={},add=(d,n
 const holName=k=>holidaysOf(+k.slice(0,4))[k]||null;
 // freier Tag für die Automatik: Wochenende (außer „Auch am Wochenende“) oder Feiertag (wenn beachtet)
 const offDay=d=>{const wd=d.getDay();return ((wd===0||wd===6)&&!+S.weekend)||(+S.holidays&&!!holName(ymd(d)))};
-const vacDay=k=>[...(S.vacLog||[]),S.vac].some(v=>v&&k>=v.from&&k<=v.to);
+const vacDay=k=>(S.vacs||[]).some(v=>k>=v.from&&k<=v.to);
 /* Zweck / Tätigkeit: gilt für den aktuellen Standort */
 const curTask=e=>{const st=e.stops;return st&&st.length>1?st[st.length-1].task:e.task};
 function setTask(e,t){t=(t||"").trim()||undefined;const st=e.stops;if(st&&st.length>1)st[st.length-1].task=t;else e.task=t}
@@ -1038,9 +1048,9 @@ function renderToday(){
       const prev=E.filter(e=>e.end&&e.date<ymd(now)).slice(-1)[0];
       if(vacOn()){
       hero.innerHTML=`<div class="st"><i class="vac"></i>Urlaubsmodus</div>
-        <div class="tm vac">🌴<small>bis ${fmtDs(S.vac.to)}</small></div>
+        <div class="tm vac">🌴<small>bis ${fmtDs(curVac().to)}</small></div>
         <div class="hs">Schönen Urlaub!</div>
-        <div class="hm">Automatik und Abfragen sind pausiert. Ab ${fmtDs(addDays(S.vac.to,1))} läuft alles wieder normal.</div>
+        <div class="hm">Automatik und Abfragen sind pausiert. Ab ${fmtDs(addDays(curVac().to,1))} läuft alles wieder normal.</div>
         <div class="acts"><button id="bVacEdit"><b>📅</b>Zeitraum ändern</button><button class="hot" id="bVacEnd"><b>✓</b>Urlaub beenden</button></div>`;
       cta.innerHTML="";
       rows+=`<div class="trow" id="bStart"><span class="ti">🚗</span><span class="tl">Doch arbeiten?<small>Arbeitsbeginn trotzdem erfassen</small></span><span class="go">›</span></div>`;
@@ -1053,7 +1063,7 @@ function renderToday(){
       }
     }
     if(!vacOn()) rows+=vacSoon()
-      ?`<div class="trow" id="bVac"><span class="ti">🌴</span><span class="tl">Urlaub ab ${fmtDs(S.vac.from)}<small>bis ${fmtDs(S.vac.to)} · tippen zum Ändern</small></span><span class="go">›</span></div>`
+      ?`<div class="trow" id="bVac"><span class="ti">🌴</span><span class="tl">Urlaub ab ${fmtDs(nextVac().from)}<small>bis ${fmtDs(nextVac().to)}${upVacs().length>1?` · +${upVacs().length-1} weitere`:""} · tippen zum Ändern</small></span><span class="go">›</span></div>`
       :`<div class="trow quiet" id="bVac"><span class="ti">🌴</span><span class="tl">Urlaubsmodus<small>Automatik &amp; Abfragen pausieren</small></span><span class="go">›</span></div>`;
   }
   box.innerHTML=rows;
@@ -1072,8 +1082,8 @@ function renderToday(){
   } else {
     const last=done[done.length-1];
     on("bStart",()=>beginDay(new Date(),"manuell"));
-    on("bVac",vacSheet); on("bVacEdit",vacSheet);
-    on("bVacEnd",()=>{if(confirm("Urlaubsmodus jetzt beenden?")){const y=addDays(ymd(new Date()),-1);S.vacLog=(S.vacLog||[]).map(x=>x.from===S.vac.from?{...x,to:y}:x).filter(x=>x.to>=x.from);S.vac=null;save();render();toast("Willkommen zurück!")}});
+    on("bVac",vacSheet); on("bVacEdit",()=>vacEdit(curVac()));
+    on("bVacEnd",()=>{if(confirm("Urlaubsmodus jetzt beenden?")) endVac()});
     if(last){ on("bPlus",()=>offerPlus(last.id)); on("bEditLast",()=>editEntry(last.id)); }
   }
   const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -1118,35 +1128,56 @@ function renderToday(){
 setInterval(()=>{const el=$("#liveClock");const o=openEntry();if(el&&o)el.textContent=fmtMin((Date.now()-new Date(o.start))/60000);const ic=$("#idleClock");if(ic)ic.textContent=hm(new Date().toISOString())},15000);
 
 /* ================= Urlaubsmodus ================= */
-// S.vac={from,to} (inkl.) – in dem Zeitraum: kein Auto-Start, keine Abfragen. Endet von selbst.
-const vacOn=(d)=>{const v=S.vac,k=ymd(d||new Date());return !!(v&&k>=v.from&&k<=v.to)};
-const vacSoon=()=>{const v=S.vac;return !!(v&&v.from>ymd(new Date()))};
+// S.vacs=[{from,to}] (inkl.) – beliebig viele Urlaube. Im Zeitraum: kein Auto-Start, keine Abfragen. Endet von selbst.
+const curVac=(d)=>{const k=ymd(d||new Date());return (S.vacs||[]).find(v=>k>=v.from&&k<=v.to)||null};
+const nextVac=()=>{const k=ymd(new Date());return (S.vacs||[]).filter(v=>v.from>k).sort((a,b)=>a.from.localeCompare(b.from))[0]||null};
+const upVacs=()=>{const k=ymd(new Date());return (S.vacs||[]).filter(v=>v.to>=k).sort((a,b)=>a.from.localeCompare(b.from))};
+const vacOn=(d)=>!!curVac(d);
+const vacSoon=()=>!!nextVac();
+const vacWd=(f,t)=>{let n=0,k=f;while(k<=t){const wd=parseYmd(k).getDay();if(wd%6&&!holName(k))n++;k=addDays(k,1)}return n};
+function endVac(){const v=curVac();if(!v)return;const y=addDays(ymd(new Date()),-1);v.to=y;S.vacs=S.vacs.filter(x=>x.to>=x.from);save();render();toast("Urlaubsmodus beendet – willkommen zurück!")}
 const fmtDs=k=>{const d=parseYmd(k);return `${WD[d.getDay()]} ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`};
 function addDays(k,n){const d=parseYmd(k);d.setDate(d.getDate()+n);return ymd(d)}
 function vacSheet(){
-  const today=ymd(new Date()), v=S.vac&&S.vac.to>=today?S.vac:null;
-  let from=v?v.from:today, to=v?v.to:addDays(today,6);
-  openSheet(`<h3>🌴 Urlaubsmodus</h3>
-    <div class="small muted" style="margin:-6px 2px 10px">In dieser Zeit bucht die App <b>nichts automatisch</b> und stellt <b>keine Fragen</b> (Moin-Abfrage, Meldesystem). Danach geht es von selbst normal weiter.</div>
+  const list=upVacs(); if(!list.length) return vacEdit(null);
+  const past=(S.vacs||[]).length-list.length, today=ymd(new Date());
+  openSheet(`<h3>🌴 Urlaub</h3>
+    <div class="small muted" style="margin:-6px 2px 10px">Im Urlaub bucht die App <b>nichts automatisch</b> und stellt <b>keine Fragen</b>. Danach geht es von selbst normal weiter.</div>
+    ${list.map((v,i)=>`<div class="vrow${v.from<=today?" now":""}" data-i="${i}"><div><b>${fmtDs(v.from)} – ${fmtDs(v.to)}${v.from.slice(0,4)!==today.slice(0,4)?" "+v.from.slice(0,4):""}</b><small>${v.from<=today?"läuft gerade · ":""}${vacWd(v.from,v.to)} Arbeitstage</small></div><button class="ghost sm" data-e="${i}">✎</button></div>`).join("")}
+    <button class="primary" id="vNew" style="margin-top:12px">＋ Weiteren Urlaub eintragen</button>
+    ${past?`<div class="small muted" style="margin-top:10px;text-align:center">${past} vergangene${past===1?"r":""} Urlaub${past===1?"":"e"} – sichtbar im Kalender (Verlauf).</div>`:""}`,
+  b=>{
+    b.querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>vacEdit(list[+x.dataset.e]));
+    b.querySelector("#vNew").onclick=()=>vacEdit(null);
+  });
+}
+function vacEdit(v){
+  const today=ymd(new Date());
+  const nv=nextVac(), lastUp=upVacs().slice(-1)[0];
+  let from=v?v.from:(lastUp&&lastUp.to>=today?addDays(lastUp.to,1):today), to=v?v.to:addDays(from,6);
+  openSheet(`<h3>🌴 ${v?"Urlaub ändern":"Urlaub eintragen"}</h3>
+    <div class="small muted" style="margin:-6px 2px 10px">Du kannst beliebig viele Urlaube im Voraus eintragen. Jeder endet von selbst.</div>
     <div class="grid2"><div><label>Von</label><input type="date" id="vFrom" value="${from}"></div><div><label>Bis einschließlich</label><input type="date" id="vTo" value="${to}"></div></div>
     <div class="grid3" style="margin-top:8px"><button class="ghost" data-w="1">1 Woche</button><button class="ghost" data-w="2">2 Wochen</button><button class="ghost" data-w="3">3 Wochen</button></div>
     <div class="small muted" id="vInfo" style="margin:10px 2px 0"></div>
-    <div class="${v?"grid2":""}" style="margin-top:14px">${v?`<button class="danger" id="vEnd">${vacOn()?"Urlaub beenden":"Urlaub löschen"}</button>`:""}<button class="primary" id="vGo">${v?"Speichern":"🌴 Urlaub starten"}</button></div>`,
+    <div class="${v?"grid2":""}" style="margin-top:14px">${v?`<button class="danger" id="vEnd">${v.from<=today?"Urlaub beenden":"Urlaub löschen"}</button>`:""}<button class="primary" id="vGo">${v?"Speichern":"🌴 Urlaub eintragen"}</button></div>`,
   b=>{
     const f=b.querySelector("#vFrom"),t=b.querySelector("#vTo"),info=b.querySelector("#vInfo");
+    const clash=()=>(S.vacs||[]).find(x=>x!==v&&f.value<=x.to&&t.value>=x.from);
     const upd=()=>{if(!f.value||!t.value||t.value<f.value){info.textContent="Bitte Zeitraum prüfen.";return}
-      let n=0,k=f.value;while(k<=t.value){const wd=parseYmd(k).getDay();if(wd%6&&!holName(k))n++;k=addDays(k,1)}
-      info.innerHTML=`${fmtDs(f.value)} bis ${fmtDs(t.value)} · <b>${n} Arbeitstage</b> (Mo–Fr ohne Feiertage). Ab ${fmtDs(addDays(t.value,1))} läuft alles wieder normal.`};
+      const c=clash();
+      info.innerHTML=`${fmtDs(f.value)} bis ${fmtDs(t.value)} · <b>${vacWd(f.value,t.value)} Arbeitstage</b> (Mo–Fr ohne Feiertage). Ab ${fmtDs(addDays(t.value,1))} läuft alles wieder normal.`+(c?`<br><span style="color:var(--warn)">⚠ Überschneidet sich mit ${fmtDs(c.from)} – ${fmtDs(c.to)}</span>`:"")};
     f.onchange=upd;t.onchange=upd;upd();
     b.querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>{ // n Wochen; endet es Fr/Sa, gleich bis Sonntag
       let k=addDays(f.value||today,7*(+x.dataset.w)-1);const wd=parseYmd(k).getDay();if(wd===5||wd===6)k=addDays(k,7-wd);t.value=k;upd()});
     b.querySelector("#vGo").onclick=()=>{if(!f.value||!t.value||t.value<f.value){toast("Zeitraum prüfen");return}if(t.value<today){toast("Zeitraum liegt in der Vergangenheit");return}
-      S.vac={from:f.value,to:t.value};S.vacLog=(S.vacLog||[]).filter(x=>x.from!==f.value);S.vacLog.push({...S.vac});save();closeSheet();render();
-      toast(vacOn()?"🌴 Schönen Urlaub!":`🌴 Urlaub ab ${fmtDs(f.value)} eingetragen`)};
+      const c=clash(); if(c){toast(`Überschneidet sich mit Urlaub ${fmtDs(c.from)} – ${fmtDs(c.to)}`,3500);return}
+      if(v){v.from=f.value;v.to=t.value}else S.vacs.push({from:f.value,to:t.value});
+      S.vacs.sort((a,b)=>a.from.localeCompare(b.from));save();closeSheet();render();
+      toast(vacOn()&&f.value<=today?"🌴 Schönen Urlaub!":`🌴 Urlaub ab ${fmtDs(f.value)} eingetragen`)};
     const e=b.querySelector("#vEnd"); if(e) e.onclick=()=>{
-      if(vacOn()){const y=addDays(today,-1);S.vacLog=(S.vacLog||[]).map(x=>x.from===S.vac.from?{...x,to:y}:x).filter(x=>x.to>=x.from)}
-      else S.vacLog=(S.vacLog||[]).filter(x=>x.from!==S.vac.from);
-      S.vac=null;save();closeSheet();render();toast("Urlaubsmodus beendet – willkommen zurück!")};
+      if(v.from<=today){closeSheet();endVac();return}
+      S.vacs=S.vacs.filter(x=>x!==v);save();closeSheet();render();toast("Urlaub gelöscht")};
   });
 }
 function autoCoreCount(){return ((autoDone("bt")||autoDone("weg"))?1:0)+(autoDone("heim")?1:0)}
@@ -1363,7 +1394,7 @@ function renderSettings(){
   if(setPage==="root"){
     box.innerHTML=`
       <div class="mgroup">Automatik</div>
-      <div class="menu">${mi("vac","🌴","Urlaubsmodus",vacOn()?`<span style="color:var(--accent2)">an bis ${fmtDs(S.vac.to)}</span>`:vacSoon()?`ab ${fmtDs(S.vac.from)}`:"aus")}</div>
+      <div class="menu">${mi("vac","🌴","Urlaubsmodus",vacOn()?`<span style="color:var(--accent2)">an bis ${fmtDs(curVac().to)}</span>`:vacSoon()?`ab ${fmtDs(nextVac().from)}${upVacs().length>1?` · ${upVacs().length} geplant`:""}`:"aus")}</div>
       <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","🔔","Erinnerungen",nRem?nRem+" an":"aus")}</div>
       <div class="mgroup">Orte</div>
       <div class="menu">${mi("home","🏠","Zuhause",S.home?"gespeichert":`<span style="color:var(--warn)">fehlt</span>`)}${mi("sites","📍","Meine Ziele",S.sites.length)}${mi("nav","🧭","Navigation",+S.nav?(S.navApp?NAVAPPS[S.navApp].n:"an"):"aus")}</div>
@@ -1749,7 +1780,7 @@ $("#btnCsv").onclick=()=>{
   inRange(from,to).filter(e=>e.end).forEach(e=>{const st=stopsOf(e);rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e)),st.length>1?st.map((x,i)=>`${x.n} ab ${hm(i?x.t:e.start)}`).join(" | "):"",tasksText(e),holName(e.date)||""])});
   download(`Umspannzeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
 };
-$("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
+$("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;const ds={...(d.settings||{})};if(!Array.isArray(ds.vacs)){delete S.vacs}S=migrateS({...S,...ds});save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
 
 /* ================= Navigation & Start ================= */
 function show(v){if(v!=="today")ensureHist();document.body.classList.toggle("has-cta",v==="today"&&!!($("#todayCta")||{}).innerHTML);document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo(0,0)}
@@ -1767,7 +1798,7 @@ function handleAction(){
   if(AUTOS.some(x=>x.id===id)){ S.trig=S.trig||{}; S.trig[id]=new Date().toISOString(); save(); }
   if(!autoOn(id)){ return true; }
   const isAuto=["bt","weg","heim","auto"].includes(src);
-  if(vacOn(t) && !openEntry() && (a==="check" || (a==="start"&&isAuto))){ toast(`🌴 Urlaubsmodus bis ${fmtDs(S.vac.to)} – nichts gebucht`,3500); return true; }
+  if(vacOn(t) && !openEntry() && (a==="check" || (a==="start"&&isAuto))){ toast(`🌴 Urlaubsmodus bis ${fmtDs(curVac(t).to)} – nichts gebucht`,3500); return true; }
   if(a==="start"){
     // Automatischer Start nur im Zeitfenster und wenn heute noch nichts erfasst ist
     if(isAuto && (!timeInRange(t,S.early,S.late) || offDay(t) || todayEntries().some(e=>e.end))){ if(!openEntry()) toast(holName(ymd(t))&&+S.holidays?`🎉 ${holName(ymd(t))} – kein automatischer Start`:"Kein automatischer Start (Startfenster/Wochenende)"); return true; }

@@ -8,7 +8,7 @@ await p.addInitScript(()=>{if(localStorage['azuw.settings'])return;
  localStorage.setItem('azuw.entries',JSON.stringify(E.map(e=>({...e,start:new Date(e.start).toISOString(),end:new Date(e.end).toISOString()}))));});
 await p.goto(U+'arbeitsbeginn-auto/');await p.waitForTimeout(700);
 await p.click('.site[data-n="UW Kummerfeld"]');await p.waitForTimeout(500);await p.screenshot({path:'c_task.png'});
-await p.click('.tchip[data-t="Wartung"]');await p.waitForTimeout(400);await p.screenshot({path:'c_heute.png',fullPage:true});
+await p.click('.tchip[data-t="Trennerwartung"]');await p.waitForTimeout(400);await p.screenshot({path:'c_heute.png',fullPage:true});
 await p.click('nav button[data-v=hist]');await p.waitForTimeout(300);await p.locator('.cd[data-k="2026-12-25"]').click();await p.waitForTimeout(200);await p.screenshot({path:'c_cal.png',fullPage:true});
 await p.locator('.cd[data-k="2026-12-17"]').click();await p.waitForTimeout(200);await p.screenshot({path:'c_cal2.png',fullPage:true});
 await p.click('#calNext');await p.click('#calNext');await p.click('#calNext');await p.click('#calNext');await p.waitForTimeout(200);await p.screenshot({path:'c_cal_apr.png',fullPage:true});
