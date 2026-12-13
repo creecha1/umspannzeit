@@ -1266,7 +1266,8 @@ function showIntro(start){
     <div class="small muted" style="margin:-4px 0 12px">Auf <b>Heute</b> tippst du morgens und abends je einmal. Das funktioniert sofort, ganz ohne Einrichtung.</div>
     <div class="tmock"><div class="tm-b s">🚗 Losfahren – Arbeitsbeginn</div><div class="tm-c">morgens</div>
       <div class="tm-b e">🏠 Feierabend – zuhause</div><div class="tm-c">abends</div></div>
-    <div class="small muted" style="margin-top:12px">Vergessen? Kein Problem: Zeiten lassen sich jederzeit ändern, und im <b>Verlauf</b> trägst du Tage nach. Alle Daten bleiben auf deinem iPhone.</div>`,
+    <div class="small muted" style="margin-top:12px">Vergessen? Kein Problem: Zeiten lassen sich jederzeit ändern, und im <b>Verlauf</b> trägst du Tage nach. Alle Daten bleiben auf deinem iPhone.</div>
+    ${/iPhone|iPad|iPod/.test(navigator.userAgent)?`<div class="small" style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(10,42,94,.07)">🧭 <b>Tipp fürs iPhone:</b> Nutze die App in <b>Safari</b> – dorthin schreiben auch die Automationen.</div>`:""}`,
    ()=>`<div class="ikick">Kurz erklärt · 3 von 3 · Tipp</div>
     <h3>Noch bequemer: Automatik</h3>
     <div class="small muted" style="margin:-4px 0 12px"><b>Freiwillig, aber empfohlen.</b> Das iPhone öffnet die App dann im richtigen Moment – du musst nicht selbst dran denken.</div>
@@ -1731,7 +1732,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-16",t:["Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
+ {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
  {d:"2026-12-14",t:["Nur noch Meldesystem-Erinnerung – Abfragen „Moin!“ und „Schon zuhause?“ entfernt"]},
  {d:"2026-12-13",t:["Changelog in der App (Einstellungen → Was ist neu) und auf GitHub","Einfach-Modus: nur Beginn/Ende per Knopf, mit Standort und Aufgabe","Standard-Aufgaben: Stationskontrolle, Trenner-/Erderwartung, Sicherheitsbegehung","Feierabend mit anschließender Privatfahrt","Mehrere Urlaube eintragbar","Kurze Einführung beim ersten Start, Automatik nur als Empfehlung","PDF ohne Unterschriftsfelder"]},

@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-16
+- Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen
 - Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).
 - Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)
 
