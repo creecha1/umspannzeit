@@ -858,7 +858,7 @@ const vacDay=k=>(S.vacs||[]).some(v=>k>=v.from&&k<=v.to);
 const curTask=e=>{const st=e.stops;return st&&st.length>1?st[st.length-1].task:e.task};
 function setTask(e,t){t=(t||"").trim()||undefined;const st=e.stops;if(st&&st.length>1)st[st.length-1].task=t;else e.task=t}
 const tasksText=e=>{const st=stopsOf(e);return st.length>1?st.filter(x=>x.task).map(x=>`${x.n}: ${x.task}`).join(" · "):(e.task||"")};
-// Einfach-Modus: Arbeitsbeginn/-ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Meldesystem, Navigation, Zeit on top (Daten bleiben erhalten)
+// Einfach-Modus: Arbeitsbeginn/-ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Navigation, Zeit on top (Daten bleiben erhalten)
 const SIMPLE=()=>+S.simple===1;
 const siteName=e=>{const st=stopsOf(e);return st.length>1?st.map(x=>x.n).join(" → "):(e.site||(SIMPLE()?"Arbeitstag":"Ziel offen"))};
 // Zeit je Standort: vom Wechsel bis zum nächsten Wechsel bzw. Feierabend; on top anteilig
@@ -1245,8 +1245,7 @@ function endWork(auto,endTime,priv){
   e.end=end.toISOString(); if(priv) e.priv=1; else delete e.priv; save(); buzz();
   toast(priv?`Feierabend ${hm(e.end)} – gute Privatfahrt! 🛍️`:(auto?"Zuhause erkannt – ":"")+(SIMPLE()?"Arbeitsende ":"Feierabend ")+hm(e.end));
   render(); show("today");
-  if(SIMPLE()){ if(!e.site) askDestinationAfter(e.id); return; }
-  const next=()=>{ if(!e.site){ askDestinationAfter(e.id); } else offerPlus(e.id); };
+  const next=()=>{ if(!e.site){ askDestinationAfter(e.id); } else if(!SIMPLE()) offerPlus(e.id); };
   if(+S.remindAbm && !e.abgemeldet) askAbmeldung(e.id,"feierabend",next); else next();
 }
 /* Privatfahrt nach der Arbeit: Arbeitszeit endet mit Beginn der Privatfahrt, spätere Ankunft zuhause bucht nichts */
@@ -1895,7 +1894,7 @@ function renderSettings(){
   else if(setPage==="root"){
     box.innerHTML=`
       <div class="mgroup">Modus</div>
-      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Beginn & Ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Meldesystem, Navigation und Zeit on top</small></span>${sw("sSimple",0)}</div></div>
+      <div class="menu"><div class="mi"><span class="ic">⏱</span><span class="lb">Einfach-Modus<small>Beginn & Ende per Knopf mit Standort und Aufgabe – ohne Automatik, Abfragen, Navigation und Zeit on top</small></span>${sw("sSimple",0)}</div></div>
       <div class="mgroup">Automatik</div>
       <div class="menu">${mi("vac","🌴","Urlaubsmodus",vacOn()?`<span style="color:var(--accent2)">an bis ${fmtDs(curVac().to)}</span>`:vacSoon()?`ab ${fmtDs(nextVac().from)}${upVacs().length>1?` · ${upVacs().length} geplant`:""}`:"aus")}</div>
       <div class="menu">${mi("auto","⚡","Automationen",`${nAuto} von ${totAuto} aktiv`)}${mi("rem","📟","Meldesystem",+S.remindAbm?"Popup bei Feierabend":"aus")}</div>
@@ -2181,7 +2180,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-18",t:["Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
+ {d:"2026-12-18",t:["Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
