@@ -1699,27 +1699,20 @@ function kombiWizard(){
     ${seen?`<div class="okbox">✓ Funktioniert – zuletzt ausgelöst ${agoTxt(seen)}</div>`:""}
     <div class="seg" id="kTab" style="margin:4px 0 10px"><button data-k="f" class="on">🏢 Firmenhandy</button><button data-k="p">📱 Privathandy</button></div>
     <div id="kF"><div id="kStep"></div></div>
-    <div id="kP" style="display:none"><div class="sec" style="margin:4px 0 6px">A · Kurzbefehl per Siri erstellen</div>
-    <button class="primary" id="kSiri">📋 Siri-Text kopieren</button>
-    <ol class="wsteps small"><li>App <b>Kurzbefehle</b> öffnen → oben <b>＋</b></li><li>Unten ins Feld <b>„Beschreibe einen Kurzbefehl“</b> tippen</li><li>Text einfügen → <b>Fertig</b></li></ol>
-    <div class="small muted" style="margin:4px 2px">Braucht Apple Intelligence. Ohne: Tab „Firmenhandy“ nutzen oder <a href="#" id="kLink">Link kopieren</a> und in einen Kurzbefehl mit „URL öffnen“ einsetzen.</div></div>
-    <div id="kPB" style="display:none"><div class="sec" style="margin:12px 0 6px">B · Eine Automation</div>
-    <ol class="wsteps small"><li>Kurzbefehle → <b>Automation</b> → <b>＋</b> → <b>Bluetooth</b> → dein <b>Auto</b></li><li><b>Verbindet</b> UND <b>Trennt</b> anhaken → <b>Sofort ausführen</b> → <b>Weiter</b> → <b>${nm}</b></li></ol></div>
-    <div class="small muted" style="margin:8px 2px">Auto an = Arbeitsbeginn. Auto aus zuhause = Feierabend (Zuhause in den Einstellungen speichern, Standort erlauben).</div>
     <div class="menu" style="margin-top:10px"><div class="mi"><span class="lb">In der App beachten<small>aus = Auslöser wird ignoriert</small></span>${sw("wOn",autoOn(id))}</div>
     ${!seen?`<div class="mi"><span class="lb">Schon eingerichtet<small>manuell als erledigt markieren</small></span>${sw("wMark",!!(S.autoMarked||{})[id])}</div>`:""}</div>
     <details class="small muted" style="margin-top:8px"><summary>Link anzeigen</summary><code>${esc(url)}</code></details></div>`,
   b=>{
-    b.querySelectorAll("#kTab button").forEach(x=>x.onclick=()=>{b.querySelectorAll("#kTab button").forEach(y=>y.classList.toggle("on",y===x));b.querySelector("#kF").style.display=x.dataset.k==="f"?"":"none";b.querySelector("#kP").style.display=b.querySelector("#kPB").style.display=x.dataset.k==="p"?"":"none"});
+    b.querySelectorAll("#kTab button").forEach(x=>x.onclick=()=>{b.querySelectorAll("#kTab button").forEach(y=>y.classList.toggle("on",y===x));mode=x.dataset.k;si=0;drawSt()});
+    let mode="f"; const BIG='class="primary" style="display:block;width:100%;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px"';
+    const P1=["1","Siri-Text kopieren",`<button ${BIG} id="kSiri">📋 Kopieren</button><p>In Kurzbefehle oben <b>＋</b> → ins Feld <b>„Beschreibe…“</b> einfügen → <b>Fertig</b>.</p>`];
     const ST=[["1","Kurzbefehl laden",`<a class="primary" style="display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px" href="${ICLOUD.kombi}" target="_blank" rel="noopener">⬇ Laden</a><p>Dann unten <b>„Kurzbefehl hinzufügen“</b> tippen und hierher zurückkommen.</p>`],
       ["2","Kurzbefehle öffnen",`<a class="primary" style="display:block;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px" href="shortcuts://">Kurzbefehle öffnen</a><p>Unten <b>Automation</b> tippen, dann oben rechts <b>＋</b>.</p>`],
       ["3","Bluetooth wählen",`<p>In der Liste <b>Bluetooth</b> tippen.<br>Dein <b>Auto</b> auswählen.<br><b>Verbindet</b> und <b>Trennt</b> anhaken.<br><b>Sofort ausführen</b> wählen → <b>Weiter</b>.</p>`],
       ["4","Kurzbefehl wählen",`<p><b>${nm}</b> antippen. Fertig! ✅</p><p class="small muted">Ab jetzt: Auto an = Arbeitsbeginn, Auto aus zuhause = Feierabend.</p>`]];
-    let si=0; const drawSt=()=>{const [n,h,c]=ST[si];b.querySelector("#kStep").innerHTML=`<div style="font-size:13px;opacity:.7">Schritt ${n} von 4</div><h3 style="margin:4px 0 10px;font-size:22px">${h}</h3><div style="font-size:17px;line-height:1.5">${c}</div><div class="grid2" style="margin-top:12px"><button class="ghost" id="kBk" ${si?"":"disabled"}>‹ Zurück</button><button class="primary" id="kNx">${si<3?"Weiter ›":"Fertig ✓"}</button></div>`;
-      b.querySelector("#kBk").onclick=()=>{si--;drawSt()}; b.querySelector("#kNx").onclick=()=>{if(si<3){si++;drawSt()}else{S.autoMarked=S.autoMarked||{};S.autoMarked.kombi=true;save();closeSheet();renderSettings();toast("Eingerichtet ✓")}};};
+    let si=0; const drawSt=()=>{const L=mode==="p"?[P1,...ST.slice(1)]:ST; const [n,h,c]=L[si];b.querySelector("#kStep").innerHTML=`<div style="font-size:13px;opacity:.7">Schritt ${n} von 4</div><h3 style="margin:4px 0 10px;font-size:22px">${h}</h3><div style="font-size:17px;line-height:1.5">${c}</div><div class="grid2" style="margin-top:12px"><button class="ghost" id="kBk" ${si?"":"disabled"}>‹ Zurück</button><button class="primary" id="kNx">${si<3?"Weiter ›":"Fertig ✓"}</button></div>`;
+      b.querySelector("#kBk").onclick=()=>{si--;drawSt()}; const ks=b.querySelector("#kSiri"); if(ks) ks.onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert"); b.querySelector("#kNx").onclick=()=>{if(si<3){si++;drawSt()}else{S.autoMarked=S.autoMarked||{};S.autoMarked.kombi=true;save();closeSheet();renderSettings();toast("Eingerichtet ✓")}};};
     drawSt();
-    const ks=b.querySelector("#kSiri"); if(ks) ks.onclick=ev=>copyText(sp,ev.currentTarget,"✓ Kopiert");
-    const kl=b.querySelector("#kLink"); if(kl) kl.onclick=ev=>{ev.preventDefault();copyText(url,kl,"✓ kopiert")};
     b.querySelector("#wOn").onchange=e=>{S.autoOff=S.autoOff||{};if(e.target.checked)delete S.autoOff[id];else S.autoOff[id]=true;save();renderSettings()};
     const m=b.querySelector("#wMark"); if(m) m.onchange=e=>{S.autoMarked=S.autoMarked||{};if(e.target.checked)S.autoMarked[id]=true;else delete S.autoMarked[id];save();renderSettings()};
   });
