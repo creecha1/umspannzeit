@@ -286,6 +286,9 @@ body.has-cta main{padding-bottom:84px}
 .tm.vac{font-size:56px;line-height:1.1}.tm.vac small{font-size:18px;margin-left:10px;font-weight:700;opacity:.85}
 .trow.quiet{background:transparent;border-style:dashed;box-shadow:none}.trow.quiet .tl{color:var(--muted)}
 #sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.srow .lb[data-auto]{cursor:pointer}.srow .lb small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}.srow .lb .cv{color:var(--muted);font-weight:400}.srow .lb .st{display:block;margin-top:2px}.srow .lb .st .chip{font-size:10.5px;padding:1px 6px}
+.trow.quiet{border-color:var(--line)}
+.siricard{background:#fff!important;border:1px solid var(--line)!important}.srow .n{background:var(--navy)!important}.srow{border-top-color:var(--line)!important}
 </style>
 </head>
 <body>
@@ -1450,7 +1453,7 @@ function renderToday(){
     $("#bBk").onclick=doBackup;
   }
   if(!S.firstRun && !vacOn() && autoCoreCount()<2 && !(S.autoNudgeUntil&&Date.now()<S.autoNudgeUntil)){
-    box.insertAdjacentHTML("beforeend",`<div class="trow nudge" id="bNudge"><span class="ti">⚡</span><span class="tl">Automatik ${autoCoreCount()?"erst halb":"noch nicht"} eingerichtet<small>Arbeitsbeginn &amp; Feierabend automatisch erfassen</small></span><span class="go">›</span><button class="x" id="bNudgeX" aria-label="Später">✕</button></div>`);
+    box.insertAdjacentHTML(openEntry()?"beforeend":"afterbegin",`<div class="trow nudge" id="bNudge"><span class="ti">⚡</span><span class="tl">Automatik ${autoCoreCount()?"erst halb":"noch nicht"} eingerichtet<small>Arbeitsbeginn &amp; Feierabend automatisch erfassen</small></span><span class="go">›</span><button class="x" id="bNudgeX" aria-label="Später">✕</button></div>`);
     $("#bNudge").onclick=ev=>{if(ev.target.id==="bNudgeX"){S.autoNudgeUntil=Date.now()+7*864e5;save();render();return}showIntro()};
   }
   if(S.firstRun){
@@ -1677,18 +1680,13 @@ function renderSettings(){
     const order=["bt","heim","z1","z2","weg","widget"];
     let html=subHead("Automationen")+`
       <div class="card siricard">
-        <div class="mid">✨ Mit Siri einrichten</div>
-        <div class="small muted" style="margin:4px 0 6px">Pro Automatik: <b>① Siri</b> kopieren → in Kurzbefehle bei „Beschreibe einen Kurzbefehl“ einsetzen → senden. Prüfen, ob die Adresse drinsteht. Falls nicht: <b>② Link</b> kopieren und einsetzen.</div>
-        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb">${a.ic} ${val(a.t)}${id==="weg"?" <small>(nur ohne Auto-Bluetooth)</small>":""}${id==="widget"?" <small>(optional)</small>":""}</span>${autoDone(id)&&autoOn(id)?`<span class="chip ok">✓</span>`:""}<button class="primary sm" data-scopy="${id}">① Siri</button><button class="ghost sm" data-lcopy="${id}" style="margin-left:6px">② Link</button></div>`}).join("")}
+        <div class="small" style="margin:0 0 6px">Pro Automation: <b>① Siri</b> kopieren → in Kurzbefehle bei <b>„Beschreibe einen Kurzbefehl“</b> einsetzen → senden. Fehlt dort die Adresse: <b>② Link</b> kopieren und einsetzen. <span class="muted">Name antippen = Details &amp; manuelle Anleitung.</span></div>
+        ${order.map((id,i)=>{const a=AUTOS.find(x=>x.id===id);return `<div class="srow"><span class="n">${i+1}</span><span class="lb" data-auto="${id}">${a.ic} ${val(a.t)} <span class="cv">›</span><small>${id==="weg"?"nur ohne Auto-Bluetooth":id==="widget"?"optional":a.d.replace(/^Empfohlen – /,"")}</small><span class="st">${autoChip(a)}</span></span><button class="primary sm" data-scopy="${id}">① Siri</button><button class="ghost sm" data-lcopy="${id}" style="margin-left:6px">② Link</button></div>`}).join("")}
         <div style="margin-top:10px"><button class="ghost" id="sOpen">Kurzbefehle-App öffnen ↗</button></div>
-        <div class="small muted" style="margin-top:8px">Klappt ein Befehl nicht? Eintrag unten antippen → Reiter „Manuell“.</div>
-      </div>
-      <p class="small muted">Status: Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></p>`;
-    let g="";
+        <div class="small muted" style="margin-top:8px">Beim ersten Auslösen zeigt die App <span class="chip ok">✓ aktiv</span>. <a href="#" id="sReAuto" style="color:var(--accent)">🔄 Alle neu prüfen</a></div>
+      </div>`;
     if(!+S.weekend) html+=`<details class="card wecard wefold" style="padding:12px 14px"><summary>🗓️ App geht am Wochenende auf?</summary><div class="small" style="margin:6px 0 4px">Bluetooth- und Orts-Automationen kennen in iOS keine Wochentage. Die App bucht Sa/So zwar nichts, Safari öffnet sich aber trotzdem. Abhilfe: Die Automation prüft selbst den Wochentag. Neue Siri-Befehle enthalten das bereits – bestehende <b>„Auto verbindet“</b>, <b>„Zuhause verlassen“</b> und <b>„Zuhause ankommen“</b> so nachrüsten:</div>${WE_STEPS}<div class="small muted" style="margin-top:4px">Oder: Automation in Kurzbefehle löschen und mit ① Siri neu anlegen.</div></details>`;
-    AUTOS.forEach(a=>{ if(a.grp!==g){ if(g) html+=`</div>`; g=a.grp; html+=`<div class="mgroup">${g}</div><div class="menu">`; }
-      html+=`<div class="mi" data-auto="${a.id}"><span class="ic">${a.ic}</span><span class="lb">${val(a.t)}<small>${a.d}</small></span><span class="vl">${autoChip(a)}</span><span class="cv">›</span></div>`; });
-    html+=`</div>
+    html+=`
       <div class="mgroup">In der App</div>
       <div class="menu">
         <div class="mi"><span class="ic">🛰️</span><span class="lb">Standort nutzen, wenn App offen<small>erkennt Ziel bei Ankunft & Verlassen</small></span>${sw("sAuto",+S.auto)}</div>
@@ -2028,7 +2026,7 @@ function makePdf(){
   doc.setFontSize(8);doc.setTextColor(...GREY);doc.text("Datum, Unterschrift Mitarbeiter",14,y+4);doc.text("Datum, Unterschrift Vorgesetzter",W-84,y+4);
   // Seitenzahlen
   const pc=doc.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(`Seite ${i} von ${pc}`,W-14,290,{align:"right"});doc.text("Dauer = Arbeitsbeginn (Abfahrt) bis Feierabend (Ankunft zuhause)",14,290);doc.text("erstellt mit Umspannzeit",W/2,290,{align:"center"})}
-  const fn=`Arbeitszeit_${from}_bis_${to}.pdf`;
+  const fn=`Umspannzeit_Nachweis_${from}_bis_${to}.pdf`;
   // iOS-Homescreen-App: Teilen-Dialog, sonst Download
   const blob=doc.output("blob");const file=new File([blob],fn,{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
@@ -2041,7 +2039,7 @@ $("#btnCsv").onclick=()=>{
   const from=$("#exFrom").value,to=$("#exTo").value;
   const rows=[["Datum","Tag","Einsatzort","Beginn","Ende","Dauer (h:mm)","On top (h:mm)","Gesamt (h:mm)","Standortwechsel"]];
   inRange(from,to).filter(e=>e.end).forEach(e=>{const st=stopsOf(e);rows.push([fmtD(e.date),WD[parseYmd(e.date).getDay()],siteName(e),hm(e.start),hm(e.end),fmtMin(workMin(e)),fmtMin(e.extra||0),fmtMin(totalMin(e)),st.length>1?st.map((x,i)=>`${x.n} ab ${hm(i?x.t:e.start)}`).join(" | "):""])});
-  download(`Arbeitszeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
+  download(`Umspannzeit_${from}_bis_${to}.csv`,"﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");
 };
 $("#fileRestore").onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.entries))throw 0;if(confirm(`${d.entries.length} Einträge wiederherstellen? Aktuelle Daten werden ersetzt.`)){E=d.entries;S={...S,...d.settings};save();render();toast("Wiederhergestellt")}}catch(e){toast("Ungültige Datei")}})};
 

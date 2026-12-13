@@ -49,5 +49,4 @@ Langzeit-Simulation (2 × 126 Tage) und Stresstest (769 Tage) ohne Fehler. Nicht
 - Feiertage Schleswig-Holstein (Automatik dort aussetzen)
 - Impressum ggf. um Anschrift + E-Mail ergänzen (§ 5 DDG)
 - Eigene Domain über ipv64 (CNAME auf GitHub Pages)
-- Dateiname des PDF-Exports noch `Arbeitszeit_…`
 - Firmen-Adressliste der UWs bewusst **nicht** im Repo

@@ -10,7 +10,7 @@ Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash bu
 | `multi.js` | Mehrere Standorte pro Tag (Knopf + GPS), Bearbeiten, Statistik, PDF/CSV |
 | `stress.js` | ~3 Jahre Daten: Speicher, Renderzeit, PDF |
 | `t21.js` | Kompletter Arbeitstag |
-| `import.js` | Ziel-Import aus Text/CSV/Office |
+| `import_test.js` | Ziel-Import aus Text, CSV, Tabulator, Namensliste |
 | `intro.js`, `we.js`, `imp.js`, `vac.js` | Willkommensseite, Wochenend-Sperre, Impressum, Urlaubsmodus |
 | `shots.js` | Screenshots fürs Handbuch (`../handbuch/img/`) |
 | `pdf.js` | HTML → PDF (Handbuch/Kurzvorstellung), siehe PROJEKTSTAND.md |
