@@ -20,7 +20,8 @@ function isDst(day){return day>="2027-03-28"&&day<"2027-10-31"}
  await p.evaluate(S=>{localStorage.setItem('azuw.settings',JSON.stringify({firstRun:false,name:"Max Muster",home:{lat:54.32,lon:10.13},sites:S.slice(0,5).map(n=>({n})),nav:1,navApp:"apple",lastBackup:new Date().toISOString()}));localStorage.setItem('azuw.entries','[]')},SITES);
  let curDay='';let expect={};
  async function go(path,t){await p.clock.setSystemTime(t);await p.goto(U+path);await p.waitForLoadState('load');await p.waitForTimeout(450);}
- async function sheets(day,policy={}){
+ let tasks=0,holOk=0;
+async function sheets(day,policy={}){
   for(let i=0;i<14;i++){
    let on=false;for(let k=0;k<8&&!on;k++){await p.waitForTimeout(150);on=!!(await p.locator('#sheet.on').count())}
    if(!on) return;
@@ -34,6 +35,7 @@ function isDst(day){return day>="2027-03-28"&&day<"2027-10-31"}
      }
      await p.click(`.site[data-n="${n}"]`);log(day,'Ziel',n);continue;}
    if(/Navigation zu/.test(h)){await p.click('#nNo');continue}
+   if(/Was steht an/.test(h)){const c=await p.locator('.tchip').count();const k=String(day).length%3;if(k===0)await p.click('#tkSkip');else if(k===1){await p.locator('.tchip').nth(String(day).charCodeAt(String(day).length-1)%c).click()}else{await p.fill('#tkT','Freitext '+day);await p.click('#tkOk')}log(day,'Zweck',k);tasks++;continue}
    if(/Feierabend fehlt/.test(h)){await p.fill('#ffT',policy.ff||'16:30');await p.click('#ffOk');log(day,'Feierabend nachgetragen',policy.ff||'16:30');continue}
    if(/Schon losgefahren/.test(h)){const a=policy.left||'now';
      if(a==='now')await p.click('#qNow');else if(a==='off')await p.click('#qOff');else if(a==='not')await p.click('#qNot');else{await p.fill('#qT',a);await p.click('#qAt')}
@@ -118,10 +120,13 @@ function isDst(day){return day>="2027-03-28"&&day<"2027-10-31"}
   stats[sc]=(stats[sc]||0)+1;
   const E=await check(day,{multiOk});
   const te=E.filter(e=>e.date===day);
-  if(['normal','doppelt','moin-frage','frueher-los','zuhause-frage','manuell','kurzfahrt'].includes(sc)){
+  const hol=await p.evaluate(k=>holName(k),day);
+  if(hol&&sc!=='manuell'&&['normal','doppelt','moin-frage','frueher-los','zuhause-frage','kurzfahrt'].includes(sc)){
+    if(te.length) issue(day,`Feiertag ${hol}: trotzdem Eintrag angelegt`); else {log(day,'Feiertag – nichts erfasst ✓',hol);holOk++}
+  } else if(['normal','doppelt','moin-frage','frueher-los','zuhause-frage','manuell','kurzfahrt'].includes(sc)){
     if(te.length!==1) issue(day,`${sc}: erwartet 1 Eintrag, gefunden ${te.length}`);
     else { if(!te[0].end) issue(day,`${sc}: kein Feierabend gebucht`); if(!te[0].site) issue(day,`${sc}: kein Ziel`); }
-    if(sc==='frueher-los'&&te[0]&&!te[0].start.includes('T05:20')&&!te[0].start.includes('T06:20')&&new Date(te[0].start).getHours()!==6) issue(day,'Früher losgefahren: Zeit nicht übernommen ('+te[0].start+')');
+    if(sc==='frueher-los'&&te[0]&&!te[0].start.includes('T05:20')&&!te[0].start.includes('T06:20')&&new Date(te[0].start).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'}).slice(0,5)!=='06:20') issue(day,'Früher losgefahren: Zeit nicht übernommen ('+te[0].start+')');
   }
   if(sc==='krank'&&te.length) issue(day,'Kein Arbeitstag: trotzdem Eintrag');
   log(day,['So','Mo','Di','Mi','Do','Fr','Sa'][wd],sc,te.map(e=>`${e.start.slice(11,16)}-${e.end?e.end.slice(11,16):'offen'} ${e.site} +${e.extra||0}`).join(';'));
@@ -146,9 +151,9 @@ function isDst(day){return day>="2027-03-28"&&day<"2027-10-31"}
    await p.setInputFiles('#fileRestore',pth);await p.waitForTimeout(800);
    const after=await p.evaluate(()=>localStorage.getItem('azuw.entries'));rt=JSON.stringify(JSON.parse(after))===JSON.stringify(JSON.parse(before))?'identisch':'ABWEICHUNG';if(rt!=='identisch')issue('Backup','Wiederherstellung weicht ab');}
  if(errs.length) errs.forEach(e=>issue('Ende','JS-Fehler: '+e));
- const res={stats,entries:fin.length,open:fin.filter(e=>!e.end).length,sites:(await p.evaluate(()=>S.sites.length)),renderMs:perf.toFixed(1),histRows,exSum:exSum.replace(/\n/g,' '),pdf,csvRows,calc,backup:rt,issues:ISSUES};
- fs.writeFileSync('./sim_result_'+process.argv[2]+'.json',JSON.stringify(res,null,1));
- fs.writeFileSync('./sim_log_'+process.argv[2]+'.txt',LOG.join('\n'));
- console.log(JSON.stringify({...res,issues:ISSUES.length}));
+ const res={stats,entries:fin.length,open:fin.filter(e=>!e.end).length,sites:(await p.evaluate(()=>S.sites.length)),renderMs:perf.toFixed(1),histRows,exSum:exSum.replace(/\n/g,' '),pdf,csvRows,calc,backup:rt,tasks,issues:ISSUES};
+ fs.writeFileSync('/tmp/claude-0/s/618640540588/scratchpad/sim_result_'+process.argv[2]+'.json',JSON.stringify(res,null,1));
+ fs.writeFileSync('/tmp/claude-0/s/618640540588/scratchpad/sim_log_'+process.argv[2]+'.txt',LOG.join('\n'));
+ console.log(JSON.stringify({...res,tasks,holOk,issues:ISSUES.length}));
  await b.close();
-})().catch(e=>{console.error('ABBRUCH',e);fs.writeFileSync('./sim_log_'+process.argv[2]+'.txt',LOG.join('\n')+'\nABBRUCH '+e.stack);process.exit(1)});
+})().catch(e=>{console.error('ABBRUCH',e);fs.writeFileSync('/tmp/claude-0/s/618640540588/scratchpad/sim_log_'+process.argv[2]+'.txt',LOG.join('\n')+'\nABBRUCH '+e.stack);process.exit(1)});

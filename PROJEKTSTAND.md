@@ -37,16 +37,18 @@ Titelseite und Rest getrennt (Fußzeile ab Seite 2), dann zusammenfügen:
 - Automations-Assistent mit Siri-Befehl (Text + „URLs öffnen“), Link, Manuell; Wochenend-Sperre im Befehl (Datum formatieren EEEE → beginnt mit S → stoppen)
 - Willkommensseite stellt Automationen vor; Hinweis auf „Heute“, bis Start- und Feierabend-Automation laufen
 - Urlaubsmodus (`S.vac={from,to}`): kein Auto-Start, keine Abfragen, endet von selbst; `S.vacLog` als Verlauf. Bewusst ohne iPhone-Fokus-Kopplung (Fokus kann nach dem Urlaub anbleiben → keine Erfassung)
-- Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t}]`), Reiter „Standorte“ im Verlauf
+- Optional (Einstellungen → Zusatzfunktionen): mehrere Standorte pro Tag (`e.stops=[{n,t,task}]`), Reiter „Standorte“ im Verlauf
+- Zweck/Tätigkeit je Standort (`e.task` bzw. `stops[i].task`): Abfrage „Was steht an?“ nach der Zielwahl (Standards `S.tasks` + Freitext), Zeile auf Heute, im Bearbeiten-Dialog, Verlauf, Kalender, PDF, CSV; abschaltbar (`S.task`, `S.askTask`)
+- Feiertage Schleswig-Holstein jedes Jahr automatisch berechnet (`easter(y)`, `holidaysOf(y)`, `holName(k)`): kein Auto-Start, keine Morgen-Abfrage, nicht als Urlaubs-Arbeitstag gezählt; Schalter `S.holidays`
+- Verlauf mit Kalender (Monat, Stunden, Feiertage, Urlaub; Tag antippen → Details/Nachtragen), Liste und Standorte
 - Ziel-Import aus Text/CSV/Excel/Word/Link mit Vollständigkeitsprüfung
 - PDF-Nachweis, CSV, Backup/Wiederherstellen, Zurücksetzen, Impressum
 
 ## Tests
-Langzeit-Simulation (2 × 126 Tage) und Stresstest (769 Tage) ohne Fehler. Nicht auf echtem iPhone geprüft: Auslösen der Kurzbefehle, Siri-Umsetzung (v. a. Wenn-Bedingung), Verhalten bei gesperrtem iPhone.
+Langzeit-Simulation (2 × 126 Tage, inkl. Weihnachten/Neujahr/Ostern 2027) und Stresstest (769 Tage) ohne Fehler. Nicht auf echtem iPhone geprüft: Auslösen der Kurzbefehle, Siri-Umsetzung (v. a. Wenn-Bedingung), Verhalten bei gesperrtem iPhone.
 
 ## Offene Punkte / Ideen
 - Gesperrtes iPhone: falls Startzeit zu spät → Automationen schicken Auslösezeit mit (`&t=`, App versteht das bereits)
-- Feiertage Schleswig-Holstein (Automatik dort aussetzen)
 - Impressum ggf. um Anschrift + E-Mail ergänzen (§ 5 DDG)
 - Eigene Domain über ipv64 (CNAME auf GitHub Pages)
 - Firmen-Adressliste der UWs bewusst **nicht** im Repo

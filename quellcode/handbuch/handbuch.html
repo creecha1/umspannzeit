@@ -191,8 +191,20 @@ Die App sucht Name, Straße, PLZ und Ort heraus und <b>prüft jede Adresse</b>: 
   <li><b>Später / wird vor Ort erkannt:</b> Das Ziel bleibt offen. Sobald du die App am Ziel öffnest, wird es eingetragen, sonst fragt die App beim Feierabend.</li>
   <li><b>Keine Arbeitsfahrt – verwerfen:</b> Der Eintrag wird gelöscht, etwa bei einer Privatfahrt.</li>
 </ul>
-<p>Danach bietet die App auf Wunsch die <b>Navigation</b> an (Kapitel 7).</p>
+<p>Danach fragt sie kurz nach dem <b>Zweck</b> des Einsatzes (siehe unten) und bietet auf Wunsch die <b>Navigation</b> an (Kapitel 7).</p>
 </div></div>
+
+<div class="row"><div class="txt">
+<h3 style="margin-top:0">📝 Zweck des Einsatzes (optional)</h3>
+<p>Nach der Zielwahl fragt die App <b>„Was steht an?“</b>:</p>
+<ul>
+  <li>Einen <b>Standard</b> antippen, z. B. Stationskontrolle, Wartung, Störungsbeseitigung, Schalthandlung, Prüfung / Messung, Begehung oder Fremdfirma begleiten.</li>
+  <li>Oder <b>eigenen Text</b> eintippen (z. B. „Trafo 2 Ölprobe“) und <b>Übernehmen</b>.</li>
+  <li><b>Später</b> überspringt die Frage. Nachtragen geht jederzeit über die Zeile <b>„📝 Zweck eintragen“</b> auf Heute oder beim Bearbeiten im Verlauf.</li>
+</ul>
+<p>Bei mehreren Standorten am Tag hat jeder Standort seinen eigenen Zweck. Der Zweck steht im Verlauf, im Kalender, im PDF unter dem Einsatzort und in der CSV-Spalte „Zweck / Tätigkeit“.</p>
+<div class="box tip"><b>Eigene Standards</b>Unter Einstellungen → <b>Zusatzfunktionen</b> die Liste ergänzen, sortieren (↑) oder Einträge löschen. Dort lässt sich auch einstellen, dass morgens nicht gefragt wird, oder der Zweck ganz abschalten.</div>
+</div><div><div class="ph"><img src="img/zweck.png"></div><div class="cap">„Was steht an?“</div></div></div>
 
 <div class="row"><div class="txt">
 <h3 style="margin-top:0">③ Unterwegs</h3>
@@ -276,6 +288,7 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
   <li><b>Standort nutzen, wenn App offen:</b> Erkennt Ankunft am Ziel, das Verlassen des Ziels und die Ankunft zuhause, solange die App geöffnet ist.</li>
   <li><b>Automatischer Start nur von … bis …</b> (Standard 04:00–11:00): Abends oder nachts startet kein Arbeitstag.</li>
   <li><b>Auch am Wochenende:</b> Standardmäßig aus. Automatik und Morgen-Abfrage gelten dann nur Mo–Fr.</li>
+  <li><b>Feiertage Schleswig-Holstein frei:</b> Standardmäßig an. An Neujahr, Karfreitag, Ostermontag, 1. Mai, Christi Himmelfahrt, Pfingstmontag, 3. Oktober, Reformationstag (31.10.) und den beiden Weihnachtstagen startet die Automatik nicht und die Morgen-Abfrage bleibt aus. Die Termine berechnet die App <b>für jedes Jahr selbst</b> (auch Ostern und die davon abhängigen Feiertage) – es muss nie etwas nachgetragen werden. Wie im Urlaub öffnen die Kurzbefehle Safari trotzdem kurz; die App meldet dann nur den Feiertag.</li>
 </ul>
 </section>
 
@@ -334,7 +347,7 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
 <section class="chap">
 <h2><span class="no">8</span>Verlauf &amp; Korrekturen</h2>
 <div class="row"><div class="txt">
-<p>Der Tab <b>Verlauf</b> zeigt alle Tage nach Monat und Kalenderwoche mit Summen. Ein Tipp auf einen Tag öffnet die Bearbeitung.</p>
+<p>Der Tab <b>Verlauf</b> hat oben drei Reiter: <b>📅 Kalender</b> (Start), <b>Liste</b> (alle Tage nach Monat und Kalenderwoche mit Summen) und <b>📍 Standorte</b>. Ein Tipp auf einen Eintrag öffnet die Bearbeitung.</p>
 <h3>Einen Tag korrigieren</h3>
 <ol class="steps">
   <li>Verlauf → Tag antippen.</li>
@@ -342,19 +355,31 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
   <li><b>Speichern</b>, oder den Tag mit <b>Löschen</b> entfernen.</li>
 </ol>
 <h3>Vergessenen Tag nachtragen</h3>
-<p>Verlauf → <b>„+ Tag manuell nachtragen“</b>. Die App legt einen Eintrag an und öffnet ihn direkt zur Bearbeitung.</p>
+<p>Im Kalender den Tag antippen → <b>„+ Arbeitstag am … eintragen“</b>, oder in der Liste <b>„+ Tag manuell nachtragen“</b> (für heute). Die App legt einen Eintrag an und öffnet ihn direkt zur Bearbeitung. Dort lässt sich pro Standort auch der <b>Zweck</b> eintragen.</p>
 <h3>Feierabend vergessen</h3>
 <p>Ist ein Tag noch offen, wenn der nächste startet (oder länger als 16 Stunden), fragt die App <b>„Wann warst du zuhause?“</b>. Als Vorschlag nimmt sie deine übliche Arbeitsdauer. Ein offener Tag bekommt nie automatisch eine falsche Uhrzeit.</p>
 </div><div><div class="ph"><img src="img/verlauf.png"></div><div class="cap">Verlauf</div></div></div>
 
+<div class="row"><div><div class="ph"><img src="img/kalender.png"></div><div class="cap">Kalender</div></div><div class="txt">
+<h3 style="margin-top:0">📅 Kalender</h3>
+<p>Der Monat auf einen Blick, mit ‹ › blätterst du. Oben steht die Monatssumme.</p>
+<ul>
+  <li><b>Blau mit Stunden:</b> Arbeitstag (bei laufendem Tag „läuft“).</li>
+  <li><b>Rot „Feiertag“:</b> gesetzlicher Feiertag in Schleswig-Holstein – für jedes Jahr automatisch.</li>
+  <li><b>🌴 Orange:</b> Urlaub aus dem Urlaubsmodus.</li>
+  <li>Grauer Hintergrund = Wochenende, orangener Rahmen = heute.</li>
+</ul>
+<p><b>Tag antippen</b> zeigt darunter Arbeitszeiten, Einsatzort(e) mit Uhrzeit des Wechsels, Zweck und Stunden, bei Feiertagen auch den Namen. Ein Tipp auf den Eintrag öffnet die Bearbeitung, an leeren Tagen kannst du direkt einen Arbeitstag nachtragen.</p>
+</div></div>
+
 <div class="row"><div><div class="ph"><img src="img/standorte.png"></div><div class="cap">Reiter „Standorte“</div></div><div class="txt">
 <h3 style="margin-top:0">Wo bin ich am häufigsten? (optional)</h3>
-<p>Oben im Verlauf schaltest du zwischen <b>Tage</b> und <b>📍 Standorte</b> um. Die Standort-Ansicht zeigt für diesen Monat, dieses Jahr oder alles:</p>
+<p>Über den Reiter <b>📍 Standorte</b> im Verlauf. Die Standort-Ansicht zeigt für diesen Monat, dieses Jahr oder alles:</p>
 <ul>
   <li>den <b>häufigsten Standort</b> mit Anzahl der Tage und Stunden,</li>
   <li>eine <b>Rangliste</b> aller Standorte mit Balken, Gesamtzeit und letztem Besuch.</li>
 </ul>
-<p>Bei Tagen mit mehreren Standorten wird die Zeit <b>anteilig ab dem jeweiligen Wechsel</b> zugeordnet. Im PDF stehen dann alle Standorte des Tages („UW A → UW B“), die Auswertung nach Einsatzort rechnet ebenfalls anteilig. Die CSV hat eine Spalte „Standortwechsel“ mit Uhrzeiten.</p>
+<p>Bei Tagen mit mehreren Standorten wird die Zeit <b>anteilig ab dem jeweiligen Wechsel</b> zugeordnet. Im PDF stehen dann alle Standorte des Tages untereinander mit Uhrzeit des Wechsels, die Auswertung nach Einsatzort rechnet ebenfalls anteilig. Die CSV hat eine Spalte „Standortwechsel“ mit Uhrzeiten.</p>
 <div class="box tip"><b>Kein Muss</b>Beides lässt sich unter Einstellungen → <b>Zusatzfunktionen</b> abschalten. Dann sieht die App aus wie vorher und erfasst nur die Arbeitszeit.</div>
 </div></div>
 </section>
@@ -373,11 +398,11 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
 <ul>
   <li>Kopf mit Name, Personalnummer, Zeitraum und optional Logo</li>
   <li>Kennzahlen: Arbeitstage, Arbeitszeit, Zeit on top, Gesamt</li>
-  <li>Tabelle: Datum, Tag, Einsatzort, Beginn, Ende, Dauer, On top, Gesamt</li>
+  <li>Tabelle: Datum, Tag, Einsatzort, Beginn, Ende, Dauer, On top, Gesamt – unter dem Einsatzort stehen der Zweck und ggf. der Feiertag</li>
   <li>Auswertung nach Einsatzort</li>
   <li>Unterschriftsfelder für Mitarbeiter und Vorgesetzten</li>
 </ul>
-<p><b>CSV:</b> „Als CSV (Excel) exportieren“ erzeugt eine Tabelle für Excel oder Numbers mit denselben Spalten.</p>
+<p><b>CSV:</b> „Als CSV (Excel) exportieren“ erzeugt eine Tabelle für Excel oder Numbers mit denselben Spalten, zusätzlich „Standortwechsel“, „Zweck / Tätigkeit“ und „Feiertag“.</p>
 </div><div><div class="ph s"><img src="img/export.png"></div><div class="cap">Export</div></div></div>
 <div style="text-align:center;margin-top:2mm"><img src="img/pdfseite-1.png" style="width:110mm;border:1px solid #dde3e9;box-shadow:0 1.5mm 4mm rgba(0,0,0,.12)"><div class="cap">Beispiel-Nachweis (Testdaten)</div></div>
 </section>
@@ -416,6 +441,7 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
   <tr><th style="width:42%">Situation</th><th>Verhalten der App</th></tr>
   <tr><td>Auto verbindet abends oder nachts</td><td>Kein Arbeitsbeginn (außerhalb des Startfensters, Standard 04–11 Uhr)</td></tr>
   <tr><td>Auto verbindet am Wochenende</td><td>Kein Arbeitsbeginn, außer „Auch am Wochenende“ ist an</td></tr>
+  <tr><td>Auto verbindet an einem Feiertag (SH)</td><td>Kein Arbeitsbeginn, außer „Feiertage frei“ ist aus. Manuell starten geht immer.</td></tr>
   <tr><td>Auto verbindet während der Arbeit erneut (Fahrt zwischen Anlagen)</td><td>Wird ignoriert, der Arbeitstag läuft weiter</td></tr>
   <tr><td>Heute ist schon ein Arbeitstag abgeschlossen</td><td>Kein zweiter automatischer Start</td></tr>
   <tr><td>Kurze Fahrt ohne Ziel (&lt; 30 min, z. B. Bäcker)</td><td>Wird bei Rückkehr verworfen</td></tr>
@@ -463,7 +489,7 @@ Klappt ein Befehl nicht (älteres iPhone, Region, Auslöser fehlt), tippst du de
   <tr><td>„Standort verweigert“</td><td>Kein Zugriff erlaubt</td><td>iPhone-Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden“</td></tr>
   <tr><td>Automation zeigt nie „✓ aktiv“</td><td>Link nicht eingesetzt, oder „Sofort ausführen“ fehlt</td><td>Assistent erneut öffnen, Link kopieren, Automation prüfen</td></tr>
   <tr><td>Bluetooth-Start klappt nicht</td><td>Falsches Gerät gewählt</td><td>In der Automation das Bluetooth-Gerät des Autos prüfen, sonst „Zuhause verlassen“ nutzen</td></tr>
-  <tr><td>„Kein automatischer Start“</td><td>Außerhalb des Startfensters oder Wochenende</td><td>Automationen → Startfenster bzw. „Auch am Wochenende“ anpassen, oder manuell starten</td></tr>
+  <tr><td>„Kein automatischer Start“</td><td>Außerhalb des Startfensters, Wochenende oder Feiertag</td><td>Automationen → Startfenster, „Auch am Wochenende“ bzw. „Feiertage frei“ anpassen, oder manuell starten</td></tr>
   <tr><td>Feierabend wird nicht automatisch gebucht</td><td>Automation „Zuhause ankommen“ fehlt oder ist ausgeschaltet</td><td>Einrichten oder einschalten, alternativ die Abfrage um 16 Uhr nutzen</td></tr>
   <tr><td>Ziel wird vor Ort nicht erkannt</td><td>Keine Position gespeichert, oder App nicht geöffnet</td><td>Vor Ort „Position merken“ tippen, App kurz öffnen</td></tr>
   <tr><td>Navigation führt ungenau</td><td>Ziel nur mit Namen</td><td>Adresse oder Position beim Ziel ergänzen</td></tr>

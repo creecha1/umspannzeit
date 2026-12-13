@@ -14,3 +14,4 @@ Voraussetzung: Node.js + Playwright mit Chromium. Zuerst die App bauen (`bash bu
 | `intro.js`, `we.js`, `imp.js`, `vac.js` | Willkommensseite, Wochenend-Sperre, Impressum, Urlaubsmodus |
 | `shots.js` | Screenshots fürs Handbuch (`../handbuch/img/`) |
 | `pdf.js` | HTML → PDF (Handbuch/Kurzvorstellung), siehe PROJEKTSTAND.md |
+- `kalender.js`: Screenshots Kalender, „Was steht an?“, Zusatzfunktionen (Dezember 2026 mit Feiertagen/Urlaub)

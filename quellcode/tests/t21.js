@@ -4,7 +4,7 @@ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message)
 await p.clock.install({time:new Date('2026-12-14T06:40:00+01:00')});
 await p.addInitScript(()=>{if(!localStorage['azuw.settings'])localStorage.setItem('azuw.settings',JSON.stringify({firstRun:false,home:{lat:54.32,lon:10.13},sites:[{n:"UW A",addr:"Dorfstraße 5, 24790 Ort"}],nav:0,askMorning:0,askEvening:0}))});
 await p.goto(U+'arbeitsbeginn-auto/');await p.waitForTimeout(700);
-await p.click('.site[data-n="UW A"]');await p.waitForTimeout(300);
+await p.click('.site[data-n="UW A"]');await p.waitForTimeout(500);if(await p.locator('#tkSkip').count()){await p.click('#tkSkip');await p.waitForTimeout(200)}
 console.log('hero:',(await p.locator('#todayHero').innerText()).replace(/\n/g,' | '));
 await p.click('#bAbm');await p.waitForTimeout(200);console.log('abm row:',await p.locator('.donerow').count());
 await p.clock.setSystemTime(new Date('2026-12-14T16:05:00+01:00'));
