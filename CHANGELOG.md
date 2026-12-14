@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Heute-Seite: kompakterer blauer Kopf, Wochenübersicht nicht mehr abgeschnitten
 - Reiter „Ziel“: oben Knopf „Nach Hause navigieren“, sobald Zuhause gespeichert ist
 - Kleines ⓘ bei Einstellungen und Automationen: Tipp zeigt eine kurze Erklärung; Menüs sind aufgeräumter
 - Privathandy-Siri-Texte: Arbeitsbeginn nur einmal am Tag (Tankstopp), Uhrzeit im Link für gesperrtes Handy
