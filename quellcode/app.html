@@ -1676,10 +1676,13 @@ function siriPrompt(id){
   const trig={bt:"Bluetooth – wenn sich mein iPhone mit meinem Auto verbindet",weg:"Ort – wenn ich mein Zuhause verlasse, nur zwischen 04:00 und 10:00 Uhr",heim:"Ort – wenn ich zuhause ankomme",z1:`Tageszeit – Montag bis Freitag um ${S.morningAt} Uhr`,z2:`Tageszeit – Montag bis Freitag um ${S.abmAt} Uhr`}[id];
   const we=WE_FILTER(id);
   const notes=[we&&"nicht am Wochenende"].filter(Boolean);
-  const w=AUTOWHAT[id].replace(/\.$/,""), tail=notes.length?" – "+notes.join(", ")+".":(/[?!]$/.test(w)?"":".");
+  const stamp=id==="bt"||id==="heim", gate=id==="bt";
+  const w=AUTOWHAT[id].replace(/\.$/,"")+(gate?", höchstens einmal am Tag":""), tail=notes.length?" – "+notes.join(", ")+".":(/[?!]$/.test(w)?"":".");
   const acts=[`Kommentar „${w}${tail}“`];
   if(we) acts.push("Datum formatieren – Datum ist Aktuelles Datum, Datumsformat Eigenes, Formatzeichenfolge EEEE","Wenn das formatierte Datum mit S beginnt (Samstag oder Sonntag): Kurzbefehl stoppen. Ende Wenn.");
-  acts.push(`Text mit dem Inhalt ${u}`); const tn=acts.length;
+  if(gate) acts.push("Datum formatieren – Aktuelles Datum, Format Eigenes yyyy-MM-dd, als Variable „Tag“.","Datei abrufen – „umspannzeit-tag.txt“ im Ordner „Auf meinem iPhone/Kurzbefehle“, Fehler wenn nicht gefunden aus.","Wenn der Dateiinhalt gleich der Variable „Tag“ ist: Kurzbefehl stoppen. Ende Wenn.","Datei speichern – die Variable „Tag“ als „umspannzeit-tag.txt“ in „Auf meinem iPhone/Kurzbefehle“, Fragen aus, Überschreiben an.");
+  if(stamp) acts.push("Datum formatieren – Aktuelles Datum, Format Eigenes yyyy-MM-dd'T'HH:mm:ss, als Variable „Zeit“.");
+  acts.push(stamp?`Text mit dem Inhalt ${u}?t= gefolgt von der Variable „Zeit“.`:`Text mit dem Inhalt ${u}`); const tn=acts.length;
   acts.push(`URLs öffnen – Eingabe ist der Text aus Aktion ${tn}`);
   const head=id==="widget"||id==="icon"||id==="kombi"||id==="oeffnen"?`Erstelle einen Kurzbefehl mit dem Namen „${AUTONAME[id]}“.`:`Erstelle eine Automation mit dem Namen „${AUTONAME[id]}“.
 Auslöser: ${trig}.
@@ -1774,7 +1777,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-18",t:["Firmenhandy: zwei Kurzbefehle – „Umspannzeit Start“ (Bluetooth, höchstens einmal am Tag) und „Umspannzeit Auto“ (Zuhause ankommen), beide mit Uhrzeit","Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung","Hinweis „App geht am Wochenende auf?“ entfernt","Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung","Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist","Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend","Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
+ {d:"2026-12-18",t:["Privathandy-Siri-Texte: Arbeitsbeginn nur einmal am Tag (Tankstopp), Uhrzeit im Link für gesperrtes Handy","Firmenhandy: zwei Kurzbefehle – „Umspannzeit Start“ (Bluetooth, höchstens einmal am Tag) und „Umspannzeit Auto“ (Zuhause ankommen), beide mit Uhrzeit","Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung","Hinweis „App geht am Wochenende auf?“ entfernt","Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung","Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist","Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend","Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
