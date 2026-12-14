@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Firmenhandy: zwei Kurzbefehle – „Umspannzeit Start“ (Bluetooth, höchstens einmal am Tag) und „Umspannzeit Auto“ (Zuhause ankommen), beide mit Uhrzeit
 - Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung
 - Hinweis „App geht am Wochenende auf?“ entfernt
 - Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung
