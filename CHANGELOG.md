@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Ersteinrichtung: Hinweis, dass die Automatik für das iPhone ausgelegt ist
 - Heute-Seite: kompakterer blauer Kopf, Wochenübersicht nicht mehr abgeschnitten
 - Reiter „Ziel“: oben Knopf „Nach Hause navigieren“, sobald Zuhause gespeichert ist
 - Kleines ⓘ bei Einstellungen und Automationen: Tipp zeigt eine kurze Erklärung; Menüs sind aufgeräumter
