@@ -3,6 +3,7 @@
 Wird automatisch aus der App erzeugt (Einstellungen → Was ist neu).
 
 ## 2026-12-18
+- Urlaub: Countdown („Noch 6 Tage bis zum Urlaub“, im Urlaub „Noch 12 Tage“) – ohne zusätzliche Kästen
 - Heute-Seite aufgeräumt: „Feierabend“ jetzt zweigeteilt (zuhause / Privatfahrt, Heimfahrtzeit wird automatisch dazugerechnet); Meldesystem-Frage nur noch beim Feierabend
 - Ersteinrichtung: Hinweis, dass die Automatik für das iPhone ausgelegt ist
 - Heute-Seite: kompakterer blauer Kopf, Wochenübersicht nicht mehr abgeschnitten

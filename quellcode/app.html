@@ -1133,7 +1133,7 @@ function renderToday(){
       if(vacOn()&&!SIMPLE()){
       hero.innerHTML=`<div class="st"><i class="vac"></i>Urlaubsmodus</div>
         <div class="tm vac">🌴<small>bis ${fmtDs(curVac().to)}</small></div>
-        <div class="hs">Schönen Urlaub!</div>
+        <div class="hs">${vacLeft()}</div>
         <div class="hm">Automatik und Abfragen sind pausiert. Ab ${fmtDs(addDays(curVac().to,1))} läuft alles wieder normal.</div>
         <div class="acts"><button id="bVacEdit"><b>📅</b>Zeitraum ändern</button><button class="hot" id="bVacEnd"><b>✓</b>Urlaub beenden</button></div>`;
       cta.innerHTML="";
@@ -1149,7 +1149,7 @@ function renderToday(){
       }
     }
     if(!vacOn()&&!SIMPLE()) rows+=vacSoon()
-      ?`<div class="trow" id="bVac"><span class="ti">🌴</span><span class="tl">Urlaub ab ${fmtDs(nextVac().from)}<small>bis ${fmtDs(nextVac().to)}${upVacs().length>1?` · +${upVacs().length-1} weitere`:""} · tippen zum Ändern</small></span><span class="go">›</span></div>`
+      ?`<div class="trow" id="bVac"><span class="ti">🌴</span><span class="tl">${vacIn()}<small>${fmtDs(nextVac().from)} – ${fmtDs(nextVac().to)}${upVacs().length>1?` · +${upVacs().length-1} weitere`:""}</small></span><span class="go">›</span></div>`
       :`<div class="trow quiet" id="bVac"><span class="ti">🌴</span><span class="tl">Urlaubsmodus<small>Automatik &amp; Abfragen pausieren</small></span><span class="go">›</span></div>`;
   }
   box.innerHTML=rows;
@@ -1221,6 +1221,9 @@ const nextVac=()=>{const k=ymd(new Date());return (S.vacs||[]).filter(v=>v.from>
 const upVacs=()=>{const k=ymd(new Date());return (S.vacs||[]).filter(v=>v.to>=k).sort((a,b)=>a.from.localeCompare(b.from))};
 const vacOn=(d)=>!!curVac(d);
 const vacSoon=()=>!!nextVac();
+const dayDiff=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
+const vacIn=()=>{const n=dayDiff(ymd(new Date()),nextVac().from);return n===1?"Morgen beginnt der Urlaub":`Noch ${n} Tage bis zum Urlaub`};
+const vacLeft=()=>{const n=dayDiff(ymd(new Date()),curVac().to)+1;return n<=1?"Letzter Urlaubstag 🌴":`Schönen Urlaub! Noch ${n} Tage`};
 const vacWd=(f,t)=>{let n=0,k=f;while(k<=t){const wd=parseYmd(k).getDay();if(wd%6&&!holName(k))n++;k=addDays(k,1)}return n};
 function endVac(){const v=curVac();if(!v)return;const y=addDays(ymd(new Date()),-1);v.to=y;S.vacs=S.vacs.filter(x=>x.to>=x.from);save();render();toast("Urlaubsmodus beendet – willkommen zurück!")}
 const fmtDs=k=>{const d=parseYmd(k);return `${WD[d.getDay()]} ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`};
@@ -1799,7 +1802,7 @@ function autoWizard(id){
 }
 /* CHANGELOG – einzige Quelle: neue Einträge oben anfügen. build.sh erzeugt daraus CHANGELOG.md fürs Repo. */
 const CHANGES=[
- {d:"2026-12-18",t:["Heute-Seite aufgeräumt: „Feierabend“ jetzt zweigeteilt (zuhause / Privatfahrt, Heimfahrtzeit wird automatisch dazugerechnet); Meldesystem-Frage nur noch beim Feierabend","Ersteinrichtung: Hinweis, dass die Automatik für das iPhone ausgelegt ist","Heute-Seite: kompakterer blauer Kopf, Wochenübersicht nicht mehr abgeschnitten","Reiter „Ziel“: oben Knopf „Nach Hause navigieren“, sobald Zuhause gespeichert ist","Kleines ⓘ bei Einstellungen und Automationen: Tipp zeigt eine kurze Erklärung; Menüs sind aufgeräumter","Privathandy-Siri-Texte: Arbeitsbeginn nur einmal am Tag (Tankstopp), Uhrzeit im Link für gesperrtes Handy","Firmenhandy: zwei Kurzbefehle – „Umspannzeit Start“ (Bluetooth, höchstens einmal am Tag) und „Umspannzeit Auto“ (Zuhause ankommen), beide mit Uhrzeit","Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung","Hinweis „App geht am Wochenende auf?“ entfernt","Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung","Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist","Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend","Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
+ {d:"2026-12-18",t:["Urlaub: Countdown („Noch 6 Tage bis zum Urlaub“, im Urlaub „Noch 12 Tage“) – ohne zusätzliche Kästen","Heute-Seite aufgeräumt: „Feierabend“ jetzt zweigeteilt (zuhause / Privatfahrt, Heimfahrtzeit wird automatisch dazugerechnet); Meldesystem-Frage nur noch beim Feierabend","Ersteinrichtung: Hinweis, dass die Automatik für das iPhone ausgelegt ist","Heute-Seite: kompakterer blauer Kopf, Wochenübersicht nicht mehr abgeschnitten","Reiter „Ziel“: oben Knopf „Nach Hause navigieren“, sobald Zuhause gespeichert ist","Kleines ⓘ bei Einstellungen und Automationen: Tipp zeigt eine kurze Erklärung; Menüs sind aufgeräumter","Privathandy-Siri-Texte: Arbeitsbeginn nur einmal am Tag (Tankstopp), Uhrzeit im Link für gesperrtes Handy","Firmenhandy: zwei Kurzbefehle – „Umspannzeit Start“ (Bluetooth, höchstens einmal am Tag) und „Umspannzeit Auto“ (Zuhause ankommen), beide mit Uhrzeit","Neues Widget „Umspannzeit öffnen“ – öffnet die App ohne Buchung","Hinweis „App geht am Wochenende auf?“ entfernt","Neuer Reiter „Ziel“: Umspannwerk antippen, direkt navigieren – ohne Buchung","Start & Feierabend: Start ab 6 Uhr, Feierabend ab 14 Uhr, nur wenn du zuhause bist","Widget ist jetzt Start/Stopp: 1. Tipp Arbeitsbeginn, 2. Tipp Feierabend","Meldesystem-Popup bei Feierabend auch im Einfach-Modus","Firmenhandy: Einrichtung in 4 einfachen Schritten, nur noch eine Automation (Bluetooth Verbindet + Trennt)","Meldesystem-Erinnerung entfernt – stattdessen Popup beim Feierabend","Ein Kurzbefehl für Arbeitsbeginn und Feierabend („Umspannzeit Auto“): die App erkennt selbst, ob Start oder Feierabend"]},
  {d:"2026-12-17",t:["Automationen jetzt per Klick: fertige Kurzbefehle laden (⬇ Laden), dann nur noch Auslöser wählen – ohne Siri","Automationen reduziert auf Arbeitsbeginn, Feierabend und Widget „Losfahren“"]},
  {d:"2026-12-16",t:["Beim ersten Start auf dem iPhone: einmaliger Tipp, die App in Safari zu nutzen","Automationen öffnen die App immer in Safari – auch auf Firmenhandys mit Edge als Standard. Bitte alle Automationen einmal neu einrichten (Einstellungen → Automationen).","Schalter „Immer in Safari öffnen“ unter Automationen → In der App (standardmäßig an)"]},
  {d:"2026-12-15",t:["Hinweis auf Neuerungen beim ersten Öffnen nach einem Update","Neue Automation „📲 Symbol“: App-Symbol auf dem Home-Bildschirm per Kurzbefehl – klappt auch auf Firmenhandys"]},
